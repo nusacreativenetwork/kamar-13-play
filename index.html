@@ -68,10 +68,10 @@
     background:rgba(20,12,4,.88);border:1px solid rgba(216,178,94,.85);color:#ffe9b8;
     border-radius:999px;padding:5px 16px;font-size:14px;font-weight:bold;white-space:nowrap;display:none;}
 
-  #narration{position:absolute;left:10px;right:10px;bottom:calc(96px + var(--bottom-pad));
+  #narration{position:absolute;left:10px;right:10px;bottom:calc(84px + var(--bottom-pad));
     background:linear-gradient(180deg,rgba(36,22,8,.90),rgba(23,13,4,.92));
     border:1px solid rgba(201,162,77,.5);border-left:5px solid var(--gold2);border-radius:12px;
-    padding:9px 14px;font-size:15.5px;line-height:1.42;color:var(--cream);max-height:24dvh;overflow:hidden;}
+    padding:7px 12px;font-size:14px;line-height:1.42;color:var(--cream);max-height:24dvh;overflow:hidden;}
   #inventory{position:absolute;left:0;right:0;bottom:0;pointer-events:auto;
     padding:7px 10px calc(8px + var(--bottom-pad));
     background:linear-gradient(180deg,rgba(51,32,15,.92),rgba(29,18,8,.96));
@@ -79,12 +79,12 @@
   #invLab{font-size:10px;letter-spacing:2.5px;color:rgba(216,178,94,.9);font-weight:bold;margin:0 2px 5px;}
   #invSlots{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;touch-action:pan-x;}
   #invSlots::-webkit-scrollbar{display:none;}
-  .slot{flex:0 0 auto;width:64px;height:64px;border-radius:11px;position:relative;cursor:pointer;
+  .slot{flex:0 0 auto;width:54px;height:54px;border-radius:11px;position:relative;cursor:pointer;
     background:rgba(0,0,0,.30);border:1.6px solid rgba(201,162,77,.4);color:var(--cream);
     font:inherit;padding:4px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;}
   .slot.filled{background:rgba(255,226,170,.10);}
   .slot.sel{border-color:#ffd76a;border-width:2.6px;background:rgba(255,215,106,.16);}
-  .slot svg{width:34px;height:34px;flex:0 0 auto;}
+  .slot svg{width:26px;height:26px;flex:0 0 auto;}
   .slot .nm{font-size:9.5px;font-weight:bold;line-height:1.1;text-align:center;margin-top:2px;}
 
   #joy{position:absolute;left:16px;bottom:calc(196px + var(--bottom-pad));width:104px;height:104px;
@@ -277,21 +277,29 @@
   body.land #topbtns{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;max-width:52vw;}
   body.land .hbtn{min-width:0;padding:6px 10px;font-size:11.5px;}
   body.land #lookHint{top:calc(68px + env(safe-area-inset-top,0px));bottom:auto;font-size:12px;}
-  body.land #joy{left:calc(16px + var(--safe-l));bottom:calc(16px + var(--bottom-pad));width:100px;height:100px;}
-  body.land #joyKnob{width:44px;height:44px;}
-  body.land #interactBtn{right:calc(16px + var(--safe-r));bottom:calc(20px + var(--bottom-pad));
-    width:84px;height:84px;font-size:14px;}
+  body.land #joy{left:calc(34px + var(--safe-l));bottom:calc(26px + var(--bottom-pad));width:92px;height:92px;}
+  body.land #joyKnob{width:40px;height:40px;}
+  body.land #interactBtn{right:calc(34px + var(--safe-r));bottom:calc(30px + var(--bottom-pad));
+    width:76px;height:76px;font-size:13px;}
+  /* HUD bawah ringkas: inventaris sebaris + narasi tipis di atasnya,
+     total makan <=~18% tinggi layar landscape, tidak saling menutup. */
   body.land #inventory{left:50%;right:auto;transform:translateX(-50%);
-    width:min(580px,calc(100vw - 292px));border-radius:16px 16px 0 0;
-    border-left:2px solid rgba(201,162,77,.7);border-right:2px solid rgba(201,162,77,.7);
-    padding:5px 10px calc(6px + var(--bottom-pad));}
-  body.land #invHead{margin-bottom:3px;}
-  body.land .slot{width:50px;height:50px;border-radius:10px;}
-  body.land .slot svg{width:25px;height:25px;}
-  body.land .slot .nm{font-size:8.5px;}
+    width:min(440px,calc(100vw - 272px));border-radius:12px 12px 0 0;
+    border-left:1.6px solid rgba(201,162,77,.7);border-right:1.6px solid rgba(201,162,77,.7);
+    padding:4px 8px calc(4px + var(--bottom-pad));
+    display:flex;align-items:center;gap:8px;}
+  body.land #invSlots{flex:1;min-width:0;gap:5px;padding-bottom:0;order:1;}
+  body.land #invHead{flex:0 0 auto;flex-direction:column;align-items:flex-end;gap:2px;margin:0;order:2;}
+  body.land #invLab{display:none;}
+  body.land #saveStatus{flex:0 0 auto;font-size:9px;letter-spacing:.3px;}
+  body.land #saveBtn{padding:2px 8px;font-size:9.5px;border-radius:6px;}
+  body.land .slot{width:36px;height:36px;border-radius:8px;padding:2px 1px 1px;}
+  body.land .slot svg{width:16px;height:16px;}
+  body.land .slot .nm{font-size:7px;line-height:1.05;margin-top:0;}
   body.land #narration{left:50%;right:auto;transform:translateX(-50%);
-    width:min(620px,calc(100vw - 300px));bottom:calc(76px + var(--bottom-pad));
-    font-size:14px;line-height:1.35;padding:7px 13px;max-height:26dvh;}
+    width:min(680px,calc(100vw - 272px));bottom:calc(50px + var(--bottom-pad));
+    font-size:12px;line-height:1.28;padding:5px 11px;border-left-width:3px;
+    border-radius:9px;max-height:64px;}
   /* Menu awal: ringkas, tombol sebaris, muat tanpa scroll */
   body.land #title{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;
     padding:calc(10px + env(safe-area-inset-top,0px)) calc(20px + var(--safe-r))
@@ -337,19 +345,21 @@
   body.land .helpLines{font-size:14px;line-height:1.45;}
   body.land #endScore{font-size:42px;}
   body.land .scoreRows{margin-top:10px;font-size:15px;}
-  body.land.short #narration{font-size:13px;bottom:calc(70px + var(--bottom-pad));max-height:24dvh;}
-  body.land.short .slot{width:46px;height:46px;}
-  body.land.short #joy{width:92px;height:92px;}
-  body.land.short #interactBtn{width:78px;height:78px;}
+  body.land.short #narration{font-size:11.5px;bottom:calc(46px + var(--bottom-pad));max-height:60px;padding:4px 10px;}
+  body.land.short .slot{width:33px;height:33px;}
+  body.land.short .slot svg{width:14px;height:14px;}
+  body.land.short .slot .nm{font-size:6.5px;}
+  body.land.short #joy{width:88px;height:88px;}
+  body.land.short #interactBtn{width:72px;height:72px;}
   body.land.short #title p{font-size:13px;}
   body.land.short .chips{display:none;}
   /* Mode terotasi: lebar game = tinggi viewport, tinggi game = lebar viewport,
      jadi satuan vw/dvh di layout landscape ditukar di sini. */
   body.rotated #objective{width:min(470px,44dvh);}
   body.rotated #topbtns{max-width:52dvh;}
-  body.rotated #inventory{width:min(580px,calc(100dvh - 292px));}
-  body.rotated #narration{width:min(620px,calc(100dvh - 300px));max-height:26dvw;}
-  body.rotated.land.short #narration{max-height:24dvw;}
+  body.rotated #inventory{width:min(440px,calc(100dvh - 272px));}
+  body.rotated #narration{width:min(680px,calc(100dvh - 272px));max-height:64px;}
+  body.rotated.land.short #narration{max-height:60px;}
   body.rotated #title h1{font-size:clamp(44px,13dvw,78px);}
   body.rotated #title h2{font-size:clamp(15px,4.6dvw,25px);}
   body.rotated .panel{width:min(560px,94dvh);max-height:96dvw;}
@@ -360,7 +370,7 @@
   body.rotated #titleLang{right:calc(12px + var(--bottom-pad));}
   body.rotated #title{padding-right:calc(20px + var(--bottom-pad));}
   body.rotated #topbtns{margin-right:var(--bottom-pad);}
-  body.rotated #interactBtn{right:calc(16px + var(--bottom-pad));}
+  body.rotated #interactBtn{right:calc(34px + var(--bottom-pad));}
   body.rotated .overlay{padding-right:calc(10px + var(--bottom-pad));}
   body.land.short #title .kicker{font-size:10.5px;letter-spacing:3.5px;}
 </style>
@@ -601,7 +611,7 @@ const T = {
     'Buntu? Tekan PETUNJUK — tiga tingkat, dari bisikan sampai jawaban penuh. Petunjuk mengurangi skor.',
     'Kabur lewat gerbang depan untuk akhir terbaik… atau congkel jeruji jendela Kamar 13 dan menyelinap ke hujan.',
     'Progres tersimpan otomatis di browser ini setiap kamu maju — tutup gamenya, buka lagi, lalu tekan LANJUTKAN. Tombol SIMPAN di bar inventaris menyimpan manual kapan saja.',
-    'Backsound horror menemani selama main (drone, angin, derit jauh) — tombol SUARA mematikannya. Kentongan di dinding timur berbunyi dan bergoyang kalau dipukul; pukul tiga kali kalau berani.',
+    'Backsound horror sudah terdengar pelan sejak menu awal dan menemani selama main (drone, angin, derit jauh) — tombol SUARA mematikannya. Kentongan di dinding timur berbunyi dan bergoyang kalau dipukul; pukul tiga kali kalau berani.',
     'Mau main seperti aplikasi? Ketuk INSTALL GAME KE HP di menu awal untuk memasangnya di layar utama.',
     'Tombol ENGLISH / BAHASA mengganti bahasa kapan saja.'],
    en:[
@@ -612,7 +622,7 @@ const T = {
     'Found items go to the INVENTORY below. Tap an item to examine it closely.',
     'Three locks guard the Room 13 door: keypad, padlock & chain, and a rotary-dial safe.',
     'Opening the Room 13 door is not the end — beyond it lies a wide corridor and the losmen rooms: kitchen, lounge, Room 12, storeroom and the owner’s office. Roam them, find each room’s key, and open the front gate at the corridor’s end.',
-    'Your right hand holds a flashlight — it sways as you walk and reaches out when you touch objects or strike the kentongan.',
+    'A quiet horror soundscape starts in the menu and swells once you play. Your right hand holds a flashlight — it sways as you walk and reaches out when you touch objects or strike the kentongan.',
     'Stuck? Press HINT — three levels, from a nudge to the full answer. Hints cost score.',
     'Escape through the front gate for the best ending… or pry the Room 13 window bars and slip into the rain.',
     'Progress auto-saves in this browser whenever you advance — close the game, reopen it, then press CONTINUE. The SAVE button in the inventory bar saves manually any time.',
@@ -1176,7 +1186,7 @@ addEventListener('beforeunload',()=>saveGame(false));
 /* ================= AUDIO (all generated) ================= */
 const AudioSys = {
   ctx:null, muted:false, rainGain:null, noiseBuf:null,
-  ambGain:null, ambOn:false, ambTimer:null, kentonganHits:0,
+  ambGain:null, ambOn:false, ambTimer:null, kentonganHits:0, ambLevel:0,
   init(){
     if(this.ctx){ if(this.ctx.state==='suspended') this.ctx.resume(); return; }
     try{
@@ -1222,12 +1232,16 @@ const AudioSys = {
   pickup(){ this.tone(740,0.10,'triangle',0.10,990); },
   /* Backsound horror: drone rendah berdenyut, angin lewat celah, derit jauh,
      dan sesekali nada gamelan/kentongan dari kejauhan. Pelan, di bawah efek suara. */
-  startHorror(){
+  startHorror(level){
+    /* level 0.35 = menu awal (pelan), 1 = di dalam game (penuh) */
+    this.ambLevel=(typeof level==='number')?level:1;
     this.init();
     if(!this.ctx) return;
-    if(this.ambGain){ // lapisan ambience sudah dibangun: cukup naikkan lagi volumenya
+    if(this.rainGain) this.rainGain.gain.setTargetAtTime(
+      this.muted?0:0.055*(0.35+0.65*this.ambLevel),this.ctx.currentTime,1.0);
+    if(this.ambGain){ // lapisan ambience sudah dibangun: cukup atur volumenya
       this.ambOn=true;
-      this.ambGain.gain.setTargetAtTime(this.muted?0:1,this.ctx.currentTime,1.0);
+      this.ambGain.gain.setTargetAtTime(this.muted?0:this.ambLevel,this.ctx.currentTime,1.0);
       this.scheduleHorrorEvent();
       return;
     }
@@ -1261,11 +1275,12 @@ const AudioSys = {
       const windVolGain=ctx.createGain(); windVolGain.gain.value=0.008;
       windVolLfo.connect(windVolGain).connect(windGain.gain); windVolLfo.start();
       this.ambOn=true;
-      this.ambGain.gain.setTargetAtTime(this.muted?0:1,ctx.currentTime,1.2);
+      this.ambGain.gain.setTargetAtTime(this.muted?0:this.ambLevel,ctx.currentTime,1.2);
       this.scheduleHorrorEvent();
     }catch(e){/* audio optional */}
   },
   stopHorror(){
+    this.ambLevel=0;
     if(this.ambTimer){ clearTimeout(this.ambTimer); this.ambTimer=null; }
     if(this.ctx&&this.ambGain) this.ambGain.gain.setTargetAtTime(0,this.ctx.currentTime,0.4);
     this.ambOn=false;
@@ -1306,8 +1321,8 @@ const AudioSys = {
     this.noiseBurst(0.09,760,0.10*v);  // desis rongga kosongnya
   },
   toggleMute(){ this.muted=!this.muted;
-    if(this.rainGain) this.rainGain.gain.value=this.muted?0:0.055;
-    if(this.ctx&&this.ambGain) this.ambGain.gain.setTargetAtTime(this.muted?0:(this.ambOn?1:0),this.ctx.currentTime,0.25);
+    if(this.rainGain) this.rainGain.gain.value=this.muted?0:0.055*(0.35+0.65*this.ambLevel);
+    if(this.ctx&&this.ambGain) this.ambGain.gain.setTargetAtTime(this.muted?0:(this.ambOn?this.ambLevel:0),this.ctx.currentTime,0.25);
     return this.muted; },
 };
 
@@ -2597,8 +2612,8 @@ function buildHand(){
   lens.position.set(0,0.005,-0.236); lens.rotation.y=Math.PI; g.add(lens);
   box(0.02,0.014,0.05,new THREE.MeshBasicMaterial({color:0xc9a24d}),0,0.042,0.02,g); // switch
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xffe9b8,
-    transparent:true,opacity:0.34,depthWrite:false,depthTest:false}));
-  glow.scale.set(0.06,0.06,1); glow.position.set(0,0.005,-0.26); g.add(glow);
+    transparent:true,opacity:0.42,depthWrite:false,depthTest:false}));
+  glow.scale.set(0.10,0.10,1); glow.position.set(0,0.005,-0.26); g.add(glow);
   R.handGlow=glow;
   // the beam itself
   const spot=new THREE.SpotLight(0xffe6b8,14,15,0.62,0.65,1.45);
@@ -2609,7 +2624,7 @@ function buildHand(){
     o.castShadow=false; o.receiveShadow=false; o.renderOrder=20;
     if(o.material){ o.material=o.material.clone(); o.material.depthTest=false; }
   });
-  g.scale.set(0.58,0.58,0.58);
+  g.scale.set(0.80,0.80,0.80);
   g.visible=false;
 }
 
@@ -2882,7 +2897,7 @@ function startGame(){
   setTimeout(()=>{ $('lookHint').style.opacity='0'; },7000);
 }
 function toTitle(){
-  AudioSys.stopHorror();
+  if(AudioSys.ctx) AudioSys.startHorror(0.35); else AudioSys.stopHorror();
   const muted=AudioSys.muted;
   S=freshState(); AudioSys.muted=muted;
   anim.painting=anim.drawer=anim.lamp=anim.safe=anim.chain=anim.door=anim.bars=0;
@@ -3103,6 +3118,12 @@ $('clockWind').addEventListener('click',()=>{
 });
 document.querySelectorAll('[data-close]').forEach(b=>
   b.addEventListener('click',()=>{ AudioSys.click(); openOverlay(null); saveGame(false); }));
+/* Browser butuh gesture sebelum audio boleh bunyi: sentuhan/ketukan
+   pertama apa pun di menu awal langsung menyalakan backsound horror pelan;
+   MULAI KABUR / LANJUTKAN menaikkannya ke penuh lewat startHorror(). */
+function menuHorrorGesture(){ if(S.mode==='title') AudioSys.startHorror(0.35); }
+addEventListener('pointerdown',menuHorrorGesture,{passive:true});
+addEventListener('keydown',menuHorrorGesture);
 $('startBtn').addEventListener('click',()=>{
   AudioSys.init(); tryLandscape();
   if(loadSaveData() && Date.now()>=startConfirmUntil){
@@ -3361,11 +3382,12 @@ function frame(ts){
       R.hand.visible=S.mode!=='title';
       if(R.handSpot) R.handSpot.visible=S.mode!=='title';
       const portrait=camera.aspect<0.8;
-      const baseX=portrait?0.135:Math.min(0.44,0.17*camera.aspect), baseY=portrait?-0.16:-0.20;
+      const baseX=portrait?0.135:Math.min(0.40,0.155*camera.aspect), baseY=portrait?-0.145:-0.145;
       if(handReachPhase<1) handReachPhase=Math.min(1,handReachPhase+dt/0.5);
       const reach=Math.sin(handReachPhase*Math.PI)*handReachPower;
-      const bobX=Math.sin(player.bob)*0.013, bobY=-Math.abs(Math.cos(player.bob))*0.015;
-      const breath=reducedMotion?0:Math.sin(S.t*1.6)*0.004;
+      const bobX=Math.sin(player.bob)*0.024, bobY=-Math.abs(Math.cos(player.bob))*0.028;
+      const breath=reducedMotion?0:Math.sin(S.t*1.6)*0.008;
+      const idleSway=reducedMotion?0:Math.sin(S.t*0.9)*0.007;
       const dyaw=player.yaw-(R.handPrevYaw===undefined?player.yaw:R.handPrevYaw);
       const dpitch=player.pitch-(R.handPrevPitch===undefined?player.pitch:R.handPrevPitch);
       R.handPrevYaw=player.yaw; R.handPrevPitch=player.pitch;
@@ -3373,12 +3395,12 @@ function frame(ts){
       R.handLagX=lerp(R.handLagX||0,Math.max(-0.055,Math.min(0.055,-dyaw*1.4)),lagK);
       R.handLagY=lerp(R.handLagY||0,Math.max(-0.045,Math.min(0.045,dpitch*1.1)),lagK);
       R.hand.position.set(
-        baseX+bobX+R.handLagX-reach*0.085,
-        baseY+bobY+breath+R.handLagY+reach*0.06,
-        -0.72-reach*0.13);
-      R.hand.rotation.set(0.16-reach*0.38+R.handLagY*1.6,-0.55+R.handLagX*1.8,
-        0.06+Math.sin(player.bob)*0.03-reach*0.12);
-      if(R.handGlow) R.handGlow.material.opacity=0.24+Math.sin(S.t*13)*0.03+reach*0.1;
+        baseX+bobX+idleSway+R.handLagX-reach*0.11,
+        baseY+bobY+breath+R.handLagY+reach*0.085,
+        -0.72-reach*0.17);
+      R.hand.rotation.set(0.16-reach*0.50+R.handLagY*1.6,-0.55+R.handLagX*1.8,
+        0.06+Math.sin(player.bob)*0.055-reach*0.16);
+      if(R.handGlow) R.handGlow.material.opacity=0.34+Math.sin(S.t*13)*0.04+reach*0.14;
     }
     // painting slides + straightens
     R.painting.position.x=lerp(R.paintingHome.x,R.paintingMovedTo.x,anim.painting);
