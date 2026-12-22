@@ -34,6 +34,8 @@
       radial-gradient(ellipse at 50% 40%,transparent 46%,rgba(4,10,6,.34) 78%,rgba(0,0,0,.72) 100%),
       linear-gradient(180deg,rgba(6,14,8,.34) 0%,transparent 20%,transparent 80%,rgba(0,0,0,.42) 100%);}
   #flash{position:fixed;inset:0;background:#cfe0ff;opacity:0;pointer-events:none;z-index:4;}
+  body.eco #vignette{background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(0,0,0,.62) 100%);}
+  body.eco .pill,body.eco #objective{backdrop-filter:none;}
   #horrorDark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;}
   #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
   #errbox{position:fixed;left:12px;right:12px;top:12px;z-index:99;display:none;
@@ -212,6 +214,11 @@
   .dslot{width:56px;height:48px;border-radius:9px;display:flex;align-items:center;justify-content:center;
     background:rgba(0,0,0,.35);border:2px solid rgba(201,162,77,.5);font-size:25px;font-weight:bold;color:#ffe9b8;}
   .dslot.set{background:rgba(81,224,122,.16);border-color:var(--green);}
+  .dslot.next{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.35),0 0 14px rgba(255,215,106,.45);}
+  #dialNow{font-size:19px;font-weight:bold;letter-spacing:1px;color:#ffe9b8;margin-top:8px;}
+  #dialNow b{font-size:30px;color:#ffd76a;background:rgba(0,0,0,.4);border:2px solid rgba(255,215,106,.7);
+    border-radius:10px;padding:1px 14px;margin-left:6px;}
+  .rbtn:disabled{opacity:.45;cursor:default;}
   .rowBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
   .rbtn{background:#2c2f38;color:#ffe9b8;border:1.6px solid rgba(216,178,94,.55);border-radius:11px;
     padding:12px 18px;font:inherit;font-weight:bold;font-size:15px;cursor:pointer;min-width:96px;}
@@ -369,6 +376,8 @@
   body.land #dialCanvas{width:150px;height:150px;}
   body.land .dialSlots{margin:8px 0 2px;}
   body.land .dslot{width:48px;height:38px;font-size:21px;}
+  body.land #dialNow{font-size:15px;margin-top:4px;}
+  body.land #dialNow b{font-size:23px;padding:0 11px;}
   body.land #dialMsg{min-height:17px;font-size:13.5px;margin-top:5px;}
   body.land .rowBtns{margin-top:9px;}
   body.land .rbtn{padding:10px 15px;font-size:14px;min-width:88px;}
@@ -497,14 +506,16 @@
 <div class="overlay" id="ovSafe"><div class="panel">
   <button class="closeX" data-close type="button">✕</button>
   <h3 id="safeTitle">BRANKAS DIAL PUTAR</h3>
-  <p class="sub" id="safeSub">Jam · Kamar · Umurnya. Putar, SET, ulangi ×3.</p>
+  <p class="sub" id="safeSub">Jam · Kamar · Umurnya. Putar ke angka, tekan SET, ulangi ×3. Arah putaran bebas.</p>
   <div id="dialWrap"><div id="dialPointer"></div><canvas id="dialCanvas" width="472" height="472"></canvas></div>
+  <div id="dialNow">ANGKA SEKARANG<b id="dialNowNum">0</b></div>
   <div class="dialSlots"><div class="dslot" id="ds0">–</div><div class="dslot" id="ds1">–</div><div class="dslot" id="ds2">–</div></div>
   <div id="dialMsg"></div>
   <div class="rowBtns">
     <button class="rbtn" id="dialL" type="button">◀ PUTAR</button>
     <button class="rbtn gold" id="dialSet" type="button">SET ✓</button>
     <button class="rbtn" id="dialR" type="button">PUTAR ▶</button>
+    <button class="rbtn" id="dialReset" type="button">↺ ULANGI</button>
   </div>
   <button class="wideBtn" id="dialOpen" type="button">BUKA BRANKAS</button>
 </div></div>
@@ -641,7 +652,7 @@ const T = {
   kpSub:{id:'Empat angka. Cermin mengingat tahunnya…',en:'Four digits. The mirror remembers the year…'},
   kpEnter:{id:'MASUK ⏎',en:'ENTER ⏎'},
   safeTitle:{id:'BRANKAS DIAL PUTAR',en:'ROTARY-DIAL SAFE'},
-  safeSub:{id:'Jam · Kamar · Umurnya. Putar, SET, ulangi ×3.',en:'Hour · Room · Her age. Turn, SET, repeat ×3.'},
+  safeSub:{id:'Jam · Kamar · Umurnya. Putar ke angka, tekan SET, ulangi ×3. Arah putaran bebas.',en:'Hour · Room · Her age. Turn to a number, press SET, repeat ×3. Either direction works.'},
   turnL:{id:'◀ PUTAR',en:'◀ TURN'}, turnR:{id:'PUTAR ▶',en:'TURN ▶'},
   openSafe:{id:'BUKA BRANKAS',en:'OPEN THE SAFE'},
   clockTitle:{id:'JAM BERANGKA 13',en:'THE 13-NUMBER CLOCK'},
@@ -660,7 +671,7 @@ const T = {
     'Mainkan dalam landscape: putar HP-mu miring. Kalau HP-mu tidak mau berotasi, game-nya otomatis miring sendiri memenuhi layar — tinggal putar HP-nya. Joystick di pojok kiri bawah, tombol ✋ PERIKSA di pojok kanan bawah, inventaris di tengah bawah.',
     'Geser layar untuk melihat sekeliling kamar.',
     'Joystick kiri (atau tombol WASD / panah) untuk berjalan mendekat.',
-    'Dekati barang sampai ikon ! dan label namanya melayang di atasnya, lalu tekan tombol ✋ berlabel objek di kanan bawah (atau ketuk barangnya).',
+    'Dekati barang sampai label namanya muncul di bawah reticle tengah, lalu tekan tombol ✋ berlabel objek di kanan bawah (atau ketuk barangnya). Cincin + berkas cahaya emas menandai tujuan misi saat ini.',
     'Barang temuan masuk INVENTARIS di bawah. Ketuk barang untuk memeriksanya lebih dekat.',
     'Tiga gembok menjaga pintu Kamar 13: keypad, gembok & rantai, dan brankas dial putar.',
     'Pintu Kamar 13 terbuka bukan berarti tamat — di luar ada koridor luas dan ruangan-ruangan losmen: dapur, ruang tamu, Kamar 12, gudang, dan kantor pemilik. Kelilingi, cari kunci tiap ruangan, dan buka gerbang depan di ujung koridor.',
@@ -677,7 +688,7 @@ const T = {
     'Play in landscape: turn your phone sideways. If your phone will not rotate, the game rotates itself to fill the screen — just turn the phone. Joystick bottom-left, TOUCH button bottom-right, inventory bottom-centre.',
     'Drag the screen to look around the room.',
     'Left joystick (or WASD / arrow keys) to walk closer.',
-    'Walk close until a ! icon and name label float above an object, then press the ✋ button labelled with that object (or tap the object).',
+    'Walk close until its name label appears under the centre reticle, then press the ✋ button labelled with that object (or tap the object). A gold ring and light beam mark your current mission target.',
     'Found items go to the INVENTORY below. Tap an item to examine it closely.',
     'Three locks guard the Room 13 door: keypad, padlock & chain, and a rotary-dial safe.',
     'Opening the Room 13 door is not the end — beyond it lies a wide corridor and the losmen rooms: kitchen, lounge, Room 12, storeroom and the owner’s office. Roam them, find each room’s key, and open the front gate at the corridor’s end.',
@@ -856,8 +867,10 @@ const MSG = {
   safeWin:{id:'7 · 13 · 21 — jam, kamar, umurnya. Brankas hijau terbuka: kunci kuningan (untuk lemari jati & gembok rantai pintu) dan keris. Ketuk brankas untuk mengambilnya.',
          en:'7 · 13 · 21 — hour, room, her age. The safe door swings open on a brass key and a wavy keris. Tap the safe to take them.'},
   safeWrong:{id:'Brankas menolak. Jam · kamar · umurnya — periksa foto lagi.',en:'The safe refuses. Hour · room · her age — check the photo again.'},
-  dialSet:{id:'Terpasang: {slots}',en:'Set: {slots}'},
-  dialWrong:{id:'Kombinasi salah. Dial ter-reset.',en:'Wrong combination. The dial resets.'},
+  dialSet:{id:'Terpasang: {slots} — putar ke angka berikutnya, lalu SET lagi.',en:'Set: {slots} — turn to the next number, then SET again.'},
+  dialReady:{id:'3 angka terpasang: {slots} — sekarang tekan BUKA BRANKAS.',en:'All 3 numbers set: {slots} — now press OPEN THE SAFE.'},
+  dialResetMsg:{id:'Dial dikosongkan. Mulai lagi dari angka pertama.',en:'Dial cleared. Start again from the first number.'},
+  dialWrong:{id:'Kombinasi {slots} salah. Dial ter-reset — mulai lagi dari angka pertama.',en:'Combination {slots} is wrong. The dial resets — start again from the first number.'},
   chainOff:{id:'Kunci kuningan berputar dengan bunyi berat. Rantai meluncur ke lantai. Satu gembok tersisa: keypad.',
          en:'The brass key turns with a deep clunk. The chain slithers to the floor. One lock remains: the keypad.'},
   chainOffFree:{id:'Kunci kuningan berputar dengan bunyi berat. Rantai meluncur ke lantai. Keypad sudah hijau — pintu Kamar 13 bebas dibuka.',
@@ -1741,7 +1754,7 @@ function makeTex(w,h,draw,repeat){
   const c=document.createElement('canvas'); c.width=w; c.height=h;
   draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c);
-  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; // tajam miring; GL meng-clamp ke maksimum GPU
   if(repeat){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(repeat[0],repeat[1]); }
   return t;
 }
@@ -2062,10 +2075,71 @@ const softDot = makeTex(64,64,(g)=>{
 
 /* ================= THREE SETUP ================= */
 const canvas = $('scene');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.5));
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true,
+  powerPreference:'high-performance'});
+/* ===== RESOLUSI DINAMIS ADAPTIF =====
+   Mulai HD (pixelRatio 1,5), naik sampai 2,0 bila FPS kuat, turun
+   bertahap hanya bila FPS drop / beban panas, naik lagi saat stabil.
+   UI & teks DOM tidak ikut diskala — tetap tajam selalu. Target:
+   60 FPS bila mampu, minimal stabil 30 FPS. Level dalam = mode hemat
+   (shadow kecil/mati, debu mati, fog lebih dekat) dan pulih saat naik. */
+const PERF={
+  steps:[2.0,1.75,1.5,1.25,1.0,0.85],
+  level:2,                       // mulai 1,5 (HD)
+  dpr:Math.min(window.devicePixelRatio||1,2),
+  workEma:8, fpsEma:60, evalT:0, coolT:0, upT:0, frameNo:0, cullT:0,
+};
+if((navigator.deviceMemory&&navigator.deviceMemory<=2)||
+   (navigator.connection&&navigator.connection.saveData)) PERF.level=3;
+while(PERF.level<PERF.steps.length-1&&PERF.steps[PERF.level]>PERF.dpr) PERF.level++;
+function perfPixelRatio(){ return Math.min(PERF.dpr,PERF.steps[PERF.level]); }
+function applyPerfLevel(){
+  renderer.setPixelRatio(perfPixelRatio());
+  renderer.setSize(viewW(),viewH(),false);
+  const eco=PERF.level>=4, mid=PERF.level>=3;
+  if(typeof moon!=='undefined'){
+    const wantShadow=!eco;
+    if(moon.castShadow!==wantShadow) moon.castShadow=wantShadow;
+    const wantSize=mid?512:1024;
+    if(moon.shadow.mapSize.x!==wantSize){
+      moon.shadow.mapSize.set(wantSize,wantSize);
+      if(moon.shadow.map){ moon.shadow.map.dispose(); moon.shadow.map=null; }
+    }
+  }
+  if(R.dust) R.dust.visible=!eco;
+  if(R.corridorDust) R.corridorDust.visible=!eco;
+  if(R.rain) R.rain.visible=PERF.level<5;
+  scene.fog.far=eco?21:30;
+  document.body.classList.toggle('eco',eco);
+}
+function setPerfLevel(lv){
+  lv=Math.max(0,Math.min(PERF.steps.length-1,lv));
+  while(lv<PERF.steps.length-1&&PERF.steps[lv]>PERF.dpr) lv++;
+  if(lv===PERF.level) return false;
+  PERF.level=lv; PERF.coolT=2.5; PERF.upT=0;
+  applyPerfLevel();
+  return true;
+}
+/* dievaluasi tiap frame main: beban kerja + FPS menentukan naik/turun */
+function perfTick(dt,workMs){
+  PERF.workEma=PERF.workEma*0.92+workMs*0.08;
+  if(dt>0&&dt<0.25) PERF.fpsEma=PERF.fpsEma*0.92+(1/dt)*0.08;
+  PERF.coolT-=dt; PERF.evalT+=dt;
+  if(PERF.evalT<1.2||PERF.coolT>0) return;
+  PERF.evalT=0;
+  const struggling=PERF.fpsEma<28||PERF.workEma>30;
+  const strong=PERF.fpsEma>=57&&PERF.workEma<10.5;
+  if(struggling){ setPerfLevel(PERF.level+1); return; }
+  if(strong){
+    PERF.upT+=1.2;
+    if(PERF.upT>=3.6) setPerfLevel(PERF.level-1); // stabil dulu, baru naik HD
+  } else PERF.upT=0;
+}
+renderer.setPixelRatio(perfPixelRatio());
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; // shadow diperbarui berkala, bukan tiap frame
+renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.34;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -2148,9 +2222,7 @@ scene.add(moon); scene.add(moon.target);
 const fill = new THREE.PointLight(0xd6e6c2, 10, 12, 1.6);
 fill.position.set(0,2.7,0.6); scene.add(fill);
 const lampLight = new THREE.PointLight(0xffb45e, 0, 8.5, 1.7);
-lampLight.position.set(1.02,1.32,-2.28); lampLight.castShadow=true;
-lampLight.shadow.mapSize.set(1024,1024); lampLight.shadow.bias=-0.0005;
-lampLight.shadow.normalBias=0.02; lampLight.shadow.camera.near=0.1; lampLight.shadow.camera.far=9;
+lampLight.position.set(1.02,1.32,-2.28); lampLight.castShadow=false; // shadow point = 6 render cube, terlalu mahal di HP
 scene.add(lampLight);
 const doorGlow = new THREE.PointLight(0xffe2a8, 0, 4, 1.8);
 doorGlow.position.set(3.05,1.3,-1.05); scene.add(doorGlow);
@@ -2320,7 +2392,7 @@ function buildWindow(){
     leaf.scale.set(1,1.7,0.45); leaf.rotation.z=Math.sin(i*2.4)*0.7;
   }
   // rain outside: streak points
-  const N=420, rp=new Float32Array(N*3);
+  const N=240, rp=new Float32Array(N*3);
   seed(1234);
   for(let i=0;i<N;i++){ rp[i*3]=-0.75+rnd()*1.5; rp[i*3+1]=-1+rnd()*2.2; rp[i*3+2]=0.02+rnd()*0.012; }
   const rgeo=new THREE.BufferGeometry();
@@ -2856,7 +2928,7 @@ function buildBedChairProps(){
   const frameSm=box(0.2,0.26,0.025,M.woodDark,-0.1,0.79,-0.04,st);
   frameSm.rotation.set(-0.18,0.5,0);
   // dust motes
-  const N=260, dp=new Float32Array(N*3);
+  const N=140, dp=new Float32Array(N*3);
   seed(99);
   for(let i=0;i<N;i++){ dp[i*3]=-3.2+rnd()*6.4; dp[i*3+1]=0.2+rnd()*2.7; dp[i*3+2]=-2.5+rnd()*5; }
   const dgeo=new THREE.BufferGeometry();
@@ -3445,14 +3517,14 @@ function buildHouse(){
   })();
   // debu melayang di cahaya koridor + sarang laba-laba di sudut plafon
   (function corridorDust(){
-    const N=200, dp=new Float32Array(N*3);
+    const N=110, dp=new Float32Array(N*3);
     seed(123);
     for(let i=0;i<N;i++){ dp[i*3]=3.8+rnd()*11.6; dp[i*3+1]=0.3+rnd()*3.1; dp[i*3+2]=-2.6+rnd()*3.2; }
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.BufferAttribute(dp,3));
     const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffe9c4,size:0.022,
       map:softDot,transparent:true,opacity:0.38,depthWrite:false}));
-    scene.add(dust);
+    scene.add(dust); R.corridorDust=dust;
     const webTex=makeTex(256,256,(g,w,h)=>{
       g.clearRect(0,0,w,h);
       g.strokeStyle='rgba(235,230,220,.55)'; g.lineWidth=1.6;
@@ -4018,17 +4090,16 @@ function updateHand(dt){
   if(R.handLens) R.handLens.emissiveIntensity=0.7+2.1*Horror.lightFactor+act*0.5;
 }
 
-/* ================= INDIKATOR OBJEK WORLD-SPACE =================
-   Ikon ! berdenyut melayang di atas objek dekat + reticle tengah +
-   label nama objek terdekat di bawah reticle. Tombol ✋ kanan bawah
-   = objek terdekat. */
+/* ================= INDIKATOR OBJEK =================
+   Tanpa ikon ! melayang: cukup reticle tengah + label nama objek
+   terdekat di bawahnya, tombol ✋ kanan bawah = objek terdekat, dan
+   penanda misi emas (cincin + berkas cahaya) di tujuan saat ini. */
 const HOTSPOT_POS={};
 let nearestHotspot=null;
-/* Interaksi lega FPP: tombol aksi aktif dari 4,2 m, ikon ! terlihat
-   dari 6,5 m, ketuk objek/ikon/label = kamu jalan otomatis ke
-   titik interaksi lalu auto-face + animasi. Pemain tidak perlu
-   memosisikan diri pas di depan objek. */
-const INTERACT_R=4.2, BANG_R=6.5, STAND_D=1.5;
+/* Interaksi lega FPP: tombol aksi aktif dari 4,2 m, ketuk objek =
+   kamu jalan otomatis ke titik interaksi lalu auto-face + animasi.
+   Pemain tidak perlu memosisikan diri pas di depan objek. */
+const INTERACT_R=4.2, STAND_D=1.5;
 let autoWalk=null;
 function hotspotDist(id){
   const p=HOTSPOT_POS[id]; if(!p) return 999;
@@ -4064,28 +4135,6 @@ function buildIndicators(){
     tmp.setFromObject(o); tmp.getCenter(c);
     if(isFinite(c.x)) HOTSPOT_POS[id]=c.clone();
   });
-  const bangTex=makeTex(128,128,(g)=>{
-    g.fillStyle='rgba(24,14,5,.88)'; g.beginPath(); g.arc(64,64,54,0,7); g.fill();
-    g.strokeStyle='#ffd76a'; g.lineWidth=7; g.stroke();
-    g.fillStyle='#ffd76a'; g.font='bold 76px Georgia,serif';
-    g.textAlign='center'; g.textBaseline='middle'; g.fillText('!',64,68);
-  });
-  R.bangPool=[];
-  for(let i=0;i<10;i++){
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:bangTex,transparent:true,
-      depthWrite:false,opacity:.95}));
-    sp.scale.set(0.3,0.3,1); sp.visible=false; sp.renderOrder=8; scene.add(sp);
-    R.bangPool.push(sp);
-  }
-  R.labelCanvas=document.createElement('canvas');
-  R.labelCanvas.width=512; R.labelCanvas.height=112;
-  R.labelTex=new THREE.CanvasTexture(R.labelCanvas);
-  R.labelTex.colorSpace=THREE.SRGBColorSpace;
-  R.labelSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:R.labelTex,
-    transparent:true,depthWrite:false}));
-  R.labelSprite.scale.set(1.35,0.3,1); R.labelSprite.visible=false;
-  R.labelSprite.renderOrder=9; scene.add(R.labelSprite);
-  R.labelForId=null;
   // penanda tujuan misi: cincin emas berdenyut di lantai + berkas cahaya
   // tembus dinding, jadi arah misi selalu jelas dari mana pun
   R.missionRing=new THREE.Mesh(new THREE.RingGeometry(0.42,0.55,40),
@@ -4099,68 +4148,32 @@ function buildIndicators(){
       blending:THREE.AdditiveBlending}));
   R.missionBeam.position.y=1.35; R.missionBeam.renderOrder=10;
   R.missionBeam.visible=false; scene.add(R.missionBeam);
-  R.missionBang=new THREE.Sprite(new THREE.SpriteMaterial({map:bangTex,
-    transparent:true,depthTest:false,opacity:1}));
-  R.missionBang.scale.set(0.52,0.52,1); R.missionBang.renderOrder=11;
-  R.missionBang.visible=false; scene.add(R.missionBang);
-}
-function drawHotspotLabel(text){
-  const g=R.labelCanvas.getContext('2d');
-  g.clearRect(0,0,512,112);
-  g.fillStyle='rgba(20,12,4,.9)';
-  g.beginPath();
-  if(g.roundRect) g.roundRect(56,14,400,84,42); else g.rect(56,14,400,84);
-  g.fill();
-  g.strokeStyle='rgba(255,215,106,.9)'; g.lineWidth=5; g.stroke();
-  g.fillStyle='#ffe9b8'; g.font='bold 40px Georgia,serif';
-  g.textAlign='center'; g.textBaseline='middle';
-  g.fillText(text,256,58,380);
-  R.labelTex.needsUpdate=true;
 }
 function updateIndicators(){
-  if(!R.bangPool) return;
+  if(!R.missionRing) return;
   const playing=S.mode==='play'&&!S.overlay;
   nearestHotspot=null;
   if(playing){
-    let best=INTERACT_R; const near=[];
+    let best=INTERACT_R;
     for(const id in HOTSPOT_POS){
       const p=HOTSPOT_POS[id];
       const d=Math.hypot(p.x-player.pos.x,p.z-player.pos.z);
-      if(d<BANG_R) near.push([d,id,p]);
       if(d<best){ best=d; nearestHotspot=id; }
     }
-    near.sort((a,b)=>a[0]-b[0]);
-    R.bangPool.forEach((sp,i)=>{
-      const item=near[i];
-      if(!item){ sp.visible=false; sp.userData.hotspot=null; return; }
-      const p=item[2], pulse=1+Math.sin(S.t*5+i)*0.16;
-      sp.visible=true; sp.userData.hotspot=item[1];
-      sp.position.set(p.x,Math.min(3.1,Math.max(1.15,p.y+0.62))+Math.sin(S.t*3.2+i*1.3)*0.06,p.z);
-      const sc=(item[1]===nearestHotspot?0.42:0.3)*pulse;
-      sp.scale.set(sc,sc,1);
-      sp.material.opacity=item[1]===nearestHotspot?1:0.8;
-    });
-    // penanda tujuan misi di objek langkah saat ini
+    // penanda tujuan misi emas di objek langkah saat ini
     const mid=missionTargetId(), mp=HOTSPOT_POS[mid];
-    if(mp&&R.missionRing){
+    if(mp){
       const pulse=1+Math.sin(S.t*4.2)*0.14;
-      R.missionRing.visible=R.missionBeam.visible=R.missionBang.visible=true;
+      R.missionRing.visible=R.missionBeam.visible=true;
       R.missionRing.position.set(mp.x,0.06,mp.z);
       R.missionRing.scale.set(pulse,pulse,1);
       R.missionBeam.position.set(mp.x,1.35,mp.z);
       R.missionBeam.material.opacity=0.12+0.07*Math.sin(S.t*4.2);
-      R.missionBang.position.set(mp.x,
-        Math.min(3.3,Math.max(1.75,mp.y+1.25))+Math.sin(S.t*3.2)*0.08,mp.z);
-      R.missionBang.userData.hotspot=mid;
-      const bs=0.52*pulse; R.missionBang.scale.set(bs,bs,1);
-    } else if(R.missionRing){
-      R.missionRing.visible=R.missionBeam.visible=R.missionBang.visible=false;
+    } else {
+      R.missionRing.visible=R.missionBeam.visible=false;
     }
-    R.labelSprite.visible=false; R.labelSprite.userData.hotspot=null;
   } else {
-    R.bangPool.forEach(sp=>{ sp.visible=false; sp.userData.hotspot=null; });
-    R.labelSprite.visible=false; R.labelSprite.userData.hotspot=null;
-    if(R.missionRing) R.missionRing.visible=R.missionBeam.visible=R.missionBang.visible=false;
+    R.missionRing.visible=R.missionBeam.visible=false;
   }
   centerTarget=nearestHotspot;
   const ret=$('reticle'), tl=$('targetLabel');
@@ -4289,7 +4302,7 @@ function ghostMaterial(tex){
   });
 }
 function ghostMist(gw,gh){
-  const N=110, pos=new Float32Array(N*3), base=[];
+  const N=80, pos=new Float32Array(N*3), base=[];
   for(let i=0;i<N;i++){
     const x=(Math.random()-0.5)*gw*1.5, y=-gh/2+Math.random()*0.34, z=(Math.random()-0.5)*0.22;
     pos.set([x,y,z],i*3); base.push({x,y,z,ph:Math.random()*6.28,sp:0.5+Math.random()*0.9});
@@ -4599,6 +4612,26 @@ buildShell(); buildWindow(); buildPainting(); buildClock();
 buildMirrorCalendar(); buildDoor(); buildDesk(); buildSafe();
 buildGamelan(); buildBedChairProps(); buildHouse(); buildHand(); buildIndicators(); buildHorror(); resetHorror();
 updateClockHands(); applyCamera();
+/* Lampu ruangan jauh dimatikan: forward renderer menghitung semua lampu
+   aktif di tiap piksel, jadi belasan point light = HP panas. Yang dekat
+   pemain tetap menyala penuh; batasnya jauh di luar jangkauan redupnya. */
+R.cullLights=[];
+scene.traverse(o=>{
+  if(o.isPointLight&&o!==fill&&o!==lampLight&&o!==doorGlow&&o!==R.handFill){
+    const wp=new THREE.Vector3(); o.getWorldPosition(wp);
+    R.cullLights.push({light:o,x:wp.x,z:wp.z});
+  }
+});
+function cullFarLights(){
+  if(!R.cullLights) return;
+  const r=PERF.level>=4?10.5:13, r2=r*r;
+  for(const c of R.cullLights){
+    const dx=c.x-player.pos.x, dz=c.z-player.pos.z;
+    c.light.visible=(dx*dx+dz*dz)<r2;
+  }
+}
+cullFarLights();
+applyPerfLevel();
 
 /* animation targets (lerped in frame loop) */
 const anim = { painting:0, drawer:0, lamp:0, safe:0, chain:0, door:0, bars:0 };
@@ -4980,7 +5013,7 @@ function applyLang(){
   refreshObjective(); renderInventory(); refreshSaveUI();
   if(S.narrationKey) say(S.narrationKey,S.narrationVars);
   if(S.overlay==='mirror') openOverlay('mirror');
-  renderDialMsg();
+  renderDial();
 }
 function toggleLang(){ LANG=LANG==='id'?'en':'id'; AudioSys.init(); AudioSys.click(); applyLang(); savePrefs(); saveGame(false); }
 
@@ -5054,35 +5087,72 @@ function renderDial(){
     const el=$('ds'+i);
     el.textContent=S.dialSlots[i]!==undefined?String(S.dialSlots[i]):'–';
     el.classList.toggle('set',S.dialSlots[i]!==undefined);
+    el.classList.toggle('next',i===S.dialSlots.length);
   }
+  const now=$('dialNow');
+  if(now) now.firstChild.textContent=LANG==='id'?'ANGKA SEKARANG':'CURRENT NUMBER';
+  const nowNum=$('dialNowNum'); if(nowNum) nowNum.textContent=String(S.dial);
+  const setBtn=$('dialSet');
+  setBtn.disabled=S.dialSlots.length>=3;
+  setBtn.textContent=S.dialSlots.length>=3
+    ?(LANG==='id'?'SET ✓ PENUH':'SET ✓ FULL')
+    :('SET '+S.dial+' ✓ ('+(S.dialSlots.length+1)+'/3)');
+  $('dialReset').textContent=LANG==='id'?'↺ ULANGI':'↺ CLEAR';
+  $('dialReset').disabled=S.dialSlots.length===0;
   $('dialOpen').disabled=S.dialSlots.length!==3;
   renderDialMsg();
 }
 function renderDialMsg(){
   const el=$('dialMsg'); if(!el) return;
-  el.textContent=S.dialMsgKey?fmtVars(MSG[S.dialMsgKey][LANG],S.dialMsgVars):'';
+  el.textContent=S.dialMsgKey?fmtVars(MSG[S.dialMsgKey][LANG],S.dialMsgVars).replace(/\{slots\}/g,''):'';
 }
 function dialTurn(d){ AudioSys.init(); S.dial=(S.dial+d+40)%40; AudioSys.click(); renderDial(); saveGame(false); }
-$('dialL').addEventListener('click',()=>dialTurn(-1));
-$('dialR').addEventListener('click',()=>dialTurn(1));
+/* ketuk = 1 angka, tahan = putar terus; arah bebas, yang dinilai urutan SET */
+function bindDialHold(el,dir){
+  let timer=null,rep=null,held=false;
+  const stop=()=>{ clearTimeout(timer); clearInterval(rep); timer=rep=null; };
+  el.addEventListener('pointerdown',()=>{
+    held=false;
+    timer=setTimeout(()=>{ held=true; rep=setInterval(()=>dialTurn(dir),90); },380);
+  });
+  el.addEventListener('pointerup',stop);
+  el.addEventListener('pointerleave',stop);
+  el.addEventListener('pointercancel',stop);
+  el.addEventListener('click',e=>{
+    if(held){ held=false; e.preventDefault(); return; }
+    dialTurn(dir);
+  });
+}
+bindDialHold($('dialL'),-1);
+bindDialHold($('dialR'),1);
 $('dialSet').addEventListener('click',()=>{
   AudioSys.init();
   if(S.dialSlots.length<3){
     S.dialSlots.push(S.dial);
-    S.dialMsgKey='dialSet'; S.dialMsgVars={slots:S.dialSlots.join(' · ')};
+    S.dialMsgKey=S.dialSlots.length===3?'dialReady':'dialSet';
+    S.dialMsgVars={slots:S.dialSlots.join(' · ')};
     AudioSys.beep(true); renderDial(); saveGame(false);
   }
 });
+$('dialReset').addEventListener('click',()=>{
+  AudioSys.init();
+  if(!S.dialSlots.length) return;
+  S.dialSlots=[]; S.dialMsgKey='dialResetMsg'; S.dialMsgVars=null;
+  AudioSys.click(); renderDial(); saveGame(false);
+});
 $('dialOpen').addEventListener('click',()=>{
   AudioSys.init();
-  if(S.dialSlots.join('-')==='7-13-21'&&!S.flags.gamelanDone){
-    S.dialSlots=[]; S.dialMsgKey=null; AudioSys.beep(false); renderDial();
-    say('safeSongLocked'); saveGame(false);
-  } else if(S.dialSlots.join('-')==='7-13-21'){
-    S.flags.safeOpen=true; AudioSys.unlock(); AudioSys.chime();
+  /* Urutan benar 7 lalu 13 lalu 21 selalu membuka brankas — tanpa syarat
+     arah putaran dan tanpa gerbang lagu Bonang (bonang = koin bonus).
+     Dulu kode benar ditolak + di-reset bila bonang belum dimainkan,
+     jadi terasa seperti "salah padahal sudah benar". */
+  if(S.dialSlots.join('-')==='7-13-21'){
+    S.flags.safeOpen=true; S.dialSlots=[]; S.dialMsgKey=null; S.dialMsgVars=null;
+    AudioSys.unlock(); AudioSys.chime();
     say('safeWin'); openOverlay(null); refreshObjective(); saveGame(false);
   } else {
-    S.dialSlots=[]; S.dialMsgKey='dialWrong'; S.dialMsgVars=null;
+    const entered=S.dialSlots.join(' · ');
+    S.dialSlots=[]; S.dialMsgKey='dialWrong'; S.dialMsgVars={slots:entered};
     AudioSys.beep(false); renderDial(); loseLife('safe');
   }
 });
@@ -5203,11 +5273,6 @@ function pickAt(gx,gy,tolerant){
   const cast=(x,y)=>{
     _ndc.set((x/viewW())*2-1,-(y/viewH())*2+1);
     raycaster.setFromCamera(_ndc,camera);
-    // ikon ! / label / penanda misi bisa diketuk langsung
-    const marks=[...(R.bangPool||[]),R.labelSprite,R.missionBang]
-      .filter(s=>s&&s.visible&&s.userData.hotspot);
-    const markHits=raycaster.intersectObjects(marks,false);
-    if(markHits.length) return markHits[0].object.userData.hotspot;
     const hits=raycaster.intersectObjects(interactables,false);
     for(const h of hits){
       let p=h.object, vis=true;
@@ -5495,9 +5560,19 @@ function movePlayer(dt){
   if(moved>0.0005) player.bob+=dt*(4.5+Math.hypot(player.vx,player.vz)*2.4);
 }
 /* ================= FRAME LOOP ================= */
-let lastTs=0, nextLightning=6+Math.random()*7, flashT=0;
+let lastTs=0, lastRenderTs=0, nextLightning=6+Math.random()*7, flashT=0;
 function frame(ts){
   requestAnimationFrame(frame);
+  /* Hemat baterai/panas: tab tersembunyi = tidak render sama sekali;
+     overlay/menu = render jarang (scene di belakang panel); main =
+     maks 60 FPS (layar 90/120Hz tidak membakar GPU percuma), dan di
+     level terberat dikunci 30 FPS agar frame pacing stabil. */
+  if(document.hidden) return;
+  const minGap=S.overlay?66:(S.mode!=='play'?33:(PERF.level>=5?33:16.2));
+  if(ts-lastRenderTs<minGap) return;
+  const frameDt=(ts-lastRenderTs)/1000;
+  lastRenderTs=ts;
+  const workStart=performance.now();
   try{
     const dt=Math.min(0.05,(ts-lastTs)/1000||0.016); lastTs=ts;
     if(!S.freeze){
@@ -5664,7 +5739,12 @@ function frame(ts){
     if(Math.floor(S.t)!==frame._sec){ frame._sec=Math.floor(S.t); if(S.mode==='play') renderMission(); }
     const tTxt=fmtTime(S.elapsed);
     if($('timer').textContent!==tTxt) $('timer').textContent=tTxt;
+    PERF.frameNo++;
+    if(PERF.frameNo%2===0) renderer.shadowMap.needsUpdate=true;
+    PERF.cullT+=dt;
+    if(PERF.cullT>0.4){ PERF.cullT=0; cullFarLights(); }
     renderer.render(scene,camera);
+    if(S.mode==='play'&&!S.overlay) perfTick(frameDt,performance.now()-workStart);
   }catch(err){
     const b=$('errbox'); b.style.display='block';
     b.textContent='Ada kesalahan: '+err.message;
@@ -5772,6 +5852,43 @@ function autotest(){
   doHotspot('underbed'); check('crowbar',has('crowbar'));
   doHotspot('window'); doHotspot('window'); check('bars pried',S.flags.barsPried===2);
   doHotspot('window'); check('window ending',S.mode==='ending'&&S.ending.kind==='window');
+  // regresi brankas: 7-13-21 benar harus membuka TANPA lagu Bonang,
+  // arah putaran bebas, nyawa tidak berkurang; salah = reset jelas.
+  startGame();
+  give('handle'); doHotspot('safe');
+  check('safe overlay no bonang yet',S.overlay==='safe'&&!S.flags.gamelanDone);
+  S.dial=1; $('dialSet').click(); S.dial=2; $('dialSet').click();
+  $('dialReset').click();
+  check('dial ULANGI clears slots',S.dialSlots.length===0);
+  S.dial=1; $('dialSet').click(); S.dial=2; $('dialSet').click(); S.dial=3; $('dialSet').click();
+  $('dialOpen').click();
+  check('wrong combo resets + msg',S.dialSlots.length===0&&
+    $('dialMsg').textContent.includes('1 · 2 · 3')&&S.lives===2&&!S.flags.safeOpen);
+  S.lives=3; renderLives(); S.dial=0; renderDial();
+  for(let i=0;i<7;i++) $('dialR').click();
+  check('dial readout shows 7',$('dialNowNum').textContent==='7'&&
+    $('dialSet').textContent.includes('SET 7'));
+  $('dialSet').click();
+  for(let i=0;i<6;i++) $('dialR').click();
+  $('dialSet').click();
+  for(let i=0;i<32;i++) $('dialL').click(); // 13 putar kiri -> 21
+  check('dial readout shows 21',$('dialNowNum').textContent==='21');
+  $('dialSet').click();
+  check('slots 7-13-21 ready',S.dialSlots.join('-')==='7-13-21'&&!$('dialOpen').disabled);
+  $('dialOpen').click();
+  check('7-13-21 opens safe, no life lost',S.flags.safeOpen&&S.lives===3);
+  check('no floating ! markers',!R.bangPool&&!R.missionBang&&!!R.missionRing&&!!R.missionBeam);
+  check('adaptive resolution steps',PERF.steps[0]===2&&PERF.steps[3]===1.25&&
+    perfPixelRatio()<=PERF.dpr&&perfPixelRatio()>=0.85);
+  const lv0=PERF.level;
+  setPerfLevel(5);
+  check('eco level: shadow off + dust off',PERF.level===5&&!moon.castShadow&&
+    (!R.dust||!R.dust.visible)&&document.body.classList.contains('eco'));
+  setPerfLevel(lv0);
+  check('perf level recovers to HD',PERF.level===lv0&&moon.castShadow===true);
+  check('far lights culled',!!R.cullLights&&R.cullLights.length>=8&&
+    R.cullLights.some(c=>!c.light.visible));
+  check('lamp cube shadow off',lampLight.castShadow===false);
   // horror atmosphere systems (manual triggers; scheduler is staged-off)
   startGame();
   check('horror whisper synth',typeof AudioSys.whisper(1)==='boolean');
