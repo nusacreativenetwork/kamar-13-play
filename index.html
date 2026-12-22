@@ -30,7 +30,7 @@
   #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;}
   #scene:active{cursor:grabbing;}
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:3;
-    background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(0,0,0,.55) 100%);}
+    background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(0,0,0,.36) 100%);}
   #flash{position:fixed;inset:0;background:#cfe0ff;opacity:0;pointer-events:none;z-index:4;}
   #horrorDark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;}
   #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
@@ -69,24 +69,35 @@
     background:rgba(20,12,4,.88);border:1px solid rgba(216,178,94,.85);color:#ffe9b8;
     border-radius:999px;padding:5px 16px;font-size:14px;font-weight:bold;white-space:nowrap;display:none;}
 
-  #narration{position:absolute;left:10px;right:10px;bottom:calc(84px + var(--bottom-pad));
-    background:linear-gradient(180deg,rgba(36,22,8,.90),rgba(23,13,4,.92));
-    border:1px solid rgba(201,162,77,.5);border-left:5px solid var(--gold2);border-radius:12px;
-    padding:7px 12px;font-size:14px;line-height:1.42;color:var(--cream);max-height:24dvh;overflow:hidden;}
+  #narration{position:absolute;left:10px;right:10px;bottom:calc(66px + var(--bottom-pad));
+    background:linear-gradient(180deg,rgba(36,22,8,.88),rgba(23,13,4,.90));
+    border:1px solid rgba(201,162,77,.5);border-left:4px solid var(--gold2);border-radius:10px;
+    padding:6px 12px;font-size:13.5px;line-height:1.32;color:var(--cream);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    pointer-events:auto;cursor:pointer;opacity:0;transform:translateY(6px);
+    transition:opacity .35s,transform .35s;}
+  #narration.show{opacity:1;transform:none;}
+  #narration.expanded{-webkit-line-clamp:unset;max-height:34dvh;overflow-y:auto;}
+  #narrBtn{position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(64px + var(--bottom-pad));width:30px;height:22px;border-radius:999px;
+    background:rgba(24,14,5,.78);border:1.4px solid rgba(216,178,94,.75);color:#ffe9b8;
+    font:inherit;font-weight:bold;font-size:12px;line-height:1;cursor:pointer;
+    pointer-events:auto;display:none;align-items:center;justify-content:center;padding:0;}
+  #narrBtn.on{display:flex;}
   #inventory{position:absolute;left:0;right:0;bottom:0;pointer-events:auto;
-    padding:7px 10px calc(8px + var(--bottom-pad));
+    padding:5px 10px calc(6px + var(--bottom-pad));
     background:linear-gradient(180deg,rgba(51,32,15,.92),rgba(29,18,8,.96));
     border-top:2px solid rgba(201,162,77,.7);}
   #invLab{font-size:10px;letter-spacing:2.5px;color:rgba(216,178,94,.9);font-weight:bold;margin:0 2px 5px;}
   #invSlots{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;touch-action:pan-x;}
   #invSlots::-webkit-scrollbar{display:none;}
-  .slot{flex:0 0 auto;width:54px;height:54px;border-radius:11px;position:relative;cursor:pointer;
+  .slot{flex:0 0 auto;width:46px;height:46px;border-radius:11px;position:relative;cursor:pointer;
     background:rgba(0,0,0,.30);border:1.6px solid rgba(201,162,77,.4);color:var(--cream);
     font:inherit;padding:4px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;}
   .slot.filled{background:rgba(255,226,170,.10);}
   .slot.sel{border-color:#ffd76a;border-width:2.6px;background:rgba(255,215,106,.16);}
-  .slot svg{width:26px;height:26px;flex:0 0 auto;}
-  .slot .nm{font-size:9.5px;font-weight:bold;line-height:1.1;text-align:center;margin-top:2px;}
+  .slot svg{width:21px;height:21px;flex:0 0 auto;}
+  .slot .nm{font-size:8px;font-weight:bold;line-height:1.08;text-align:center;margin-top:1px;max-width:100%;}
 
   #joy{position:absolute;left:16px;bottom:calc(196px + var(--bottom-pad));width:104px;height:104px;
     border-radius:50%;border:2px solid rgba(216,178,94,.45);background:rgba(20,12,4,.35);
@@ -222,11 +233,15 @@
   #endScore{font-size:56px;font-weight:bold;color:#ffd76a;line-height:1.05;margin:8px 0 2px;}
   .scoreLab{letter-spacing:4px;font-size:13px;color:var(--gold2);font-weight:bold;margin-top:14px;}
   @media (min-width:900px){
-    #narration{left:50%;right:auto;transform:translateX(-50%);width:min(860px,92vw);font-size:17px;}
+    #narration{left:50%;right:auto;transform:translate(-50%,6px);width:min(760px,92vw);font-size:15px;bottom:calc(76px + var(--bottom-pad));}
+    #narration.show{transform:translate(-50%,0);}
+    #narrBtn{bottom:calc(74px + var(--bottom-pad));}
     #objectiveText{font-size:16.5px;}
-    .slot{width:72px;height:70px;}
-    #joy{bottom:calc(210px + var(--bottom-pad));}
-    #interactBtn{bottom:calc(220px + var(--bottom-pad));}
+    .slot{width:54px;height:52px;}
+    .slot svg{width:25px;height:25px;}
+    .slot .nm{font-size:9px;}
+    #joy{bottom:calc(150px + var(--bottom-pad));}
+    #interactBtn{bottom:calc(158px + var(--bottom-pad));}
   }
   #title{overflow-y:auto;padding-bottom:calc(16px + var(--bottom-pad));}
   @media (max-height:780px){
@@ -241,9 +256,9 @@
     #title .by{margin-top:10px;}
   }
   @media (max-height:560px){
-    #narration{font-size:13.5px;bottom:calc(88px + var(--bottom-pad));padding:7px 12px;}
-    #joy{width:84px;height:84px;bottom:calc(168px + var(--bottom-pad));}
-    #interactBtn{width:76px;height:76px;bottom:calc(176px + var(--bottom-pad));}
+    #narration{font-size:13px;bottom:calc(62px + var(--bottom-pad));padding:5px 11px;}
+    #joy{width:84px;height:84px;bottom:calc(120px + var(--bottom-pad));}
+    #interactBtn{width:76px;height:76px;bottom:calc(128px + var(--bottom-pad));}
     #lookHint{display:none;}
   }
 
@@ -283,9 +298,9 @@
   body.land #interactBtn{right:calc(34px + var(--safe-r));bottom:calc(30px + var(--bottom-pad));
     width:76px;height:76px;font-size:13px;}
   /* HUD bawah ringkas: inventaris sebaris + narasi tipis di atasnya,
-     total makan <=~18% tinggi layar landscape, tidak saling menutup. */
+     medium, narasi hilang sendiri, tidak saling menutup. */
   body.land #inventory{left:50%;right:auto;transform:translateX(-50%);
-    width:min(440px,calc(100vw - 272px));border-radius:12px 12px 0 0;
+    width:min(540px,calc(100vw - 290px));border-radius:12px 12px 0 0;
     border-left:1.6px solid rgba(201,162,77,.7);border-right:1.6px solid rgba(201,162,77,.7);
     padding:4px 8px calc(4px + var(--bottom-pad));
     display:flex;align-items:center;gap:8px;}
@@ -294,13 +309,15 @@
   body.land #invLab{display:none;}
   body.land #saveStatus{flex:0 0 auto;font-size:9px;letter-spacing:.3px;}
   body.land #saveBtn{padding:2px 8px;font-size:9.5px;border-radius:6px;}
-  body.land .slot{width:36px;height:36px;border-radius:8px;padding:2px 1px 1px;}
-  body.land .slot svg{width:16px;height:16px;}
-  body.land .slot .nm{font-size:7px;line-height:1.05;margin-top:0;}
-  body.land #narration{left:50%;right:auto;transform:translateX(-50%);
-    width:min(680px,calc(100vw - 272px));bottom:calc(50px + var(--bottom-pad));
-    font-size:12px;line-height:1.28;padding:5px 11px;border-left-width:3px;
-    border-radius:9px;max-height:64px;}
+  body.land .slot{width:42px;height:41px;border-radius:9px;padding:2px 1px 1px;}
+  body.land .slot svg{width:19px;height:19px;}
+  body.land .slot .nm{font-size:7.5px;line-height:1.06;margin-top:0;}
+  body.land #narration{left:50%;right:auto;transform:translate(-50%,6px);
+    width:min(620px,calc(100vw - 300px));bottom:calc(56px + var(--bottom-pad));
+    font-size:13px;line-height:1.32;padding:6px 12px;border-left-width:3px;
+    border-radius:10px;}
+  body.land #narration.show{transform:translate(-50%,0);}
+  body.land #narrBtn{bottom:calc(54px + var(--bottom-pad));}
   /* Menu awal: ringkas, tombol sebaris, muat tanpa scroll */
   body.land #title{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;
     padding:calc(10px + env(safe-area-inset-top,0px)) calc(20px + var(--safe-r))
@@ -346,10 +363,11 @@
   body.land .helpLines{font-size:14px;line-height:1.45;}
   body.land #endScore{font-size:42px;}
   body.land .scoreRows{margin-top:10px;font-size:15px;}
-  body.land.short #narration{font-size:11.5px;bottom:calc(46px + var(--bottom-pad));max-height:60px;padding:4px 10px;}
-  body.land.short .slot{width:33px;height:33px;}
-  body.land.short .slot svg{width:14px;height:14px;}
-  body.land.short .slot .nm{font-size:6.5px;}
+  body.land.short #narration{font-size:12.5px;bottom:calc(52px + var(--bottom-pad));padding:5px 11px;}
+  body.land.short #narrBtn{bottom:calc(50px + var(--bottom-pad));}
+  body.land.short .slot{width:39px;height:38px;}
+  body.land.short .slot svg{width:17px;height:17px;}
+  body.land.short .slot .nm{font-size:7px;}
   body.land.short #joy{width:88px;height:88px;}
   body.land.short #interactBtn{width:72px;height:72px;}
   body.land.short #title p{font-size:13px;}
@@ -358,9 +376,8 @@
      jadi satuan vw/dvh di layout landscape ditukar di sini. */
   body.rotated #objective{width:min(470px,44dvh);}
   body.rotated #topbtns{max-width:52dvh;}
-  body.rotated #inventory{width:min(440px,calc(100dvh - 272px));}
-  body.rotated #narration{width:min(680px,calc(100dvh - 272px));max-height:64px;}
-  body.rotated.land.short #narration{max-height:60px;}
+  body.rotated #inventory{width:min(540px,calc(100dvh - 290px));}
+  body.rotated #narration{width:min(620px,calc(100dvh - 300px));}
   body.rotated #title h1{font-size:clamp(44px,13dvw,78px);}
   body.rotated #title h2{font-size:clamp(15px,4.6dvw,25px);}
   body.rotated .panel{width:min(560px,94dvh);max-height:96dvw;}
@@ -409,7 +426,8 @@
   <div id="lookHint">Geser untuk lihat sekeliling · ketuk barang untuk berinteraksi</div>
   <div id="joy"><div id="joyKnob"></div></div>
   <button id="interactBtn" type="button">SENTUH</button>
-  <div id="narration"></div>
+  <div id="narration" title="Ketuk untuk membaca lengkap"></div>
+  <button id="narrBtn" type="button" aria-label="Tampilkan narasi lagi">…</button>
   <div id="inventory"><div id="invHead"><div id="invLab">INVENTARIS</div><div id="saveStatus"></div><button id="saveBtn" type="button">SIMPAN</button></div><div id="invSlots"></div></div>
 </div>
 
@@ -983,14 +1001,33 @@ function give(item){ if(!has(item)){ S.inventory.push(item); renderInventory(); 
 function fmtVars(str, vars){ if(!vars) return str;
   return str.replace(/\{(\w+)\}/g, (m,k)=> vars[k]!==undefined ? vars[k] : m); }
 let lastSayAt = -99;
+let narrTimer = null;
+const narrStaged = /[?&](shot|autotest)=/.test(location.search);
+function showNarration(){
+  const el = $('narration'), btn = $('narrBtn');
+  el.classList.remove('expanded');
+  el.classList.add('show');
+  if(btn) btn.classList.remove('on');
+  clearTimeout(narrTimer);
+  if(narrStaged) return; // screenshot/autotest: tetap tampil
+  const len = (S.narrationText || '').length;
+  narrTimer = setTimeout(hideNarration, 4200 + Math.min(3400, len * 20));
+}
+function hideNarration(){
+  clearTimeout(narrTimer);
+  const el = $('narration'), btn = $('narrBtn');
+  el.classList.remove('show','expanded');
+  if(btn && S.narrationText && S.mode === 'play') btn.classList.add('on');
+}
 function say(key, vars){
   lastSayAt = S.t;
   S.narrationKey = key; S.narrationVars = vars || null;
   const txt = fmtVars(MSG[key][LANG], vars);
   S.narrationText = txt;
   $('narration').textContent = txt; statusEl.textContent = txt;
+  showNarration();
 }
-function sayRaw(txt){ lastSayAt = S.t; S.narrationKey = null; S.narrationVars = null; S.narrationText = txt; $('narration').textContent = txt; statusEl.textContent = txt; }
+function sayRaw(txt){ lastSayAt = S.t; S.narrationKey = null; S.narrationVars = null; S.narrationText = txt; $('narration').textContent = txt; statusEl.textContent = txt; showNarration(); }
 function currentStep(f){
   f = f || S.flags;
   if(!f.paintingMoved) return 0;
@@ -1021,6 +1058,14 @@ function refreshObjective(){
 const fmtTime = sec => { sec = Math.max(0, Math.floor(sec));
   return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0'); };
 
+
+$('narration').addEventListener('click',()=>{
+  const el=$('narration');
+  if(el.classList.contains('expanded')){ hideNarration(); return; }
+  el.classList.add('expanded');           // baca lengkap, timer berhenti
+  clearTimeout(narrTimer);
+});
+$('narrBtn').addEventListener('click',()=>{ showNarration(); });
 
 /* ================= SAVE SYSTEM (autosave in this browser) =================
    Progress auto-saves to localStorage after every meaningful action, on a
@@ -1582,7 +1627,7 @@ const seed=n=>{ _seed=n; };
 
 const texWall = makeTex(512,512,(g,w,h)=>{
   const gr=g.createLinearGradient(0,0,0,h);
-  gr.addColorStop(0,'#7d5836'); gr.addColorStop(.6,'#8a653e'); gr.addColorStop(1,'#6b4a2c');
+  gr.addColorStop(0,'#9a7245'); gr.addColorStop(.6,'#a67e4e'); gr.addColorStop(1,'#85603a');
   g.fillStyle=gr; g.fillRect(0,0,w,h);
   g.strokeStyle='rgba(255,220,170,0.10)'; g.lineWidth=1.4;
   for(let x=-64;x<w+64;x+=64) for(let y=0;y<h+64;y+=64){
@@ -1779,11 +1824,11 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.34;
+renderer.toneMappingExposure = 1.46;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a1428);
-scene.fog = new THREE.Fog(0x140c05, 13, 34);
+scene.fog = new THREE.Fog(0x1c1207, 16, 42);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.05, 60);
 scene.add(camera); // first-person hand + flashlight viewmodel hangs off the camera
 const player = { pos:new THREE.Vector3(-0.95,1.58,2.2), yaw:0.02, pitch:-0.05, bob:0 };
@@ -1834,15 +1879,15 @@ addEventListener('orientationchange',()=>{ setTimeout(resize,60); setTimeout(res
 if(window.visualViewport) visualViewport.addEventListener('resize',resize);
 resize();
 
-const hemi = new THREE.HemisphereLight(0xa8bedd, 0x4a3016, 1.05); scene.add(hemi);
-const moon = new THREE.DirectionalLight(0xa9c4ee, 1.35);
+const hemi = new THREE.HemisphereLight(0xbdd0ea, 0x6b4a26, 1.5); scene.add(hemi);
+const moon = new THREE.DirectionalLight(0xa9c4ee, 1.75);
 moon.position.set(-5.5,4.6,-6); moon.castShadow=true;
 moon.shadow.mapSize.set(1024,1024);
 moon.shadow.camera.left=-6; moon.shadow.camera.right=6;
 moon.shadow.camera.top=6; moon.shadow.camera.bottom=-6;
 moon.shadow.bias=-0.0006;
 scene.add(moon); scene.add(moon.target);
-const fill = new THREE.PointLight(0xffd9a0, 7, 10, 1.7);
+const fill = new THREE.PointLight(0xffd9a0, 11, 12, 1.6);
 fill.position.set(0,2.7,0.6); scene.add(fill);
 const lampLight = new THREE.PointLight(0xffb45e, 0, 8.5, 1.7);
 lampLight.position.set(1.02,1.32,-2.28); lampLight.castShadow=true;
@@ -1855,9 +1900,9 @@ doorGlow.position.set(3.05,1.3,-1.05); scene.add(doorGlow);
 const M = {
   wall:new THREE.MeshStandardMaterial({map:texWall,roughness:.94}),
   floor:new THREE.MeshStandardMaterial({map:texFloor,roughness:.82}),
-  ceil:new THREE.MeshStandardMaterial({color:0x4a3823,roughness:.96}),
+  ceil:new THREE.MeshStandardMaterial({color:0x705434,roughness:.96}),
   wood:new THREE.MeshStandardMaterial({map:texWood,roughness:.8}),
-  woodDark:new THREE.MeshStandardMaterial({color:0x3d2812,roughness:.85}),
+  woodDark:new THREE.MeshStandardMaterial({color:0x5a3d1e,roughness:.85}),
   woodMid:new THREE.MeshStandardMaterial({color:0x6e4a22,roughness:.8}),
   brass:new THREE.MeshStandardMaterial({color:0xc9a24d,roughness:.32,metalness:.85}),
   brassBright:new THREE.MeshStandardMaterial({color:0xe8c578,roughness:.24,metalness:.9}),
@@ -2034,7 +2079,7 @@ function buildClock(){
   const rim=new THREE.Mesh(new THREE.TorusGeometry(0.405,0.022,12,48),M.brass);
   rim.position.z=0.055; g.add(rim);
   const face=new THREE.Mesh(new THREE.CircleGeometry(0.395,48),
-    new THREE.MeshStandardMaterial({map:texClock,roughness:.7}));
+    new THREE.MeshStandardMaterial({map:texClock,roughness:.7,emissive:0x3a2f1c,emissiveMap:texClock,emissiveIntensity:.55}));
   face.position.z=0.058; g.add(face);
   tag(caseMesh,'clock'); tag(face,'clock');
   // hands (pivot groups rotate around z)
@@ -2509,9 +2554,9 @@ function buildHouse(){
   rug(2.4,1.7,6.1,2.2); rug(2.2,1.6,12.6,-3.9);
   // warm ceiling lights per room (no shadows: cheap on phones)
   R.houseLights=[];
-  [[8.8,-1.0,17],[6.0,2.9,15],[11.4,2.9,15],[5.7,-4.6,13],[9.45,-4.6,11],[12.6,-4.6,13]]
+  [[8.8,-1.0,23],[6.0,2.9,20],[11.4,2.9,20],[5.7,-4.6,18],[9.45,-4.6,16],[12.6,-4.6,18]]
   .forEach(([x,z,i])=>{
-    const p=new THREE.PointLight(0xffd9a0,i,11.5,1.7); p.position.set(x,2.72,z); scene.add(p);
+    const p=new THREE.PointLight(0xffd9a0,i,13,1.55); p.position.set(x,2.72,z); scene.add(p);
     cyl(0.008,0.008,0.4,M.iron,x,H-0.2,z,scene,8);
     const bulbMat=new THREE.MeshStandardMaterial({color:0xffe2a8,emissive:0xffc46a,emissiveIntensity:2.2});
     const b=sph(0.05,bulbMat,x,2.72,z); b.castShadow=false;
@@ -2970,7 +3015,7 @@ function queueHorror(delay,fn){ Horror.queue.push({at:S.t+delay,fn}); }
 function triggerHorrorWhisper(){
   const lvl=horrorLevel();
   AudioSys.whisper(0.95+lvl*0.45);
-  Horror.dark=Math.max(Horror.dark,0.16+lvl*0.1);
+  Horror.dark=Math.max(Horror.dark,0.07+lvl*0.05);
   horrorSay('horrorWhisper','whisper');
 }
 function triggerHorrorLights(dur,sev){
@@ -3083,9 +3128,9 @@ function updateHorror(dt){
     else{
       const step=Math.floor(L.t*17);
       const r=((Math.sin(step*127.1)*43758.5453)%1+1)%1;
-      if(L.sev>0.75&&p>0.34&&p<0.68) Horror.lightFactor=0.03+r*0.09;      // mati total
-      else if(r<0.38) Horror.lightFactor=0.16+r*0.7;                       // kedip dalam
-      else Horror.lightFactor=0.72+r*0.28;                                 // nyala goyah
+      if(L.sev>0.75&&p>0.34&&p<0.68) Horror.lightFactor=0.42+r*0.14;       // redup dalam, tidak blackout
+      else if(r<0.38) Horror.lightFactor=0.50+r*0.32;                      // kedip
+      else Horror.lightFactor=0.80+r*0.20;                                 // nyala goyah
     }
   }else Horror.lightFactor=1;
   // --- bayangan lewat ---
@@ -3132,9 +3177,9 @@ function updateHorror(dt){
   }
   Horror.flash=Math.max(0,Horror.flash-dt*3.2);
   Horror.shake=Math.max(0,Horror.shake-dt*2.4);
-  const darkTarget=(1-Horror.lightFactor)*0.52+(Horror.scare?0.22:0);
+  const darkTarget=(1-Horror.lightFactor)*0.28+(Horror.scare?0.10:0);
   Horror.dark=Math.max(darkTarget,Horror.dark-dt*0.35);
-  const dEl=$('horrorDark'); if(dEl) dEl.style.opacity=String(Math.min(0.72,Horror.dark));
+  const dEl=$('horrorDark'); if(dEl) dEl.style.opacity=String(Math.min(0.42,Horror.dark));
 }
 
 buildShell(); buildWindow(); buildPainting(); buildClock();
@@ -3914,8 +3959,8 @@ function frame(ts){
         -0.72-reach*0.17);
       R.hand.rotation.set(0.16-reach*0.50+R.handLagY*1.6,-0.55+R.handLagX*1.8,
         0.06+Math.sin(player.bob)*0.055-reach*0.16);
-      if(R.handGlow) R.handGlow.material.opacity=(0.34+Math.sin(S.t*13)*0.04+reach*0.14)*(0.12+0.88*Horror.lightFactor);
-      if(R.handSpot) R.handSpot.intensity=14*(0.10+0.90*Horror.lightFactor);
+      if(R.handGlow) R.handGlow.material.opacity=(0.34+Math.sin(S.t*13)*0.04+reach*0.14)*(0.45+0.55*Horror.lightFactor);
+      if(R.handSpot) R.handSpot.intensity=15*(0.48+0.52*Horror.lightFactor);
     }
     // painting slides + straightens
     R.painting.position.x=lerp(R.paintingHome.x,R.paintingMovedTo.x,anim.painting);
@@ -3926,19 +3971,19 @@ function frame(ts){
     R.drawer.position.z=0.3+anim.drawer*0.34;
     // lamp light + flame flicker
     const flick=(f.lampLit?(0.92+Math.sin(S.t*11)*0.035+Math.sin(S.t*23.7)*0.03):1)
-      *(0.08+0.92*Horror.lightFactor);
+      *(0.42+0.58*Horror.lightFactor);
     lampLight.intensity=anim.lamp*22*flick;
     R.flame.visible=anim.lamp>0.25&&Horror.lightFactor>0.16;
     R.flame.scale.set(1+Math.sin(S.t*17)*0.14,
       (1.9+Math.sin(S.t*13)*0.3)*Math.max(0.2,anim.lamp)*(0.35+0.65*Horror.lightFactor),1);
     R.lampGlow.material.opacity=anim.lamp*0.55*flick;
-    const ambF=0.5+0.5*Horror.lightFactor;
-    hemi.intensity=lerp(1.05,0.62,anim.lamp)*ambF;
-    moon.intensity=lerp(1.35,0.7,anim.lamp)*ambF;
-    fill.intensity=lerp(7,3,anim.lamp)*(0.25+0.75*Horror.lightFactor);
+    const ambF=0.74+0.26*Horror.lightFactor;
+    hemi.intensity=lerp(1.5,1.0,anim.lamp)*ambF;
+    moon.intensity=lerp(1.75,1.05,anim.lamp)*ambF;
+    fill.intensity=lerp(11,5.5,anim.lamp)*(0.5+0.5*Horror.lightFactor);
     if(R.houseLights) R.houseLights.forEach(h=>{
-      h.light.intensity=h.base*(0.12+0.88*Horror.lightFactor);
-      h.mat.emissiveIntensity=2.2*Horror.lightFactor;
+      h.light.intensity=h.base*(0.48+0.52*Horror.lightFactor);
+      h.mat.emissiveIntensity=2.2*(0.4+0.6*Horror.lightFactor);
     });
     R.mirrorWrite.material.opacity=lerp(0.13,0.92,anim.lamp);
     R.noteMesh.visible=!f.noteTaken; R.noteBurn.visible=!f.noteTaken;
@@ -4145,7 +4190,7 @@ function autotest(){
   check('horror shadow visible',R.shadowFig.visible&&R.shadowFig.material.opacity>0);
   Horror.shadow=null; R.shadowFig.visible=false;
   triggerHorrorLights(1.4,1); Horror.light.t=0.7; updateHorror(0.01);
-  check('horror lights die',Horror.lightFactor<0.25);
+  check('horror lights dip not blackout',Horror.lightFactor>0.3&&Horror.lightFactor<0.75);
   Horror.light=null; Horror.lightFactor=1;
   check('horror scare triggers',triggerHorrorScare()===true&&!!Horror.scare);
   updateHorror(0.2);
@@ -4155,6 +4200,11 @@ function autotest(){
   check('horror level rises with locks',horrorLevel()>0.2);
   resetHorror();
   check('horror reset clears',!Horror.shadow&&!Horror.scare&&Horror.lightFactor===1);
+  say('intro');
+  check('narration shows medium 2-line', $('narration').classList.contains('show'));
+  hideNarration();
+  check('narration auto-hide + reshow btn', !$('narration').classList.contains('show')&&$('narrBtn').classList.contains('on'));
+  showNarration();
   check('backsound url wired',/backsound\.mp3$/.test(AudioSys.musicUrl));
   check('backsound menu loud',AudioSys.musicTargetGain()>=0.9);
   check('whisper url wired',/whisper\.mp3$/.test(AudioSys.whisperUrl));
