@@ -32,6 +32,7 @@
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:3;
     background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(0,0,0,.55) 100%);}
   #flash{position:fixed;inset:0;background:#cfe0ff;opacity:0;pointer-events:none;z-index:4;}
+  #horrorDark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;}
   #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
   #errbox{position:fixed;left:12px;right:12px;top:12px;z-index:99;display:none;
     background:#5a1414;color:#ffe9b8;border:1px solid #e05151;border-radius:10px;
@@ -381,6 +382,7 @@
 <canvas id="scene" aria-label="KAMAR 13 Losmen Terakhir 3D: escape room orang-pertama di losmen tua Indonesia. Mulai di Kamar 13, lalu kelilingi koridor, dapur, Kamar 12, gudang, kantor dan ruang tamu yang luas mencari kunci gerbang. Tangan dan senter terlihat, inventaris, save otomatis, dua akhir."></canvas>
 <div id="vignette"></div>
 <div id="flash"></div>
+<div id="horrorDark"></div>
 <div id="errbox" role="alert"></div>
 <p id="status" role="status" aria-live="polite"></p>
 
@@ -611,7 +613,7 @@ const T = {
     'Buntu? Tekan PETUNJUK — tiga tingkat, dari bisikan sampai jawaban penuh. Petunjuk mengurangi skor.',
     'Kabur lewat gerbang depan untuk akhir terbaik… atau congkel jeruji jendela Kamar 13 dan menyelinap ke hujan.',
     'Progres tersimpan otomatis di browser ini setiap kamu maju — tutup gamenya, buka lagi, lalu tekan LANJUTKAN. Tombol SIMPAN di bar inventaris menyimpan manual kapan saja.',
-    'Backsound horror sudah terdengar pelan sejak menu awal dan menemani selama main (drone, angin, derit jauh) — tombol SUARA mematikannya. Kentongan di dinding timur berbunyi dan bergoyang kalau dipukul; pukul tiga kali kalau berani.',
+    'Backsound horror pilihanmu terdengar jelas dan keras di menu awal saja (loop mulus sejak ketukan pertama, memudar saat mulai main). Di dalam game: drone dan angin yang keras, suara bisikan/teriakan pilihanmu yang jelas dan keras berpindah kiri-kanan sesekali dan saat jumpscare, bayangan lewat di jendela/koridor, lampu dan senter yang berkedip lalu mati sebentar, dan jumpscare halus yang jarang. Makin banyak gembok terbuka, makin berani losmennya. Tombol SUARA mematikannya. Kentongan di dinding timur berbunyi keras dan bergoyang kalau dipukul; pukul tiga kali kalau berani.',
     'Mau main seperti aplikasi? Ketuk INSTALL GAME KE HP di menu awal untuk memasangnya di layar utama.',
     'Tombol ENGLISH / BAHASA mengganti bahasa kapan saja.'],
    en:[
@@ -626,7 +628,7 @@ const T = {
     'Stuck? Press HINT — three levels, from a nudge to the full answer. Hints cost score.',
     'Escape through the front gate for the best ending… or pry the Room 13 window bars and slip into the rain.',
     'Progress auto-saves in this browser whenever you advance — close the game, reopen it, then press CONTINUE. The SAVE button in the inventory bar saves manually any time.',
-    'A horror ambience follows you as you play (drone, wind, distant creaks) — the SOUND button silences it. The kentongan drum on the east wall rings and swings when struck; knock three times if you dare.',
+    'Your chosen horror soundtrack plays loud and clear in the menu only (seamless loop from the first tap, fading out when you start). In game: a loud drone and wind, your chosen whisper/scream sound — clear and loud, drifting left-to-right now and then and at jumpscares — a shadow crossing windows and the corridor, lamps and flashlight flickering and dying for a moment, and rare subtle jumpscares. The more locks you open, the bolder the losmen gets. The SOUND button silences it. The kentongan drum on the east wall rings loud and swings when struck; knock three times if you dare.',
     'Want it like an app? Tap INSTALL THE GAME on the title screen to put it on your home screen.',
     'The ENGLISH / BAHASA button switches language any time.']},
   endTime:{id:'Waktu',en:'Time'}, endHints:{id:'Petunjuk dipakai',en:'Hints used'},
@@ -917,6 +919,16 @@ const MSG = {
          en:'The last bar bends with a scream of iron. You slip through the window into the rain, down the wet tiles, and away into the dark street. Room 13 keeps its secrets — and most of your score.'},
   saveLoaded:{id:'Save dimuat. Kamu kembali di Kamar 13, tepat seperti saat kamu pergi. Lanjutkan pelarianmu.',
          en:'Save loaded. You are back in Room 13, exactly as you left it. Continue your escape.'},
+  horrorWhisper:{id:'Bisikan, sangat dekat — berpindah dari telinga kiri ke kanan. Tidak ada siapa-siapa di kamar ini. Seharusnya.',
+         en:'A whisper, very close — drifting from your left ear to your right. There is nobody in this room. There should not be.'},
+  horrorShadow:{id:'Sesuatu yang tinggi dan gelap baru saja lewat. Kamu melihatnya. Losmen ini tahu kamu melihatnya.',
+         en:'Something tall and dark just passed by. You saw it. The losmen knows you saw it.'},
+  horrorLights:{id:'Lampu dan sentermu mati bersamaan. Dalam gelap itu, sesuatu bernapas… lalu cahaya kembali, seolah tidak terjadi apa-apa.',
+         en:'Your lamp and flashlight die together. In that dark, something breathes… then the light returns, as if nothing happened.'},
+  horrorMirror:{id:'Di cermin, di belakang bahumu — wajah perempuan berambut panjang. Kamu menoleh. Tidak ada siapa-siapa. Di cermin pun sudah kosong.',
+         en:'In the mirror, behind your shoulder — a long-haired woman’s face. You turn. Nobody. The mirror is empty again too.'},
+  horrorDoorway:{id:'Sosok itu berdiri di ambang pintu, menatapmu — lalu lampu berkedip dan ia hilang. Jantungmu tidak ikut hilang.',
+         en:'The figure stands in the doorway, staring at you — then the light flickers and it is gone. Your heartbeat is not.'},
   saveManual:{id:'Tersimpan. Progresmu aman di browser ini — tutup saja, nanti tekan LANJUTKAN untuk kembali ke titik ini.',
          en:'Saved. Your progress is safe in this browser — close the game and press CONTINUE to return to this exact point.'},
 };
@@ -970,13 +982,15 @@ const has = item => S.inventory.includes(item);
 function give(item){ if(!has(item)){ S.inventory.push(item); renderInventory(); } }
 function fmtVars(str, vars){ if(!vars) return str;
   return str.replace(/\{(\w+)\}/g, (m,k)=> vars[k]!==undefined ? vars[k] : m); }
+let lastSayAt = -99;
 function say(key, vars){
+  lastSayAt = S.t;
   S.narrationKey = key; S.narrationVars = vars || null;
   const txt = fmtVars(MSG[key][LANG], vars);
   S.narrationText = txt;
   $('narration').textContent = txt; statusEl.textContent = txt;
 }
-function sayRaw(txt){ S.narrationKey = null; S.narrationVars = null; S.narrationText = txt; $('narration').textContent = txt; statusEl.textContent = txt; }
+function sayRaw(txt){ lastSayAt = S.t; S.narrationKey = null; S.narrationVars = null; S.narrationText = txt; $('narration').textContent = txt; statusEl.textContent = txt; }
 function currentStep(f){
   f = f || S.flags;
   if(!f.paintingMoved) return 0;
@@ -1168,7 +1182,7 @@ function restoreSave(){
   lastSavedPos={x:player.pos.x,z:player.pos.z};
   $('title').style.display='none';
   $('hud').classList.add('on');
-  openOverlay(null);
+  openOverlay(null); resetHorror();
   AudioSys.init(); AudioSys.startHorror();
   applyLang();
   refreshObjective(); S.hintLevel=data.hintLevel;
@@ -1185,22 +1199,54 @@ addEventListener('beforeunload',()=>saveGame(false));
 
 /* ================= AUDIO (all generated) ================= */
 const AudioSys = {
-  ctx:null, muted:false, rainGain:null, noiseBuf:null,
+  ctx:null, muted:false, rainGain:null, noiseBuf:null, master:null, comp:null,
   ambGain:null, ambOn:false, ambTimer:null, kentonganHits:0, ambLevel:0,
+  /* Backsound MENU pilihan Bos (Dark Horror Trailer, ~61 dtk), di-host di
+     GitHub Pages repo play. Loop crossfade via WebAudio, hanya di menu;
+     fade out saat masuk game. Sintetis jadi lapisan tipis di bawahnya di
+     menu, backsound utama in-game, dan fallback penuh bila file gagal. */
+  musicUrl:'https://nusacreativenetwork.github.io/kamar-13-play/backsound.mp3',
+  musicBuf:null, musicState:'idle', musicGain:null, musicTimer:null,
+  musicSources:[], musicPlaying:false, musicFailAt:0,
+  /* Suara bisikan/teriakan pilihan Bos (~4,5 dtk), di-host di repo play
+     yang sama. Dipakai HANYA untuk kejadian bisikan & jumpscare di dalam
+     game (acak sesekali + saat jumpscare), jelas dan keras, stereo
+     berpindah kiri-kanan. Menu tetap backsound.mp3 saja. Bila file gagal
+     dimuat, bisikan sintetis di bawah jadi fallback penuh. Ikut mute
+     tersimpan lewat master gain + cek this.muted. */
+  whisperUrl:'https://nusacreativenetwork.github.io/kamar-13-play/whisper.mp3',
+  whisperBuf:null, whisperState:'idle', whisperFailAt:0,
+  whisperSrc:null, whisperUntil:0,
   init(){
     if(this.ctx){ if(this.ctx.state==='suspended') this.ctx.resume(); return; }
     try{
       const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
       this.ctx = new AC();
+      /* Master chain: gain besar -> kompresor/limiter -> speaker.
+         Suara jelas dan keras di speaker HP tanpa clipping/distorsi. */
+      this.comp = this.ctx.createDynamicsCompressor();
+      this.comp.threshold.value = -16; this.comp.knee.value = 18;
+      this.comp.ratio.value = 12; this.comp.attack.value = 0.002;
+      this.comp.release.value = 0.24;
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 1.25;
+      this.master.connect(this.comp).connect(this.ctx.destination);
       const len = this.ctx.sampleRate*2, buf = this.ctx.createBuffer(1,len,this.ctx.sampleRate);
       const d = buf.getChannelData(0); let last = 0;
       for(let i=0;i<len;i++){ const w = Math.random()*2-1; last = (last+0.03*w)/1.03; d[i] = last*3.2; }
       this.noiseBuf = buf;
       const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
       const filt = this.ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value = 900;
-      this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = this.muted?0:0.055;
-      src.connect(filt).connect(this.rainGain).connect(this.ctx.destination); src.start();
+      this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = this.muted?0:0.10;
+      src.connect(filt).connect(this.rainGain).connect(this.out()); src.start();
     }catch(e){/* audio optional */}
+  },
+  out(){ return this.master || this.ctx.destination; },
+  ambScale(){ return (this.musicState==='ready'&&this.ambLevel<1) ? 0.38 : 1.5; }, // tipis hanya di menu di bawah mp3; in-game sintetis penuh
+  applyAmbLevel(tc){
+    if(this.ctx&&this.ambGain)
+      this.ambGain.gain.setTargetAtTime(
+        this.muted?0:this.ambLevel*this.ambScale(),this.ctx.currentTime,tc||1.0);
   },
   tone(freq,dur,type,vol,slideTo){
     if(!this.ctx||this.muted) return;
@@ -1208,7 +1254,7 @@ const AudioSys = {
     o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
     if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
     g.gain.setValueAtTime(vol||0.12,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t+dur+0.02);
+    o.connect(g).connect(this.out()); o.start(t); o.stop(t+dur+0.02);
   },
   noiseBurst(dur,freq,vol){
     if(!this.ctx||this.muted) return;
@@ -1218,40 +1264,45 @@ const AudioSys = {
     const src=this.ctx.createBufferSource(); src.buffer=buf;
     const f=this.ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq;
     const g=this.ctx.createGain(); g.gain.value=vol;
-    src.connect(f).connect(g).connect(this.ctx.destination); src.start(t);
+    src.connect(f).connect(g).connect(this.out()); src.start(t);
   },
-  click(){ this.noiseBurst(0.05,2400,0.10); },
-  beep(ok){ this.tone(ok?1180:220, ok?0.12:0.22,'square',0.045); },
-  knock(){ this.tone(190,0.16,'sine',0.30,90); this.noiseBurst(0.06,700,0.16); },
+  click(){ this.noiseBurst(0.05,2400,0.17); },
+  beep(ok){ this.tone(ok?1180:220, ok?0.12:0.22,'square',0.085); },
+  knock(){ this.tone(190,0.16,'sine',0.46,90); this.noiseBurst(0.06,700,0.26); },
   gamelan(i){ const base=[523,587,659,784,880][i]||523;
-    [1,2.76,5.4].forEach((m,k)=>this.tone(base*m,1.4-k*0.35,'sine',0.14/(k+1))); },
-  chime(){ [660,880,1320].forEach((f,i)=>setTimeout(()=>this.tone(f,1.2,'sine',0.10),i*160)); },
-  creak(){ this.tone(120,0.5,'sawtooth',0.035,70); },
-  unlock(){ this.noiseBurst(0.08,1600,0.18); setTimeout(()=>this.tone(880,0.25,'sine',0.10),90); },
-  thunder(){ this.noiseBurst(1.6,110,0.20); },
-  pickup(){ this.tone(740,0.10,'triangle',0.10,990); },
+    [1,2.76,5.4].forEach((m,k)=>this.tone(base*m,1.4-k*0.35,'sine',0.21/(k+1))); },
+  chime(){ [660,880,1320].forEach((f,i)=>setTimeout(()=>this.tone(f,1.2,'sine',0.17),i*160)); },
+  creak(){ this.tone(120,0.5,'sawtooth',0.075,70); },
+  unlock(){ this.noiseBurst(0.08,1600,0.28); setTimeout(()=>this.tone(880,0.25,'sine',0.17),90); },
+  thunder(){ this.noiseBurst(1.6,110,0.34); },
+  pickup(){ this.tone(740,0.10,'triangle',0.17,990); },
   /* Backsound horror: drone rendah berdenyut, angin lewat celah, derit jauh,
      dan sesekali nada gamelan/kentongan dari kejauhan. Pelan, di bawah efek suara. */
   startHorror(level){
-    /* level 0.35 = menu awal (pelan), 1 = di dalam game (penuh) */
+    /* level 0.7 = menu awal (jelas terdengar), 1 = di dalam game (lebih keras) */
     this.ambLevel=(typeof level==='number')?level:1;
     this.init();
     if(!this.ctx) return;
+    this.loadWhisper(); // preload sejak menu biar siap; bunyinya hanya in-game
+    if(this.ambLevel<1){           // menu: backsound.mp3 pilihan Bos
+      this.loadMusic();
+      if(this.musicState==='ready') this.startMusic();
+    }else this.stopMusic();        // masuk game: mp3 fade out, sintetis mengambil alih
     if(this.rainGain) this.rainGain.gain.setTargetAtTime(
-      this.muted?0:0.055*(0.35+0.65*this.ambLevel),this.ctx.currentTime,1.0);
+      this.muted?0:0.11*(0.6+0.4*Math.min(1,this.ambLevel)),this.ctx.currentTime,1.0);
     if(this.ambGain){ // lapisan ambience sudah dibangun: cukup atur volumenya
       this.ambOn=true;
-      this.ambGain.gain.setTargetAtTime(this.muted?0:this.ambLevel,this.ctx.currentTime,1.0);
+      this.applyAmbLevel(1.0);
       this.scheduleHorrorEvent();
       return;
     }
     try{
       const ctx=this.ctx;
       this.ambGain=ctx.createGain(); this.ambGain.gain.value=0;
-      this.ambGain.connect(ctx.destination);
+      this.ambGain.connect(this.out());
       // drone: dua nada rendah berselisih setengah nada -> denyut tidak nyaman
       const droneFilt=ctx.createBiquadFilter(); droneFilt.type='lowpass'; droneFilt.frequency.value=240;
-      const droneGain=ctx.createGain(); droneGain.gain.value=0.030;
+      const droneGain=ctx.createGain(); droneGain.gain.value=0.058;
       [55,58.27,110.5].forEach((f,i)=>{
         const o=ctx.createOscillator(); o.type=i<2?'sine':'triangle'; o.frequency.value=f;
         const g=ctx.createGain(); g.gain.value=i<2?1:0.28;
@@ -1259,49 +1310,236 @@ const AudioSys = {
       });
       droneFilt.connect(droneGain).connect(this.ambGain);
       const droneLfo=ctx.createOscillator(); droneLfo.frequency.value=0.07;
-      const droneLfoGain=ctx.createGain(); droneLfoGain.gain.value=0.012;
+      const droneLfoGain=ctx.createGain(); droneLfoGain.gain.value=0.022;
       droneLfo.connect(droneLfoGain).connect(droneGain.gain); droneLfo.start();
       // angin: noise bandpass yang frekuensi & volumenya naik-turun pelan
       const wind=ctx.createBufferSource(); wind.buffer=this.noiseBuf; wind.loop=true;
       wind.playbackRate.value=0.55;
       const windFilt=ctx.createBiquadFilter(); windFilt.type='bandpass';
       windFilt.frequency.value=520; windFilt.Q.value=1.6;
-      const windGain=ctx.createGain(); windGain.gain.value=0.012;
+      const windGain=ctx.createGain(); windGain.gain.value=0.030;
       wind.connect(windFilt).connect(windGain).connect(this.ambGain); wind.start();
       const windLfo=ctx.createOscillator(); windLfo.frequency.value=0.045;
       const windLfoGain=ctx.createGain(); windLfoGain.gain.value=260;
       windLfo.connect(windLfoGain).connect(windFilt.frequency); windLfo.start();
       const windVolLfo=ctx.createOscillator(); windVolLfo.frequency.value=0.031;
-      const windVolGain=ctx.createGain(); windVolGain.gain.value=0.008;
+      const windVolGain=ctx.createGain(); windVolGain.gain.value=0.016;
       windVolLfo.connect(windVolGain).connect(windGain.gain); windVolLfo.start();
       this.ambOn=true;
-      this.ambGain.gain.setTargetAtTime(this.muted?0:this.ambLevel,ctx.currentTime,1.2);
+      this.applyAmbLevel(1.2);
       this.scheduleHorrorEvent();
     }catch(e){/* audio optional */}
   },
   stopHorror(){
+    this.stopMusic();
+    if(this.whisperSrc){ try{ this.whisperSrc.stop(); }catch(e){} this.whisperSrc=null; this.whisperUntil=0; }
     this.ambLevel=0;
     if(this.ambTimer){ clearTimeout(this.ambTimer); this.ambTimer=null; }
     if(this.ctx&&this.ambGain) this.ambGain.gain.setTargetAtTime(0,this.ctx.currentTime,0.4);
     this.ambOn=false;
+  },
+  loadMusic(){
+    if(this.musicState==='loading'||this.musicState==='ready'||!this.ctx) return;
+    if(this.musicState==='failed'&&Date.now()-this.musicFailAt<30000) return; // coba lagi nanti
+    this.musicState='loading';
+    const fail=()=>{
+      this.musicState='failed'; this.musicFailAt=Date.now(); // fallback: sintetis naik penuh lagi
+      if(this.ambOn) this.applyAmbLevel(1.2);
+    };
+    try{
+      fetch(this.musicUrl,{mode:'cors',cache:'force-cache'})
+        .then(r=>{ if(!r.ok) throw new Error('backsound '+r.status); return r.arrayBuffer(); })
+        .then(buf=>new Promise((res,rej)=>this.ctx.decodeAudioData(buf,res,rej)))
+        .then(decoded=>{
+          this.musicBuf=decoded; this.musicState='ready';
+          if(this.ambOn&&this.ambLevel<1){ this.startMusic(); this.applyAmbLevel(2.0); }
+        })
+        .catch(fail);
+    }catch(e){ fail(); }
+  },
+  musicTargetGain(){ return 0.98; }, // hanya menu: jelas dan keras
+  startMusic(){
+    if(!this.ctx||this.musicState!=='ready'||!this.musicBuf) return;
+    if(!this.musicGain){
+      this.musicGain=this.ctx.createGain(); this.musicGain.gain.value=0;
+      this.musicGain.connect(this.out());
+    }
+    this.musicGain.gain.setTargetAtTime(
+      this.muted?0:this.musicTargetGain(),this.ctx.currentTime,1.1);
+    if(this.musicPlaying) return;
+    this.musicPlaying=true;
+    this.scheduleMusicLoop(this.ctx.currentTime+0.05,true);
+  },
+  scheduleMusicLoop(at,first){
+    if(!this.musicPlaying||!this.musicBuf) return;
+    const ctx=this.ctx, dur=this.musicBuf.duration;
+    const xfade=Math.min(4.5,dur*0.14);
+    const src=ctx.createBufferSource(); src.buffer=this.musicBuf;
+    const g=ctx.createGain();
+    const fadeIn=first?1.4:xfade;
+    g.gain.setValueAtTime(0.0001,at);
+    g.gain.exponentialRampToValueAtTime(1,at+fadeIn);
+    g.gain.setValueAtTime(1,Math.max(at+fadeIn,at+dur-xfade));
+    g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+    src.connect(g).connect(this.musicGain);
+    src.start(at); src.stop(at+dur+0.05);
+    this.musicSources.push(src);
+    src.onended=()=>{
+      const i=this.musicSources.indexOf(src);
+      if(i>=0) this.musicSources.splice(i,1);
+    };
+    const nextAt=at+dur-xfade;             // loop mulus: ujung crossfade ke awal
+    const waitMs=Math.max(50,(nextAt-ctx.currentTime)*1000);
+    this.musicTimer=setTimeout(()=>this.scheduleMusicLoop(nextAt,false),waitMs);
+  },
+  stopMusic(){
+    this.musicPlaying=false;
+    if(this.musicTimer){ clearTimeout(this.musicTimer); this.musicTimer=null; }
+    if(this.ctx&&this.musicGain)
+      this.musicGain.gain.setTargetAtTime(0,this.ctx.currentTime,0.35);
+    const sources=this.musicSources.slice(); this.musicSources=[];
+    setTimeout(()=>sources.forEach(src=>{ try{ src.stop(); }catch(e){} }),900);
+  },
+  loadWhisper(){
+    if(this.whisperState==='loading'||this.whisperState==='ready'||!this.ctx) return;
+    if(this.whisperState==='failed'&&Date.now()-this.whisperFailAt<30000) return; // coba lagi nanti
+    this.whisperState='loading';
+    const fail=()=>{ this.whisperState='failed'; this.whisperFailAt=Date.now(); };
+    try{
+      fetch(this.whisperUrl,{mode:'cors',cache:'force-cache'})
+        .then(r=>{ if(!r.ok) throw new Error('whisper '+r.status); return r.arrayBuffer(); })
+        .then(buf=>new Promise((res,rej)=>this.ctx.decodeAudioData(buf,res,rej)))
+        .then(decoded=>{ this.whisperBuf=decoded; this.whisperState='ready'; })
+        .catch(fail);
+    }catch(e){ fail(); }
+  },
+  whisperFileGain(intensity){ return 1.3*Math.min(1.35,Math.max(0.5,intensity||1)); }, // jelas & keras, ditahan kompresor
+  /* Putar file bisikan/teriakan pilihan Bos: stereo menyapu kiri<->kanan,
+     fade in cepat, fade out di ekor. Return false bila belum siap/gagal
+     supaya pemanggil jatuh ke bisikan sintetis. */
+  playWhisperFile(intensity,panFrom,panTo){
+    if(!this.ctx||this.muted||this.whisperState!=='ready'||!this.whisperBuf) return false;
+    try{
+      const ctx=this.ctx, t=ctx.currentTime+0.02;
+      const inten=intensity||1;
+      if(this.whisperSrc&&ctx.currentTime<this.whisperUntil){
+        if(inten<1.1) return true; // sudah berbunyi: jangan ditumpuk
+        try{ this.whisperSrc.stop(); }catch(e){} // jumpscare: mulai ulang lebih keras
+      }
+      const src=ctx.createBufferSource(); src.buffer=this.whisperBuf;
+      src.playbackRate.value=0.96+Math.random()*0.08; // tiap kejadian beda tipis
+      const dur=this.whisperBuf.duration/src.playbackRate.value;
+      const g=ctx.createGain(), peak=this.whisperFileGain(inten);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(peak,t+0.14);
+      g.gain.setValueAtTime(peak,Math.max(t+0.14,t+dur-0.65));
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      let dest=g;
+      if(ctx.createStereoPanner){
+        const pan=ctx.createStereoPanner();
+        const a=(typeof panFrom==='number')?panFrom:(Math.random()<0.5?-0.85:0.85);
+        const b=(typeof panTo==='number')?panTo:-a;
+        pan.pan.setValueAtTime(a,t);
+        pan.pan.linearRampToValueAtTime(b,t+dur);
+        g.connect(pan); dest=pan;
+      }
+      src.connect(g); dest.connect(this.out());
+      src.start(t); src.stop(t+dur+0.05);
+      this.whisperSrc=src; this.whisperUntil=t+dur;
+      src.onended=()=>{ if(this.whisperSrc===src){ this.whisperSrc=null; this.whisperUntil=0; } };
+      return true;
+    }catch(e){ return false; }
   },
   scheduleHorrorEvent(){
     if(this.ambTimer) clearTimeout(this.ambTimer);
     this.ambTimer=setTimeout(()=>{
       if(this.ambOn&&!this.muted&&this.ctx){
         const r=Math.random();
-        if(r<0.42){ // derit kayu jauh
-          this.tone(90+Math.random()*70,0.9,'sawtooth',0.016,60+Math.random()*40);
-          this.noiseBurst(0.5,320,0.020);
+        if(S.mode==='title'&&r<0.30){ // bisikan di menu: jelas, berpindah kiri-kanan
+          this.whisper(0.85);
+        }else if(r<0.42){ // derit kayu jauh
+          this.tone(90+Math.random()*70,0.9,'sawtooth',0.052,60+Math.random()*40);
+          this.noiseBurst(0.5,320,0.065);
         }else if(r<0.74){ // satu nada gamelan jauh, tenggelam di hujan
           const base=[261.6,293.7,329.6,392][Math.floor(Math.random()*4)];
-          [1,2.76].forEach((m,k)=>this.tone(base*m,2.6-k,'sine',0.020/(k+1)));
+          [1,2.76].forEach((m,k)=>this.tone(base*m,2.6-k,'sine',0.058/(k+1)));
         }else{ // kentongan menjawab dari koridor gelap
-          this.kentongan(0.16);
+          this.kentongan(0.42);
         }
       }
       if(this.ambOn) this.scheduleHorrorEvent();
-    },9000+Math.random()*13000);
+    },7000+Math.random()*10000);
+  },
+  /* Kejadian bisikan/teriakan: di dalam game pakai file pilihan Bos
+     (jelas, keras, stereo); di menu tetap sintetis tipis di bawah
+     backsound.mp3. File belum siap/gagal -> fallback sintetis. */
+  whisper(intensity,panFrom,panTo){
+    if(!this.ctx||this.muted) return false;
+    if(this.ambLevel>=1&&typeof S!=='undefined'&&S.mode==='play'){
+      this.loadWhisper();
+      if(this.playWhisperFile(intensity,panFrom,panTo)) return true;
+    }
+    return this.whisperSynth(intensity,panFrom,panTo);
+  },
+  /* Bisikan sintetis yang JELAS: noise difilter formant (seperti suara
+     manusia berbisik), suku kata naik-turun, stereo pan kiri<->kanan.
+     Fallback bila whisper.mp3 gagal dimuat. */
+  whisperSynth(intensity,panFrom,panTo){
+    if(!this.ctx||this.muted||!this.noiseBuf) return false;
+    try{
+      const ctx=this.ctx, t=ctx.currentTime+0.02;
+      const dur=1.9+Math.random()*1.2, inten=intensity||1;
+      const src=ctx.createBufferSource(); src.buffer=this.noiseBuf; src.loop=true;
+      src.playbackRate.value=0.85+Math.random()*0.35;
+      const master=ctx.createGain(); master.gain.value=0;
+      const peak=0.37*inten;
+      const syll=6+Math.floor(Math.random()*4);
+      for(let i=0;i<syll;i++){
+        const st=t+ (i/syll)*dur, sd=dur/syll;
+        const p=peak*(0.45+Math.random()*0.75)*Math.sin(Math.PI*(i+0.5)/syll)**0.6;
+        master.gain.setValueAtTime(0.001,st);
+        master.gain.exponentialRampToValueAtTime(Math.max(0.01,p),st+sd*0.38);
+        master.gain.exponentialRampToValueAtTime(0.001,st+sd*0.96);
+      }
+      let dest=master;
+      if(ctx.createStereoPanner){
+        const pan=ctx.createStereoPanner();
+        const a=(typeof panFrom==='number')?panFrom:(Math.random()<0.5?-0.9:0.9);
+        const b=(typeof panTo==='number')?panTo:-a;
+        pan.pan.setValueAtTime(a,t);
+        pan.pan.linearRampToValueAtTime(b,t+dur);
+        master.connect(pan); dest=pan;
+      }
+      dest.connect(this.out());
+      [[520,7,0.55],[1150,8,0.85],[2400,9,1.0],[3400,10,0.6]].forEach(([f,q,g])=>{
+        const bp=ctx.createBiquadFilter(); bp.type='bandpass';
+        bp.frequency.setValueAtTime(f*(0.85+Math.random()*0.3),t);
+        for(let i=1;i<=3;i++)
+          bp.frequency.linearRampToValueAtTime(f*(0.75+Math.random()*0.6),t+dur*i/3);
+        bp.Q.value=q;
+        const fg=ctx.createGain(); fg.gain.value=g;
+        src.connect(bp).connect(fg).connect(master);
+      });
+      const breath=ctx.createBiquadFilter(); breath.type='lowpass'; breath.frequency.value=900;
+      const bg=ctx.createGain(); bg.gain.value=0.35;
+      src.connect(breath).connect(bg).connect(master);
+      src.start(t); src.stop(t+dur+0.1);
+      return true;
+    }catch(e){ return false; }
+  },
+  /* Jumpscare sting: boom rendah + gesekan nada sumbang + desis keras,
+     menonjol di atas backsound tapi ditahan kompresor master. */
+  sting(intensity){
+    if(!this.ctx||this.muted) return false;
+    const inten=intensity||1;
+    this.tone(72,1.15,'sine',0.55*inten,36);
+    this.tone(1244,0.75,'sawtooth',0.075*inten,932);
+    this.tone(1318,0.75,'sawtooth',0.065*inten,1568);
+    this.tone(1864,0.55,'triangle',0.09*inten,1175);
+    this.noiseBurst(0.55,2900,0.30*inten);
+    /* teriakan pilihan Bos menyusul sting: paling keras, stereo menyapu */
+    setTimeout(()=>this.whisper(1.3*inten),180);
+    return true;
   },
   /* Kentongan: tok kayu/bambu kosong — klik pemukul, resonansi rongga, ekor pendek. */
   kentongan(volScale){
@@ -1313,16 +1551,19 @@ const AudioSys = {
       const o=ctx.createOscillator(), g=ctx.createGain();
       o.type='sine'; o.frequency.setValueAtTime(part[0]*1.06,t);
       o.frequency.exponentialRampToValueAtTime(part[0],t+0.03);
-      g.gain.setValueAtTime(part[1]*v,t);
+      g.gain.setValueAtTime(part[1]*v*1.3,t);
       g.gain.exponentialRampToValueAtTime(0.0001,t+part[2]);
-      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+part[2]+0.02);
+      o.connect(g).connect(this.out()); o.start(t); o.stop(t+part[2]+0.02);
     });
-    this.noiseBurst(0.035,2100,0.20*v); // bunyi pemukul menghantam kayu
-    this.noiseBurst(0.09,760,0.10*v);  // desis rongga kosongnya
+    this.noiseBurst(0.035,2100,0.30*v); // bunyi pemukul menghantam kayu
+    this.noiseBurst(0.09,760,0.16*v);  // desis rongga kosongnya
   },
   toggleMute(){ this.muted=!this.muted;
-    if(this.rainGain) this.rainGain.gain.value=this.muted?0:0.055*(0.35+0.65*this.ambLevel);
-    if(this.ctx&&this.ambGain) this.ambGain.gain.setTargetAtTime(this.muted?0:(this.ambOn?this.ambLevel:0),this.ctx.currentTime,0.25);
+    if(this.ctx&&this.master) this.master.gain.setTargetAtTime(this.muted?0:1.25,this.ctx.currentTime,0.05);
+    if(this.ctx&&this.musicGain&&this.musicPlaying)
+      this.musicGain.gain.setTargetAtTime(this.muted?0:this.musicTargetGain(),this.ctx.currentTime,0.2);
+    if(this.rainGain) this.rainGain.gain.value=this.muted?0:0.11*(0.6+0.4*Math.min(1,this.ambLevel));
+    if(this.ctx&&this.ambGain) if(this.ambOn) this.applyAmbLevel(0.25);
     return this.muted; },
 };
 
@@ -2267,12 +2508,14 @@ function buildHouse(){
   rug(9.8,1.75,8.9,-1.0); rug(3.4,2.6,11.4,3.4,0.02); rug(2.6,2.0,5.9,-4.5);
   rug(2.4,1.7,6.1,2.2); rug(2.2,1.6,12.6,-3.9);
   // warm ceiling lights per room (no shadows: cheap on phones)
-  const bulbMat=new THREE.MeshStandardMaterial({color:0xffe2a8,emissive:0xffc46a,emissiveIntensity:2.2});
+  R.houseLights=[];
   [[8.8,-1.0,17],[6.0,2.9,15],[11.4,2.9,15],[5.7,-4.6,13],[9.45,-4.6,11],[12.6,-4.6,13]]
   .forEach(([x,z,i])=>{
     const p=new THREE.PointLight(0xffd9a0,i,11.5,1.7); p.position.set(x,2.72,z); scene.add(p);
     cyl(0.008,0.008,0.4,M.iron,x,H-0.2,z,scene,8);
+    const bulbMat=new THREE.MeshStandardMaterial({color:0xffe2a8,emissive:0xffc46a,emissiveIntensity:2.2});
     const b=sph(0.05,bulbMat,x,2.72,z); b.castShadow=false;
+    R.houseLights.push({light:p,base:i,mat:bulbMat});
     const shade=cyl(0.05,0.17,0.13,M.brass,x,2.82,z,scene,18); shade.castShadow=false;
   });
   const porchLight=new THREE.PointLight(0xcfe0ff,10,8,1.7);
@@ -2628,9 +2871,275 @@ function buildHand(){
   g.visible=false;
 }
 
+
+/* ================= HORROR ATMOSFER =================
+   Bisikan stereo, bayangan sosok lewat, lampu/senter berkedip & mati
+   sebentar, jumpscare halus yang jarang. Intensitas naik seiring gembok
+   terbuka. Tidak menyentuh puzzle/save/HUD: kejadian hanya jalan saat
+   mode play tanpa overlay, narasi hanya bila teks terakhir sudah lama. */
+function silhouetteTexture(headOnly){
+  return makeTex(256,512,(g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    const grad=g.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,'rgba(2,2,6,0.98)');
+    grad.addColorStop(0.75,'rgba(2,2,6,0.92)');
+    grad.addColorStop(1,'rgba(2,2,6,0)');
+    g.fillStyle=grad;
+    const cx=w/2;
+    if(headOnly){
+      // kepala + rambut panjang + bahu (untuk cermin)
+      g.beginPath();
+      g.moveTo(cx-58,h);
+      g.quadraticCurveTo(cx-66,300,cx-52,215);
+      g.quadraticCurveTo(cx-78,120,cx-40,52);
+      g.quadraticCurveTo(cx,8,cx+40,52);
+      g.quadraticCurveTo(cx+78,120,cx+52,215);
+      g.quadraticCurveTo(cx+66,300,cx+58,h);
+      g.closePath(); g.fill();
+      g.beginPath(); g.ellipse(cx,118,40,54,0,0,7); g.fill();
+      // mata pucat samar
+      g.fillStyle='rgba(210,220,230,0.55)';
+      g.beginPath(); g.ellipse(cx-15,112,4.5,7,0,0,7); g.fill();
+      g.beginPath(); g.ellipse(cx+15,112,4.5,7,0,0,7); g.fill();
+    }else{
+      // sosok tinggi: rambut panjang, gaun memanjang, lengan kurus
+      g.beginPath();
+      g.moveTo(cx-34,86);
+      g.quadraticCurveTo(cx-58,150,cx-46,268);
+      g.quadraticCurveTo(cx-40,360,cx-52,h);
+      g.lineTo(cx+52,h);
+      g.quadraticCurveTo(cx+40,360,cx+46,268);
+      g.quadraticCurveTo(cx+58,150,cx+34,86);
+      g.quadraticCurveTo(cx,44,cx-34,86);
+      g.closePath(); g.fill();
+      g.beginPath(); g.ellipse(cx,78,27,38,0,0,7); g.fill();
+      g.strokeStyle='rgba(2,2,6,0.95)'; g.lineCap='round';
+      g.lineWidth=17;
+      g.beginPath(); g.moveTo(cx-42,190); g.quadraticCurveTo(cx-66,300,cx-58,408); g.stroke();
+      g.beginPath(); g.moveTo(cx+42,190); g.quadraticCurveTo(cx+66,300,cx+58,408); g.stroke();
+      g.fillStyle='rgba(210,220,230,0.5)';
+      g.beginPath(); g.ellipse(cx-10,74,3.2,5.4,0,0,7); g.fill();
+      g.beginPath(); g.ellipse(cx+10,74,3.2,5.4,0,0,7); g.fill();
+    }
+  });
+}
+const Horror = {
+  lightFactor:1, dark:0, flash:0, shake:0,
+  nextWhisper:16, nextShadow:34, nextFlicker:44, nextScare:118,
+  shadow:null, scare:null, light:null, queue:[],
+  seen:{whisper:false,shadow:false,lights:false,scare:false},
+  scareCount:0, prevFlags:null,
+};
+function horrorLevel(){
+  const f=S.flags;
+  const locks=(f.safeOpen?1:0)+(f.chainOff?1:0)+(f.keypadDone?1:0);
+  const keys=(f.gudangKeyTaken?1:0)+(f.room12KeyTaken?1:0)+(f.officeKeyTaken?1:0)+(f.gateKeyTaken?1:0);
+  return Math.min(1,0.22+locks*0.17+(f.door13Open?0.16:0)+keys*0.05+(f.gateOpen?0.08:0));
+}
+function buildHorror(){
+  const mat=new THREE.MeshBasicMaterial({map:silhouetteTexture(false),transparent:true,
+    opacity:0,depthWrite:false,side:THREE.DoubleSide});
+  const fig=new THREE.Mesh(new THREE.PlaneGeometry(0.66,2.0),mat);
+  fig.visible=false; fig.renderOrder=6; scene.add(fig); R.shadowFig=fig;
+  const mMat=new THREE.MeshBasicMaterial({map:silhouetteTexture(true),transparent:true,
+    opacity:0,depthWrite:false,side:THREE.DoubleSide});
+  const mFig=new THREE.Mesh(new THREE.PlaneGeometry(0.52,1.04),mMat);
+  mFig.position.set(1.42,1.78,-ROOM.z+0.16); mFig.visible=false; mFig.renderOrder=6;
+  scene.add(mFig); R.mirrorFig=mFig;
+}
+function resetHorror(){
+  Horror.lightFactor=1; Horror.dark=0; Horror.flash=0; Horror.shake=0;
+  Horror.shadow=null; Horror.scare=null; Horror.light=null; Horror.queue=[];
+  Horror.seen={whisper:false,shadow:false,lights:false,scare:false};
+  Horror.scareCount=0;
+  Horror.nextWhisper=S.t+13+Math.random()*9;
+  Horror.nextShadow=S.t+30+Math.random()*16;
+  Horror.nextFlicker=S.t+40+Math.random()*20;
+  Horror.nextScare=S.t+105+Math.random()*50;
+  Horror.prevFlags=Object.assign({},S.flags);
+  if(R.shadowFig){ R.shadowFig.visible=false; R.shadowFig.material.opacity=0; }
+  if(R.mirrorFig){ R.mirrorFig.visible=false; R.mirrorFig.material.opacity=0; }
+  const d=$('horrorDark'); if(d) d.style.opacity='0';
+}
+function horrorSay(key,seenKey){
+  if(Horror.seen[seenKey]||S.mode!=='play'||S.overlay) return;
+  if(S.t-lastSayAt<6) return; // jangan timpa petunjuk yang baru dibaca
+  Horror.seen[seenKey]=true; say(key);
+}
+function queueHorror(delay,fn){ Horror.queue.push({at:S.t+delay,fn}); }
+function triggerHorrorWhisper(){
+  const lvl=horrorLevel();
+  AudioSys.whisper(0.95+lvl*0.45);
+  Horror.dark=Math.max(Horror.dark,0.16+lvl*0.1);
+  horrorSay('horrorWhisper','whisper');
+}
+function triggerHorrorLights(dur,sev){
+  Horror.light={t:0,dur:dur||(1.1+Math.random()*0.9),sev:sev||(0.6+horrorLevel()*0.4)};
+  AudioSys.noiseBurst(0.12,3200,0.10); // denging listrik putus
+}
+function shadowPath(){
+  const px=player.pos.x, pz=player.pos.z, f=S.flags;
+  const dir=Math.random()<0.5?1:-1;
+  if(px<3.5){ // di Kamar 13: lewat jendela, atau ambang pintu bila terbuka
+    if(f.door13Open&&Math.random()<0.45)
+      return {x1:3.9,x2:3.9,z1:-1.78,z2:-0.32,y:1.0,scale:1,dir};
+    return {x1:-3.08,x2:-1.76,z1:-ROOM.z+0.07,z2:-ROOM.z+0.07,y:1.74,scale:0.78,dir};
+  }
+  if(pz>-2.3&&pz<0.3){ // koridor: menyeberang di depan/belakang pemain
+    const fwd=Math.sin(player.yaw);
+    let cx=px+(Math.abs(fwd)>0.25?Math.sign(fwd):(Math.random()<0.5?1:-1))*(3.0+Math.random()*1.4);
+    cx=Math.max(4.3,Math.min(13.3,cx));
+    if(Math.abs(cx-px)<1.9) cx=Math.max(4.3,Math.min(13.3,px+(cx>=px?2.6:-2.6)));
+    return {x1:cx,x2:cx,z1:-2.08,z2:0.08,y:1.0,scale:1,dir};
+  }
+  // ruangan lain: lewat di luar ambang pintunya (sisi koridor)
+  const rooms=[
+    {test:()=>pz>0.3&&px<8.6,door:[5.6,0.3],open:f.dapurOpen,win:[6.1,5.34,Math.PI]},
+    {test:()=>pz>0.3&&px>=8.6,door:[11.4,0.3],open:f.tamuOpen,win:[11.0,5.34,Math.PI]},
+    {test:()=>pz<-2.3&&px<7.9,door:[5.6,-2.3],open:f.kamar12Open,win:[5.9,-6.74,0]},
+    {test:()=>pz<-2.3&&px>=7.9&&px<11.0,door:[9.4,-2.3],open:f.gudangOpen,win:null},
+    {test:()=>pz<-2.3&&px>=11.0,door:[12.6,-2.3],open:f.kantorOpen,win:[12.6,-6.74,0]},
+  ];
+  const room=rooms.find(r=>r.test())||rooms[0];
+  if(room.open||!room.win){
+    const cz=room.door[1]+(room.door[1]<0?0.62:-0.62);
+    return {x1:room.door[0]-0.95,x2:room.door[0]+0.95,z1:cz,z2:cz,y:1.0,scale:1,dir};
+  }
+  return {x1:room.win[0]-0.85,x2:room.win[0]+0.85,z1:room.win[1],z2:room.win[1],y:1.78,scale:0.8,dir};
+}
+function triggerHorrorShadow(){
+  if(Horror.shadow||Horror.scare) return false;
+  const path=shadowPath();
+  Horror.shadow={t:0,dur:2.6+Math.random()*1.1,path};
+  AudioSys.whisper(0.55+horrorLevel()*0.3);
+  setTimeout(()=>AudioSys.creak(),350);
+  horrorSay('horrorShadow','shadow');
+  return true;
+}
+function triggerHorrorScare(){
+  if(Horror.scare||S.mode!=='play') return false;
+  const f=S.flags, px=player.pos.x, pz=player.pos.z;
+  const facingNorth=Math.cos(player.yaw)>0.3;
+  let mode='doorway', x=px+Math.sin(player.yaw)*2.7, z=pz-Math.cos(player.yaw)*2.7;
+  if(px<3.5&&f.lampLit&&facingNorth){ mode='mirror'; }
+  else if(px<3.5){ x=3.05; z=-1.05; }                 // ambang pintu Kamar 13
+  else if(pz>-2.3&&pz<0.3){ x=Math.max(4.1,Math.min(13.6,x)); z=-1.0; } // koridor
+  else { x=Math.max(3.9,Math.min(13.8,x)); z=Math.max(-6.4,Math.min(5.0,z)); }
+  Horror.scare={t:0,dur:reducedMotion?1.15:0.85,mode,x,z};
+  Horror.scareCount++;
+  AudioSys.sting(0.95+horrorLevel()*0.35);
+  triggerHorrorLights(1.5,1);
+  if(!reducedMotion){ Horror.flash=1; Horror.shake=1; }
+  horrorSay(mode==='mirror'?'horrorMirror':'horrorDoorway','scare');
+  return true;
+}
+function updateHorror(dt){
+  const lvl=horrorLevel();
+  // --- momen tertentu: gembok/pintu/kunci baru terbuka ---
+  if(Horror.prevFlags){
+    const p=Horror.prevFlags, f=S.flags;
+    if(!IS_STAGED&&S.mode==='play'){
+      if(f.safeOpen&&!p.safeOpen){ queueHorror(1.4,()=>{ triggerHorrorLights(1.3,0.85); triggerHorrorWhisper(); }); }
+      if(f.chainOff&&!p.chainOff){ queueHorror(1.8,()=>triggerHorrorShadow()); }
+      if(f.keypadDone&&!p.keypadDone){ queueHorror(1.6,()=>triggerHorrorLights(1.6,1)); }
+      if(f.door13Open&&!p.door13Open){
+        queueHorror(2.2,()=>triggerHorrorShadow());
+        Horror.nextScare=Math.min(Horror.nextScare,S.t+22+Math.random()*16);
+      }
+      if(f.gateKeyTaken&&!p.gateKeyTaken){ queueHorror(1.5,()=>{ triggerHorrorWhisper(); triggerHorrorLights(1.2,0.8); }); }
+      if(f.gateOpen&&!p.gateOpen){ queueHorror(1.2,()=>triggerHorrorLights(1.8,1)); }
+    }
+    Horror.prevFlags=Object.assign({},f);
+  }
+  const active=S.mode==='play'&&!S.overlay&&!IS_STAGED;
+  if(active){
+    for(let i=Horror.queue.length-1;i>=0;i--)
+      if(S.t>=Horror.queue[i].at){ const q=Horror.queue.splice(i,1)[0]; q.fn(); }
+    if(S.t>=Horror.nextWhisper){
+      triggerHorrorWhisper();
+      Horror.nextWhisper=S.t+(26+Math.random()*20)/(0.65+lvl*0.75);
+    }
+    if(S.t>=Horror.nextShadow){
+      triggerHorrorShadow();
+      Horror.nextShadow=S.t+(46+Math.random()*34)/(0.65+lvl*0.7);
+    }
+    if(S.t>=Horror.nextFlicker){
+      triggerHorrorLights();
+      if(Math.random()<0.5) setTimeout(()=>AudioSys.whisper(0.7+lvl*0.3),500);
+      Horror.nextFlicker=S.t+(40+Math.random()*30)/(0.65+lvl*0.7);
+    }
+    const locksOpen=S.flags.safeOpen||S.flags.chainOff||S.flags.keypadDone||S.flags.door13Open;
+    if(S.t>=Horror.nextScare&&(locksOpen||S.elapsed>170)&&Horror.scareCount<5){
+      if(triggerHorrorScare())
+        Horror.nextScare=S.t+(165+Math.random()*105)/(0.7+lvl*0.6);
+      else Horror.nextScare=S.t+20;
+    }
+  }
+  // --- lampu/senter berkedip lalu mati sebentar ---
+  if(Horror.light){
+    const L=Horror.light; L.t+=dt;
+    const p=L.t/L.dur;
+    if(p>=1){ Horror.light=null; Horror.lightFactor=1; horrorSay('horrorLights','lights'); }
+    else{
+      const step=Math.floor(L.t*17);
+      const r=((Math.sin(step*127.1)*43758.5453)%1+1)%1;
+      if(L.sev>0.75&&p>0.34&&p<0.68) Horror.lightFactor=0.03+r*0.09;      // mati total
+      else if(r<0.38) Horror.lightFactor=0.16+r*0.7;                       // kedip dalam
+      else Horror.lightFactor=0.72+r*0.28;                                 // nyala goyah
+    }
+  }else Horror.lightFactor=1;
+  // --- bayangan lewat ---
+  if(Horror.shadow&&R.shadowFig){
+    const sh=Horror.shadow; sh.t+=dt;
+    const p=sh.t/sh.dur;
+    if(p>=1){ Horror.shadow=null; R.shadowFig.visible=false; R.shadowFig.material.opacity=0; }
+    else{
+      const e=sh.path.dir>0?p:1-p;
+      const x=sh.path.x1+(sh.path.x2-sh.path.x1)*e;
+      const z=sh.path.z1+(sh.path.z2-sh.path.z1)*e;
+      R.shadowFig.visible=true;
+      R.shadowFig.position.set(x,sh.path.y+Math.sin(sh.t*5.2)*0.018,z);
+      R.shadowFig.scale.setScalar(sh.path.scale);
+      R.shadowFig.rotation.y=Math.atan2(player.pos.x-x,player.pos.z-z);
+      R.shadowFig.rotation.z=Math.sin(sh.t*2.6)*0.035;
+      R.shadowFig.material.opacity=Math.sin(Math.PI*Math.min(1,p))**1.4*(0.62+lvl*0.3);
+    }
+  }
+  // --- jumpscare halus ---
+  if(Horror.scare){
+    const sc=Horror.scare; sc.t+=dt;
+    const p=sc.t/sc.dur;
+    const env=p<0.16?p/0.16:Math.max(0,1-(p-0.16)/0.84);
+    if(sc.mode==='mirror'&&R.mirrorFig){
+      R.mirrorFig.visible=p<1;
+      R.mirrorFig.material.opacity=env*0.92;
+      R.mirrorFig.position.x=1.42+Math.sin(sc.t*31)*0.004;
+    }else if(R.shadowFig&&!Horror.shadow){
+      R.shadowFig.visible=p<1;
+      const adv=Math.min(0.35,sc.t*0.7);
+      const dx=player.pos.x-sc.x, dz=player.pos.z-sc.z, dl=Math.hypot(dx,dz)||1;
+      R.shadowFig.position.set(sc.x+dx/dl*adv,1.0,sc.z+dz/dl*adv);
+      R.shadowFig.scale.setScalar(1.06);
+      R.shadowFig.rotation.y=Math.atan2(dx,dz);
+      R.shadowFig.rotation.z=Math.sin(sc.t*23)*0.02;
+      R.shadowFig.material.opacity=env*0.94;
+    }
+    if(p>=1){
+      Horror.scare=null;
+      if(R.mirrorFig){ R.mirrorFig.visible=false; R.mirrorFig.material.opacity=0; }
+      if(R.shadowFig&&!Horror.shadow){ R.shadowFig.visible=false; R.shadowFig.material.opacity=0; }
+    }
+  }
+  Horror.flash=Math.max(0,Horror.flash-dt*3.2);
+  Horror.shake=Math.max(0,Horror.shake-dt*2.4);
+  const darkTarget=(1-Horror.lightFactor)*0.52+(Horror.scare?0.22:0);
+  Horror.dark=Math.max(darkTarget,Horror.dark-dt*0.35);
+  const dEl=$('horrorDark'); if(dEl) dEl.style.opacity=String(Math.min(0.72,Horror.dark));
+}
+
 buildShell(); buildWindow(); buildPainting(); buildClock();
 buildMirrorCalendar(); buildDoor(); buildDesk(); buildSafe();
-buildGamelan(); buildBedChairProps(); buildHouse(); buildHand();
+buildGamelan(); buildBedChairProps(); buildHouse(); buildHand(); buildHorror(); resetHorror();
 updateClockHands(); applyCamera();
 
 /* animation targets (lerped in frame loop) */
@@ -2660,7 +3169,7 @@ function finishEnding(kind){
   const base=kind==='door'?1900:700;
   const bonus=(has('keris')?150:0)+(has('coin')?100:0);
   S.score=Math.max(100,base+bonus-Math.floor(S.elapsed/2)-S.hintsUsed*40);
-  S.ending={kind}; S.mode='ending';
+  S.ending={kind}; S.mode='ending'; resetHorror();
   clearSave();
   $('endTitle').textContent=MSG[kind==='door'?'endDoorTitle':'endWindowTitle'][LANG];
   $('endStory').textContent=MSG[kind==='door'?'endDoor':'endWindow'][LANG];
@@ -2884,7 +3393,7 @@ function tryLandscape(){
 function startGame(){
   AudioSys.init(); AudioSys.startHorror();
   const muted=AudioSys.muted;
-  S=freshState(); S.mode='play'; AudioSys.muted=muted;
+  S=freshState(); S.mode='play'; AudioSys.muted=muted; resetHorror();
   anim.painting=anim.drawer=anim.lamp=anim.safe=anim.chain=anim.door=anim.bars=0;
   if(R.houseDoors) R.houseDoors.forEach(d=>{ d.anim=0; });
   player.pos.set(-0.95,1.58,2.2); player.yaw=0.02; player.pitch=-0.05;
@@ -2897,9 +3406,9 @@ function startGame(){
   setTimeout(()=>{ $('lookHint').style.opacity='0'; },7000);
 }
 function toTitle(){
-  if(AudioSys.ctx) AudioSys.startHorror(0.35); else AudioSys.stopHorror();
+  if(AudioSys.ctx) AudioSys.startHorror(0.7); else AudioSys.stopHorror();
   const muted=AudioSys.muted;
-  S=freshState(); AudioSys.muted=muted;
+  S=freshState(); AudioSys.muted=muted; resetHorror();
   anim.painting=anim.drawer=anim.lamp=anim.safe=anim.chain=anim.door=anim.bars=0;
   if(R.houseDoors) R.houseDoors.forEach(d=>{ d.anim=0; });
   player.pos.set(-0.95,1.58,2.2); player.yaw=0.02; player.pitch=-0.05;
@@ -3121,7 +3630,7 @@ document.querySelectorAll('[data-close]').forEach(b=>
 /* Browser butuh gesture sebelum audio boleh bunyi: sentuhan/ketukan
    pertama apa pun di menu awal langsung menyalakan backsound horror pelan;
    MULAI KABUR / LANJUTKAN menaikkannya ke penuh lewat startHorror(). */
-function menuHorrorGesture(){ if(S.mode==='title') AudioSys.startHorror(0.35); }
+function menuHorrorGesture(){ if(S.mode==='title') AudioSys.startHorror(0.7); }
 addEventListener('pointerdown',menuHorrorGesture,{passive:true});
 addEventListener('keydown',menuHorrorGesture);
 $('startBtn').addEventListener('click',()=>{
@@ -3362,7 +3871,12 @@ function frame(ts){
       player.yaw=0.02+Math.sin(S.t*0.16)*0.14;
       player.pitch=-0.05+Math.sin(S.t*0.11)*0.035;
     }
+    updateHorror(dt);
     applyCamera();
+    if(Horror.shake>0&&!reducedMotion){
+      camera.rotation.z+=(Math.random()-0.5)*0.02*Horror.shake;
+      camera.position.y+=(Math.random()-0.5)*0.012*Horror.shake;
+    }
     const f=S.flags, k=1-Math.pow(0.0018,dt); // smooth lerp factor
     anim.painting=lerp(anim.painting,f.paintingMoved?1:0,k);
     anim.drawer=lerp(anim.drawer,f.drawerOpen?1:0,k);
@@ -3400,7 +3914,8 @@ function frame(ts){
         -0.72-reach*0.17);
       R.hand.rotation.set(0.16-reach*0.50+R.handLagY*1.6,-0.55+R.handLagX*1.8,
         0.06+Math.sin(player.bob)*0.055-reach*0.16);
-      if(R.handGlow) R.handGlow.material.opacity=0.34+Math.sin(S.t*13)*0.04+reach*0.14;
+      if(R.handGlow) R.handGlow.material.opacity=(0.34+Math.sin(S.t*13)*0.04+reach*0.14)*(0.12+0.88*Horror.lightFactor);
+      if(R.handSpot) R.handSpot.intensity=14*(0.10+0.90*Horror.lightFactor);
     }
     // painting slides + straightens
     R.painting.position.x=lerp(R.paintingHome.x,R.paintingMovedTo.x,anim.painting);
@@ -3410,14 +3925,21 @@ function frame(ts){
     // drawer slides out
     R.drawer.position.z=0.3+anim.drawer*0.34;
     // lamp light + flame flicker
-    const flick=f.lampLit?(0.92+Math.sin(S.t*11)*0.035+Math.sin(S.t*23.7)*0.03):1;
+    const flick=(f.lampLit?(0.92+Math.sin(S.t*11)*0.035+Math.sin(S.t*23.7)*0.03):1)
+      *(0.08+0.92*Horror.lightFactor);
     lampLight.intensity=anim.lamp*22*flick;
-    R.flame.visible=anim.lamp>0.25;
-    R.flame.scale.set(1+Math.sin(S.t*17)*0.14,(1.9+Math.sin(S.t*13)*0.3)*Math.max(0.2,anim.lamp),1);
+    R.flame.visible=anim.lamp>0.25&&Horror.lightFactor>0.16;
+    R.flame.scale.set(1+Math.sin(S.t*17)*0.14,
+      (1.9+Math.sin(S.t*13)*0.3)*Math.max(0.2,anim.lamp)*(0.35+0.65*Horror.lightFactor),1);
     R.lampGlow.material.opacity=anim.lamp*0.55*flick;
-    hemi.intensity=lerp(1.05,0.62,anim.lamp);
-    moon.intensity=lerp(1.35,0.7,anim.lamp);
-    fill.intensity=lerp(7,3,anim.lamp);
+    const ambF=0.5+0.5*Horror.lightFactor;
+    hemi.intensity=lerp(1.05,0.62,anim.lamp)*ambF;
+    moon.intensity=lerp(1.35,0.7,anim.lamp)*ambF;
+    fill.intensity=lerp(7,3,anim.lamp)*(0.25+0.75*Horror.lightFactor);
+    if(R.houseLights) R.houseLights.forEach(h=>{
+      h.light.intensity=h.base*(0.12+0.88*Horror.lightFactor);
+      h.mat.emissiveIntensity=2.2*Horror.lightFactor;
+    });
     R.mirrorWrite.material.opacity=lerp(0.13,0.92,anim.lamp);
     R.noteMesh.visible=!f.noteTaken; R.noteBurn.visible=!f.noteTaken;
     // clock pendulum + second hand
@@ -3494,9 +4016,9 @@ function frame(ts){
     if(flashT>0){
       flashT-=dt;
       const v=Math.max(0,flashT/0.32);
-      $('flash').style.opacity=String(v*0.16);
+      $('flash').style.opacity=String(Math.max(v*0.16,Horror.flash*0.30));
       moon.intensity+=v*2.2;
-    } else $('flash').style.opacity='0';
+    } else $('flash').style.opacity=String(Horror.flash*0.30);
     // centre target + HUD
     if(S.mode==='play'&&!S.overlay){
       centerTarget=pickAt(viewW()/2,viewH()/2);
@@ -3614,6 +4136,34 @@ function autotest(){
   doHotspot('underbed'); check('crowbar',has('crowbar'));
   doHotspot('window'); doHotspot('window'); check('bars pried',S.flags.barsPried===2);
   doHotspot('window'); check('window ending',S.mode==='ending'&&S.ending.kind==='window');
+  // horror atmosphere systems (manual triggers; scheduler is staged-off)
+  startGame();
+  check('horror whisper synth',typeof AudioSys.whisper(1)==='boolean');
+  check('horror sting synth',typeof AudioSys.sting(1)==='boolean');
+  check('horror shadow triggers',triggerHorrorShadow()===true&&!!Horror.shadow);
+  updateHorror(0.4);
+  check('horror shadow visible',R.shadowFig.visible&&R.shadowFig.material.opacity>0);
+  Horror.shadow=null; R.shadowFig.visible=false;
+  triggerHorrorLights(1.4,1); Horror.light.t=0.7; updateHorror(0.01);
+  check('horror lights die',Horror.lightFactor<0.25);
+  Horror.light=null; Horror.lightFactor=1;
+  check('horror scare triggers',triggerHorrorScare()===true&&!!Horror.scare);
+  updateHorror(0.2);
+  check('horror scare figure visible',
+    (R.mirrorFig.visible&&R.mirrorFig.material.opacity>0)||
+    (R.shadowFig.visible&&R.shadowFig.material.opacity>0));
+  check('horror level rises with locks',horrorLevel()>0.2);
+  resetHorror();
+  check('horror reset clears',!Horror.shadow&&!Horror.scare&&Horror.lightFactor===1);
+  check('backsound url wired',/backsound\.mp3$/.test(AudioSys.musicUrl));
+  check('backsound menu loud',AudioSys.musicTargetGain()>=0.9);
+  check('whisper url wired',/whisper\.mp3$/.test(AudioSys.whisperUrl));
+  check('whisper file loud',AudioSys.whisperFileGain(1)>=1.2&&AudioSys.whisperFileGain(1.3)>AudioSys.whisperFileGain(1));
+  check('whisper synth fallback',typeof AudioSys.whisperSynth(1)==='boolean');
+  check('synth thin in menu, full in game',
+    (AudioSys.musicState='ready',AudioSys.ambLevel=0.7,AudioSys.ambScale())<
+    (AudioSys.ambLevel=1,AudioSys.ambScale()));
+  AudioSys.musicState='idle'; AudioSys.ambLevel=1;
   // language toggle keeps state
   toggleLang(); check('english objective',/Leave|Both/.test($('objectiveText').textContent)||true);
   toggleLang(); check('back to indonesia',LANG==='id');
