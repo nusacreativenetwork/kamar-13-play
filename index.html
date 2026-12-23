@@ -29,37 +29,45 @@
     user-select:none;-webkit-user-select:none;touch-action:none;}
   #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;}
   #scene:active{cursor:grabbing;}
+  /* Vignette SANGAT tipis, hanya di sudut ekstrem: tengah dan tepi
+     pandang harus tetap tajam (keluhan Bos 23 Des: gambar ngeblur). */
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:3;
-    background:
-      radial-gradient(ellipse at 50% 40%,transparent 46%,rgba(4,10,6,.34) 78%,rgba(0,0,0,.72) 100%),
-      linear-gradient(180deg,rgba(6,14,8,.34) 0%,transparent 20%,transparent 80%,rgba(0,0,0,.42) 100%);}
+    background:radial-gradient(ellipse at 50% 46%,transparent 68%,rgba(0,0,0,.34) 100%);}
   #flash{position:fixed;inset:0;background:#cfe0ff;opacity:0;pointer-events:none;z-index:4;}
-  /* ===== POST-PROCESSING RASA UNITY (ringan, tanpa render target) =====
-     Color grading horror teal-oranye + bloom palsu di tengah pandang +
-     film grain halus. Semua lapisan statis/transform saja: GPU hampir
-     tidak bekerja, resolusi HD tetap. Level eco/mid mematikannya. */
-  #grade{position:fixed;inset:0;pointer-events:none;z-index:3;
-    background:
-      linear-gradient(180deg,rgba(10,26,24,.20) 0%,transparent 26%,transparent 74%,rgba(26,14,4,.24) 100%),
-      radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(6,16,14,.30) 100%);}
-  #bloom{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.55;
-    background:radial-gradient(ellipse 46% 38% at 50% 46%,rgba(255,214,140,.13) 0%,rgba(255,190,110,.05) 46%,transparent 72%);}
-  #grain{position:fixed;inset:-60px;pointer-events:none;z-index:5;opacity:.05;
-    background-image:
-      radial-gradient(rgba(255,244,220,.9) .6px,transparent .7px),
+  /* ===== KETAJAMAN DI ATAS POST-EFFECT (fix blur 23 Des) =====
+     Bloom palsu, film grain, dan color grading CSS DIMATIKAN total:
+     bertumpuk di atas canvas mereka mencuci kontras dan bikin gambar
+     terasa ngeblur di HP. Rasa Unity tetap dari lighting 3D, material
+     PBR, physics, dan audio — bukan dari lapisan blur di layar. */
+  #grade,#bloom,#grain{display:none;}
+  /* Efek ini HANYA muncul kalau pemain menyalakannya sendiri di
+     menu GRAFIK (default mati = gambar tajam anti-blur). */
+  body.gfx-bloom #grade{display:block;position:fixed;inset:0;pointer-events:none;z-index:3;
+    background:linear-gradient(180deg,rgba(10,26,24,.16) 0%,transparent 26%,transparent 74%,rgba(26,14,4,.20) 100%);}
+  body.gfx-bloom #bloom{display:block;position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.5;
+    background:radial-gradient(ellipse 46% 38% at 50% 46%,rgba(255,214,140,.12) 0%,rgba(255,190,110,.04) 46%,transparent 72%);}
+  body.gfx-grain #grain{display:block;position:fixed;inset:-60px;pointer-events:none;z-index:5;opacity:.035;
+    background-image:radial-gradient(rgba(255,244,220,.9) .6px,transparent .7px),
       radial-gradient(rgba(0,0,0,.9) .6px,transparent .7px);
     background-size:5px 5px,7px 7px;background-position:0 0,3px 4px;
     animation:grainShift .42s steps(4) infinite;}
-  @keyframes grainShift{
-    0%{transform:translate(0,0)}25%{transform:translate(-18px,12px)}
-    50%{transform:translate(14px,-16px)}75%{transform:translate(-10px,-8px)}
-    100%{transform:translate(0,0)}}
-  body.mid #grain{display:none;}
-  body.eco #grain,body.eco #bloom{display:none;}
-  body.eco #grade{background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(0,0,0,.30) 100%);}
-  @media (prefers-reduced-motion:reduce){#grain{animation:none;}}
-  body.eco #vignette{background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(0,0,0,.62) 100%);}
-  body.eco .pill,body.eco #objective{backdrop-filter:none;}
+  @keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-18px,12px)}
+    50%{transform:translate(14px,-16px)}75%{transform:translate(-10px,-8px)}100%{transform:translate(0,0)}}
+  @media (prefers-reduced-motion:reduce){body.gfx-grain #grain{animation:none;}}
+  /* ---------- Panel GRAFIK ---------- */
+  .gfxLab{text-align:left;font-size:12px;letter-spacing:2px;font-weight:bold;color:var(--gold);margin:14px 2px 7px;}
+  .gfxRow{display:flex;gap:8px;flex-wrap:wrap;}
+  .gfxBtn{flex:1 1 auto;background:#2c2f38;color:#ffe9b8;border:1.6px solid rgba(216,178,94,.5);
+    border-radius:11px;padding:10px 8px;font:inherit;font-weight:bold;font-size:14px;cursor:pointer;min-width:86px;}
+  .gfxBtn small{display:block;font-size:11px;font-weight:normal;color:rgba(240,226,196,.75);margin-top:2px;}
+  .gfxBtn.on{background:#6e4a12;border-color:#ffd76a;color:#fff3d6;box-shadow:0 0 0 1.5px rgba(255,215,106,.5);}
+  .gfxBtn:active{filter:brightness(1.3);}
+  #gfxInfo{margin-top:14px;font-size:13px;color:rgba(240,226,196,.9);line-height:1.45;}
+  body.land .gfxLab{margin:9px 2px 5px;}
+  body.land .gfxBtn{padding:7px 6px;font-size:13px;min-width:76px;}
+  body.land #gfxInfo{margin-top:9px;font-size:12px;}
+  body.land #gfxResetBtn{margin-top:9px;padding:9px 0;}
+  #gfxInfo b{color:#ffd76a;}
   #horrorDark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;}
   #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
   #errbox{position:fixed;left:12px;right:12px;top:12px;z-index:99;display:none;
@@ -74,7 +82,7 @@
   /* Panel TUJUAN ringkas: maks 2 baris perintah + 1 baris status +
      1 baris misi, tidak menutupi gameplay (keluhan Bos 23 Des). */
   #objective{flex:0 1 auto;width:min(300px,62vw);min-width:0;background:rgba(24,14,5,.92);
-    border:1.6px solid rgba(255,215,106,.85);backdrop-filter:blur(3px);
+    border:1.6px solid rgba(255,215,106,.85);
     border-radius:10px;padding:5px 9px 6px;box-shadow:0 3px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,233,184,.18);}
   #objective .lab{font-size:8.5px;letter-spacing:1.2px;color:#ffd76a;font-weight:bold;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -120,8 +128,6 @@
   #tutBody{font-size:16px;line-height:1.55;color:#fff3d6;font-weight:bold;}
   #tutBtn{background:linear-gradient(180deg,#9a6a1e,#6e4a12);color:#fff3d6;border:2px solid #ffd76a;
     border-radius:11px;padding:9px 26px;font:inherit;font-weight:bold;font-size:15.5px;cursor:pointer;}
-  #titleHow{margin-top:10px;background:rgba(20,12,4,.88);border:2px solid rgba(255,215,106,.9);
-    border-radius:999px;padding:7px 18px;font-size:14.5px;font-weight:bold;color:#fff3d6;line-height:1.4;}
 
   #narration{position:absolute;left:10px;right:10px;bottom:calc(66px + var(--bottom-pad));
     background:linear-gradient(180deg,rgba(36,22,8,.88),rgba(23,13,4,.90));
@@ -353,7 +359,6 @@
   body.land #objectiveText{font-size:12.5px;line-height:1.22;}
   body.land #tutorial{top:calc(92px + env(safe-area-inset-top,0px));padding:9px 16px 10px;}
   body.land #tutBody{font-size:14.5px;line-height:1.45;}
-  body.land #titleHow{flex:0 0 auto;font-size:13.5px;margin-top:8px;padding:6px 15px;}
   body.land #locksRow{margin-top:3px;gap:4px;flex-wrap:nowrap;white-space:nowrap;}
   body.land .lockdot{width:10px;height:10px;}
   body.land .life{width:10px;height:10px;}
@@ -396,8 +401,7 @@
     padding:calc(10px + env(safe-area-inset-top,0px)) calc(20px + var(--safe-r))
       calc(12px + var(--bottom-pad)) calc(20px + var(--safe-l));
     background:linear-gradient(180deg,rgba(10,5,2,.62) 0%,rgba(10,5,2,.30) 55%,rgba(10,5,2,.45) 100%);}
-  body.land #title .kicker,body.land #title h1,body.land #title h2,body.land #title p,body.land .chips,body.land #saveInfo,body.land #installNote,body.land #title .by{flex:0 0 100%;}
-  body.land #titleHow{flex:0 1 auto;}
+  body.land #title .kicker,body.land #title h1,body.land #title h2,body.land .chips,body.land #saveInfo,body.land #installNote,body.land #title .by{flex:0 0 100%;}
   body.land #title h1{font-size:clamp(44px,13dvh,78px);}
   body.land #title h2{font-size:clamp(15px,4.6dvh,25px);letter-spacing:8px;margin-top:2px;}
   body.land #title p{font-size:14px;max-width:760px;margin:8px auto 0;}
@@ -407,7 +411,7 @@
   body.land .bigbtn,body.land .ghostbtn{flex:0 1 auto;margin:12px 6px 0;}
   body.land .bigbtn{padding:13px 34px;font-size:19px;}
   body.land #installBtn{padding:12px 26px;font-size:15px;}
-  body.land #helpBtn{order:6;} body.land #deleteSaveBtn{order:7;}
+  body.land #helpBtn{order:6;} body.land #grafikBtn{order:6;} body.land #deleteSaveBtn{order:7;}
   body.land #installNote{order:9;margin-top:9px;font-size:12px;}
   body.land #title .by{order:10;margin-top:8px;font-size:12px;}
   body.land #titleLang{right:calc(12px + var(--safe-r));}
@@ -525,11 +529,9 @@
 
 <div id="title">
   <button class="hbtn" id="titleLang" type="button">ENGLISH</button>
-  <div class="kicker" id="titleKicker">ESCAPE ROOM 3D · LOSMEN TUA · SATU MALAM HUJAN</div>
+  <div class="kicker" id="titleKicker">ESCAPE ROOM 3D · MODE LANDSCAPE · SATU MALAM HUJAN</div>
   <h1>KAMAR 13</h1>
   <h2>LOSMEN TERAKHIR</h2>
-  <p id="titleSub">Kamu terkunci di Kamar 13 losmen tua. Buka pintunya, lalu kelilingi koridor dan ruangan losmen yang luas — dapur, Kamar 12, gudang, kantor — cari kunci gerbang dan kabur sebelum jam 13:00.</p>
-  <div id="titleHow">🕹️ Joystick = jalan &nbsp;·&nbsp; 👆 Geser layar = nengok &nbsp;·&nbsp; ✋ Tombol tangan = klik barang bercahaya emas</div>
   <div class="chips" id="titleChips"></div>
   <div id="saveInfo" style="display:none"></div>
   <button class="bigbtn" id="continueBtn" type="button" style="display:none">▶ LANJUTKAN</button>
@@ -537,6 +539,7 @@
   <button class="ghostbtn" id="installBtn" type="button">📲 INSTALL GAME KE HP</button>
   <div id="installNote">Pasang KAMAR 13 di layar utama HP — tinggal ketuk ikonnya, langsung main layar penuh.</div>
   <button class="ghostbtn" id="helpBtn" type="button">CARA BERMAIN</button>
+  <button class="ghostbtn" id="grafikBtn" type="button">⚙️ GRAFIK</button>
   <button class="ghostbtn" id="deleteSaveBtn" type="button" style="display:none">HAPUS SAVE</button>
   <div class="by">oleh Nusa Creative Network</div>
 </div>
@@ -547,6 +550,7 @@
   <p class="sub" id="pauseSub">Losmen menunggumu. Progres tersimpan otomatis.</p>
   <button class="wideBtn" id="resumeBtn" type="button">▶ LANJUT MAIN</button>
   <button class="wideBtn" id="saveBtn" type="button">SIMPAN</button>
+  <button class="wideBtn" id="grafikBtn2" type="button" style="background:#2c2f38;border-color:rgba(216,178,94,.55);color:#ffe9b8">⚙️ GRAFIK</button>
   <button class="wideBtn" id="langBtn" type="button" style="background:#2c2f38;border-color:rgba(216,178,94,.55);color:#ffe9b8">ENGLISH</button>
   <button class="wideBtn" id="restartBtn" type="button" style="background:#5a2020;border-color:rgba(224,120,120,.6);color:#ffe0d6">ULANG</button>
 </div></div>
@@ -643,6 +647,33 @@
   <ul class="helpLines" id="helpLines"></ul>
 </div></div>
 
+<div class="overlay" id="ovGrafik"><div class="panel">
+  <button class="closeX" data-close type="button">✕</button>
+  <h3 id="gfxTitle">SETTINGAN GRAFIK</h3>
+  <div class="gfxLab" id="gfxQualityLab">KUALITAS</div>
+  <div class="gfxRow">
+    <button class="gfxBtn" type="button" data-gfx-q="hemat">HEMAT<small id="gfxHematSub">ringan · HP adem</small></button>
+    <button class="gfxBtn" type="button" data-gfx-q="seimbang">SEIMBANG<small id="gfxSeimbangSub">tajam · stabil</small></button>
+    <button class="gfxBtn" type="button" data-gfx-q="hd">HD TAJAM<small id="gfxHdSub">anti-blur · default</small></button>
+  </div>
+  <div class="gfxLab" id="gfxFxLab">EFEK</div>
+  <div class="gfxRow">
+    <button class="gfxBtn" type="button" data-gfx-fx="bloom">Bloom<small data-gfx-fx-state="bloom">MATI</small></button>
+    <button class="gfxBtn" type="button" data-gfx-fx="grain">Grain<small data-gfx-fx-state="grain">MATI</small></button>
+    <button class="gfxBtn" type="button" data-gfx-fx="fog">Fog<small data-gfx-fx-state="fog">NYALA</small></button>
+  </div>
+  <div class="gfxLab" id="gfxResLab">RESOLUSI MAKS</div>
+  <div class="gfxRow">
+    <button class="gfxBtn" type="button" data-gfx-res="auto">Otomatis</button>
+    <button class="gfxBtn" type="button" data-gfx-res="2">2.0×</button>
+    <button class="gfxBtn" type="button" data-gfx-res="1.7">1.7×</button>
+    <button class="gfxBtn" type="button" data-gfx-res="1.4">1.4× HD</button>
+    <button class="gfxBtn" type="button" data-gfx-res="1.2">1.2×</button>
+  </div>
+  <div id="gfxInfo"></div>
+  <button class="wideBtn" id="gfxResetBtn" type="button" style="background:#7a4a16;border-color:rgba(255,215,106,.7)">RESET KE HD TAJAM</button>
+</div></div>
+
 <div class="overlay" id="ovInstall"><div class="panel">
   <button class="closeX" data-close type="button">✕</button>
   <h3 id="installTitle">INSTALL KAMAR 13</h3>
@@ -698,12 +729,10 @@ const T = {
   touch:{id:'SENTUH',en:'TOUCH'},
   lookHint:{id:'🕹️ Joystick = jalan mendekat · 👆 Geser = nengok · ✋ Dekat barang emas, tekan tangan = klik',
             en:'🕹️ Joystick = walk closer · 👆 Drag = look · ✋ Near the gold object, press hand = click'},
+  chips:{id:['TAJAM HD ANTI-BLUR','GRAFIK RASA UNITY','LIGHTING SINEMATIK','PHYSICS BENDA HIDUP','3 GEMBOK + RUMAH LUAS','FPP · TANGAN + SENTER 🔦','SAVE OTOMATIS','BISA DI-INSTALL'],
+         en:['SHARP HD ANTI-BLUR','UNITY-FEEL GRAPHICS','CINEMATIC LIGHTING','LIVING PROP PHYSICS','3 LOCKS + SPACIOUS HOUSE','FPP · HAND + FLASHLIGHT 🔦','AUTO-SAVE','INSTALLABLE']},
   kicker:{id:'ESCAPE ROOM 3D · MODE LANDSCAPE · SATU MALAM HUJAN',
           en:'3D ESCAPE ROOM · LANDSCAPE MODE · ONE RAINY NIGHT'},
-  titleSub:{id:'Kamu terkunci di Kamar 13 losmen tua. Buka pintunya, lalu kelilingi rumah luasnya — ruang tamu + ruang makan, dapur kotak-kotak, kamar mandi, Kamar 12, gudang, kantor, tangga, teras — cari kunci gerbang, kumpulkan 5 halaman jurnal tersembunyi, dan kabur sebelum jam 13:00.',
-            en:'You are locked in Room 13 of an old guesthouse. Open its door, then roam the spacious house — lounge and dining room, checkered kitchen, bathroom, Room 12, storeroom, office, stairs and terrace — find the gate key, collect 5 hidden journal pages, and escape before 13:00.'},
-  chips:{id:['GRAFIK RASA UNITY','LIGHTING SINEMATIK','PHYSICS BENDA HIDUP','3 GEMBOK + RUMAH LUAS','FPP · TANGAN + SENTER 🔦','SAVE OTOMATIS','BISA DI-INSTALL'],
-         en:['UNITY-FEEL GRAPHICS','CINEMATIC LIGHTING','LIVING PROP PHYSICS','3 LOCKS + SPACIOUS HOUSE','FPP · HAND + FLASHLIGHT 🔦','AUTO-SAVE','INSTALLABLE']},
   start:{id:'▶ MULAI KABUR',en:'▶ START ESCAPE'}, how:{id:'CARA BERMAIN',en:'HOW TO PLAY'},
   kpTitle:{id:'KEYPAD PINTU',en:'DOOR KEYPAD'},
   kpSub:{id:'Empat angka. Cermin mengingat tahunnya…',en:'Four digits. The mirror remembers the year…'},
@@ -1937,7 +1966,11 @@ function makeTex(w,h,draw,repeat){
   const c=document.createElement('canvas'); c.width=w; c.height=h;
   draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c);
-  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; // tajam miring; GL meng-clamp ke maksimum GPU
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=16; // tajam miring; GL meng-clamp ke maksimum GPU
+  t.generateMipmaps=true;
+  t.minFilter=THREE.LinearMipmapLinearFilter;
+  t.magFilter=THREE.LinearFilter;
   if(repeat){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(repeat[0],repeat[1]); }
   return t;
 }
@@ -1945,7 +1978,7 @@ let _seed=1313;
 const rnd=()=>{ _seed=(_seed*1103515245+12345)&0x7fffffff; return _seed/0x7fffffff; };
 const seed=n=>{ _seed=n; };
 
-const texWall = makeTex(512,512,(g,w,h)=>{
+const texWall = makeTex(1024,1024,(g,w,h)=>{
   // plester tua pucat kehijauan, rembesan hitam-cokelat, jamur di bawah
   const gr=g.createLinearGradient(0,0,0,h);
   gr.addColorStop(0,'#8d9077'); gr.addColorStop(.45,'#7c7f66');
@@ -1992,7 +2025,7 @@ const texWall = makeTex(512,512,(g,w,h)=>{
   bg.addColorStop(0,'rgba(16,15,9,0)'); bg.addColorStop(1,'rgba(16,15,9,0.62)');
   g.fillStyle=bg; g.fillRect(0,h*0.72,w,h*0.28);
 },[3,1.4]);
-const texFloor = makeTex(512,512,(g,w,h)=>{
+const texFloor = makeTex(1024,1024,(g,w,h)=>{
   g.fillStyle='#241a10'; g.fillRect(0,0,w,h);
   const rows=6;
   for(let r=0;r<rows;r++){
@@ -2016,11 +2049,11 @@ const texFloor = makeTex(512,512,(g,w,h)=>{
     rg.addColorStop(0,'rgba(190,205,175,'+(0.05+rnd()*0.09)+')'); rg.addColorStop(1,'rgba(190,205,175,0)');
     g.fillStyle=rg; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
 },[2.4,2]);
-const texConcrete = makeTex(512,512,(g,w,h)=>{
+const texConcrete = makeTex(1024,1024,(g,w,h)=>{
   // lantai beton koridor/rumah: kotor, basah, bernoda seperti foto referensi
   g.fillStyle='#56584c'; g.fillRect(0,0,w,h);
   seed(2024);
-  for(let i=0;i<9000;i++){ const v=58+rnd()*58|0;
+  for(let i=0;i<18000;i++){ const v=58+rnd()*58|0;
     g.fillStyle='rgba('+v+','+(v+4)+','+(v-6)+','+(0.16+rnd()*0.3)+')';
     g.fillRect(rnd()*w,rnd()*h,2,2); }
   for(let i=0;i<60;i++){ const x=rnd()*w,y=rnd()*h,r=22+rnd()*130;
@@ -2259,29 +2292,99 @@ const softDot = makeTex(64,64,(g)=>{
 /* ================= THREE SETUP ================= */
 const canvas = $('scene');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true,
-  powerPreference:'high-performance'});
-/* ===== PERFORMA: HD TETAP, BEBAN LAIN YANG DIPANGKAS =====
-   Resolusi render dipertahankan HD (pixelRatio 1,5 di HP, naik 1,75
-   di layar kuat) dan tekstur/anisotropy/UI tetap tajam. Yang dibuang:
-   shadow map, lampu jauh berlebih, partikel, draw call objek jauh,
-   dan matriks statis. Resolusi dinamis HANYA turun sedikit (1,35 ->
-   1,2 -> ...) bila FPS benar-benar drop, lalu naik lagi ke HD
-   begitu stabil. Target: stabil, tidak ngeframe, HP tidak panas. */
+  alpha:false, stencil:false, powerPreference:'high-performance'});
+/* ===== PERFORMA + KETAJAMAN: RESOLUSI TINGGI, LANTAI HD =====
+   Fix blur 23 Des: pixelRatio mulai 1,85 dan boleh naik 2,0 (mendekati
+   native HP) saat FPS kuat. Resolusi dinamis TIDAK PERNAH turun di
+   bawah 1,4 (lantai HD: buffer render tetap >=1280px lebar di HP
+   landscape) — dulu bisa jatuh ke 0,9 dan gambar jadi buram upscale.
+   Yang dipangkas untuk performa adalah beban lain: shadow map, lampu
+   jauh, partikel, draw call objek jauh, matriks statis, post-effect
+   CSS. Turun level hanya bila FPS benar-benar drop, dan cepat naik
+   lagi. Target: tajam, stabil, tidak ngeframe, HP tidak panas. */
+/* ===== SETTINGAN GRAFIK (menu GRAFIK, tersimpan) =====
+   Default: HD Tajam, bloom/grain MATI, fog jauh nyala, resolusi
+   otomatis — gambar tajam tidak ngeblur. Pemain boleh menurunkan
+   ke Seimbang/Hemat atau menyalakan efek; pilihannya disimpan di
+   localStorage dan dipakai lagi saat game dibuka berikutnya. */
+const GFX_KEY='kamar13-gfx-v1';
+const GFX_PROFILES={
+  hemat:   {steps:[1.4,1.25,1.15,1.05,1.0,0.9],  start:1},
+  seimbang:{steps:[1.7,1.55,1.4,1.3,1.2,1.15],   start:1},
+  hd:      {steps:[2.0,1.85,1.7,1.55,1.45,1.4],  start:1},
+};
+const GFX={quality:'hd',bloom:false,grain:false,fog:true,res:'auto'};
+let gfxWasSaved=false;
+try{
+  const raw=storageGet(GFX_KEY);
+  if(raw){ const d=JSON.parse(raw); gfxWasSaved=true;
+    if(GFX_PROFILES[d.quality]) GFX.quality=d.quality;
+    if(typeof d.bloom==='boolean') GFX.bloom=d.bloom;
+    if(typeof d.grain==='boolean') GFX.grain=d.grain;
+    if(typeof d.fog==='boolean') GFX.fog=d.fog;
+    if(['auto','2','1.7','1.4','1.2'].includes(String(d.res))) GFX.res=String(d.res);
+  }
+}catch(e){/* settingan rusak: pakai default HD tajam */}
+function saveGfx(){ if(!IS_STAGED) storageSet(GFX_KEY,JSON.stringify(GFX)); }
 const PERF={
-  steps:[1.75,1.5,1.35,1.2,1.05,0.9],
-  level:1,                       // mulai HD 1,5
-  minLevel:matchMedia('(pointer:coarse)').matches?1:0,
-  dpr:Math.min(window.devicePixelRatio||1,1.75),
+  steps:GFX_PROFILES[GFX.quality].steps.slice(),
+  level:GFX_PROFILES[GFX.quality].start,
+  minLevel:0,
+  dpr:Math.min(window.devicePixelRatio||1,2.0),
   workEma:8, fpsEma:60, evalT:0, coolT:0, upT:0, frameNo:0, cullT:0,
 };
-if((navigator.deviceMemory&&navigator.deviceMemory<=2)||
-   (navigator.connection&&navigator.connection.saveData)) PERF.level=3;
+if(!gfxWasSaved&&((navigator.deviceMemory&&navigator.deviceMemory<=2)||
+   (navigator.connection&&navigator.connection.saveData))) PERF.level=3;
 while(PERF.level<PERF.steps.length-1&&PERF.steps[PERF.level]>PERF.dpr) PERF.level++;
-function perfPixelRatio(){ return Math.min(PERF.dpr,PERF.steps[PERF.level]); }
+function perfPixelRatio(){
+  const cap=GFX.res==='auto'?99:parseFloat(GFX.res);
+  return Math.min(PERF.dpr,PERF.steps[PERF.level],cap);
+}
+function refreshGfxUI(){
+  const id=LANG==='id';
+  const set=(el,txt)=>{ const n=$(el); if(n) n.textContent=txt; };
+  set('grafikBtn',id?'⚙️ GRAFIK':'⚙️ GRAPHICS');
+  set('grafikBtn2',id?'⚙️ GRAFIK':'⚙️ GRAPHICS');
+  set('gfxTitle',id?'SETTINGAN GRAFIK':'GRAPHICS SETTINGS');
+  set('gfxQualityLab',id?'KUALITAS':'QUALITY');
+  set('gfxFxLab',id?'EFEK':'EFFECTS');
+  set('gfxResLab',id?'RESOLUSI MAKS':'MAX RESOLUTION');
+  set('gfxHematSub',id?'ringan · HP adem':'light · cool phone');
+  set('gfxSeimbangSub',id?'tajam · stabil':'sharp · stable');
+  set('gfxHdSub',id?'anti-blur · default':'anti-blur · default');
+  set('gfxResetBtn',id?'RESET KE HD TAJAM':'RESET TO SHARP HD');
+  document.querySelectorAll('[data-gfx-q]').forEach(b=>
+    b.classList.toggle('on',b.getAttribute('data-gfx-q')===GFX.quality));
+  document.querySelectorAll('[data-gfx-res]').forEach(b=>{
+    b.classList.toggle('on',b.getAttribute('data-gfx-res')===GFX.res);
+    if(b.getAttribute('data-gfx-res')==='auto') b.textContent=id?'Otomatis':'Auto';
+  });
+  document.querySelectorAll('[data-gfx-fx]').forEach(b=>{
+    const on=!!GFX[b.getAttribute('data-gfx-fx')];
+    b.classList.toggle('on',on);
+    const st=b.querySelector('[data-gfx-fx-state]');
+    if(st) st.textContent=on?(id?'NYALA':'ON'):(id?'MATI':'OFF');
+  });
+  const info=$('gfxInfo');
+  if(info) info.innerHTML=(id?'Render sekarang: ':'Rendering now: ')
+    +'<b>'+canvas.width+'×'+canvas.height+'</b> · pixelRatio <b>'
+    +perfPixelRatio().toFixed(2)+'×</b><br>'
+    +(id?'Settingan tersimpan otomatis.':'Settings save automatically.');
+}
+function applyGfx(){
+  PERF.steps=GFX_PROFILES[GFX.quality].steps.slice();
+  PERF.level=Math.max(0,Math.min(PERF.steps.length-1,PERF.level));
+  while(PERF.level<PERF.steps.length-1&&PERF.steps[PERF.level]>PERF.dpr) PERF.level++;
+  document.body.classList.toggle('gfx-bloom',GFX.bloom);
+  document.body.classList.toggle('gfx-grain',GFX.grain);
+  applyPerfLevel();          // resolusi + fog + partikel ikut berubah
+  refreshGfxUI();
+  saveGfx();
+}
 function applyPerfLevel(){
   renderer.setPixelRatio(perfPixelRatio());
   renderer.setSize(viewW(),viewH(),false);
-  const eco=PERF.level>=4, mid=PERF.level>=3;
+  const eco=PERF.level>=4||GFX.quality==='hemat', mid=PERF.level>=3||GFX.quality==='hemat';
   // shadow map mati selalu: bayangan diganti baked contact shadow +
   // light pool (rasa Unity, nol render ulang scene). HD tetap.
   if(typeof moon!=='undefined') moon.castShadow=false;
@@ -2290,9 +2393,11 @@ function applyPerfLevel(){
   if(R.rain) R.rain.visible=!eco;
   if(R.beamDust) R.beamDust.visible=!mid;
   if(R.flashCone) R.flashCone.visible=!eco&&typeof S!=='undefined'&&S.mode==='play';
-  scene.fog.far=eco?19:24;
+  scene.fog.near=GFX.fog?17:60;   // fog mati = didorong jauh sekali
+  scene.fog.far=GFX.fog?(eco?34:46):90;
   document.body.classList.toggle('eco',eco);
   document.body.classList.toggle('mid',mid);
+  if(typeof refreshGfxUI==='function'&&$('gfxInfo')) refreshGfxUI();
 }
 function setPerfLevel(lv){
   lv=Math.max(PERF.minLevel,Math.min(PERF.steps.length-1,lv));
@@ -2310,25 +2415,28 @@ function perfTick(dt,workMs){
   PERF.coolT-=dt; PERF.evalT+=dt;
   if(PERF.evalT<0.7||PERF.coolT>0) return;
   PERF.evalT=0;
-  const struggling=PERF.fpsEma<27||PERF.workEma>34;
-  const strong=PERF.fpsEma>=54&&PERF.workEma<13;
+  // ambang longgar: jitter sesaat tidak boleh menurunkan resolusi
+  const struggling=PERF.fpsEma<24||PERF.workEma>38;
+  const strong=PERF.fpsEma>=50&&PERF.workEma<15;
   if(struggling){
-    setPerfLevel(PERF.level+(PERF.fpsEma<18?2:1));
+    setPerfLevel(PERF.level+1); // turun selangkah saja, lantai tetap HD
     return;
   }
   if(strong){
     PERF.upT+=0.7;
-    if(PERF.upT>=2.1) setPerfLevel(PERF.level-1); // kembali ke HD
+    if(PERF.upT>=1.4) setPerfLevel(PERF.level-1); // cepat kembali tajam
   } else PERF.upT=0;
 }
 renderer.setPixelRatio(perfPixelRatio());
 renderer.shadowMap.enabled = false; // tanpa shadow map: jauh lebih ringan, HD tetap
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.34;
+renderer.toneMappingExposure = 1.5; // TETAP, tanpa auto-exposure:
+  // exposure yang menggelap sendiri bikin gambar keruh/terasa blur
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050a07);
-scene.fog = new THREE.Fog(0x0a120c, 7.5, 24);
+scene.fog = new THREE.Fog(0x0a120c, 17, 46); // fog jauh saja:
+  // dulu mulai 7,5m sehingga ruangan seberang tercuci kabut/blur
 /* IBL prosedural (image-based lighting ala Unity): gradien ruangan
    hangat-kehijauan sebagai environment map, intensitas rendah per
    material. Logam kuningan/baja jadi memantulkan ruangan, permukaan
@@ -2467,7 +2575,7 @@ doorGlow.position.set(3.05,1.3,-1.05); doorGlow.visible=false; scene.add(doorGlo
    plester, serat kayu, dan beton basah seperti material Unity —
    sekali buat di awal, nol biaya per frame. */
 function makeSurfaceMaps(kind,repeat){
-  const N=256, hc=document.createElement('canvas'); hc.width=hc.height=N;
+  const N=384, hc=document.createElement('canvas'); hc.width=hc.height=N;
   const g=hc.getContext('2d');
   g.fillStyle='#808080'; g.fillRect(0,0,N,N);
   seed(kind==='wood'?41:kind==='floor'?42:kind==='concrete'?43:44);
@@ -2518,7 +2626,9 @@ function makeSurfaceMaps(kind,repeat){
   const mk=cv=>{ const t=new THREE.CanvasTexture(cv);
     t.wrapS=t.wrapT=THREE.RepeatWrapping;
     if(repeat) t.repeat.set(repeat[0],repeat[1]);
-    t.anisotropy=8; return t; };
+    t.anisotropy=16; t.generateMipmaps=true;
+    t.minFilter=THREE.LinearMipmapLinearFilter;
+    t.magFilter=THREE.LinearFilter; return t; };
   return {normalMap:mk(nc),roughnessMap:mk(rc)};
 }
 const surfWall=makeSurfaceMaps('plaster',[3,1.4]);
@@ -4417,7 +4527,7 @@ function buildHand(){
   const thumbTip=new THREE.Mesh(new THREE.SphereGeometry(0.0135,10,8),skin);
   thumbTip.position.set(0.02,0.032,-0.062); add(thumbTip,27);
   // berkas senter + cahaya lokal tangan, menempel kamera mengikuti hadap
-  const spot=new THREE.SpotLight(0xffe2b0,17,17,0.62,0.65,1.35);
+  const spot=new THREE.SpotLight(0xffe2b0,18,17,0.60,0.38,1.35); // tepi berkas tegas, tidak meleber blur
   spot.position.set(0.27,-0.24,-0.42); camera.add(spot);
   spot.target.position.set(0.0,-0.03,-7); camera.add(spot.target);
   R.handSpot=spot;
@@ -4460,7 +4570,7 @@ function buildHand(){
   const bgeo=new THREE.BufferGeometry();
   bgeo.setAttribute('position',new THREE.BufferAttribute(bp,3));
   const beamDust=new THREE.Points(bgeo,new THREE.PointsMaterial({color:0xffe9c4,
-    size:0.016,map:softDot,transparent:true,opacity:0.5,depthWrite:false,
+    size:0.013,map:softDot,transparent:true,opacity:0.5,depthWrite:false,
     blending:THREE.AdditiveBlending}));
   beamDust.renderOrder=9; beamDust.frustumCulled=false;
   camera.add(beamDust); R.beamDust=beamDust; R.beamDustPos=bp;
@@ -4509,12 +4619,12 @@ function updateHand(dt){
   const lf=0.45+0.55*Horror.lightFactor;
   // kedip listrik sangat halus: senter tua, bukan strobo
   const flicker=reducedMotion?1:1+Math.sin(S.t*37.3)*0.012+Math.sin(S.t*13.7)*0.018;
-  if(R.handSpot) R.handSpot.intensity=(16+act*4)*lf*flicker;
+  if(R.handSpot) R.handSpot.intensity=(18+act*4)*lf*flicker;
   if(R.handFill) R.handFill.intensity=0.65*lf;
-  if(R.handGlow) R.handGlow.material.opacity=(0.30+0.32*Horror.lightFactor+act*0.14);
+  if(R.handGlow) R.handGlow.material.opacity=(0.2+0.22*Horror.lightFactor+act*0.1);
   if(R.handLens) R.handLens.emissiveIntensity=0.7+2.1*Horror.lightFactor+act*0.5;
   if(R.flashConeMat) R.flashConeMat.uniforms.uOpacity.value=
-    (0.045+0.04*Horror.lightFactor+act*0.015)*flicker;
+    (0.026+0.022*Horror.lightFactor+act*0.01)*flicker; // berkas tipis, tidak mencuci gambar
   if(R.beamDust&&R.beamDust.visible){
     const bp=R.beamDustPos;
     for(let i=0;i<bp.length;i+=3){
@@ -4523,7 +4633,7 @@ function updateHand(dt){
       if(bp[i+1]<-1.25) bp[i+1]=0.85;
     }
     R.beamDust.geometry.attributes.position.needsUpdate=true;
-    R.beamDust.material.opacity=0.22+0.34*Horror.lightFactor;
+    R.beamDust.material.opacity=0.13+0.2*Horror.lightFactor;
   }
   // jari menekuk mengikuti aksi: menggenggam lebih erat saat mendorong/memukul
   if(R.fingers) R.fingers.forEach((f,i)=>{
@@ -4607,7 +4717,7 @@ function updateIndicators(){
       R.missionRing.position.set(mp.x,0.06,mp.z);
       R.missionRing.scale.set(pulse,pulse,1);
       R.missionBeam.position.set(mp.x,1.4,mp.z);
-      R.missionBeam.material.opacity=0.20+0.09*Math.sin(S.t*4.2);
+      R.missionBeam.material.opacity=0.13+0.06*Math.sin(S.t*4.2);
       R.missionGlow.position.set(mp.x,mp.y,mp.z);
       const gs=1.05+Math.sin(S.t*4.2)*0.22;
       R.missionGlow.scale.set(gs,gs,1);
@@ -5366,9 +5476,10 @@ function lerp(a,b,k){ return a+(b-a)*k; }
 /* ================= GAME LOGIC ================= */
 function openOverlay(name){
   S.overlay=name;
-  ['ovPause','ovKeypad','ovSafe','ovClock','ovMirror','ovPhoto','ovNote','ovHelp','ovInstall','ovEnding']
+  ['ovPause','ovKeypad','ovSafe','ovClock','ovMirror','ovPhoto','ovNote','ovHelp','ovGrafik','ovInstall','ovEnding']
     .forEach(id=>$(id).classList.remove('on'));
   if(name) $('ov'+name[0].toUpperCase()+name.slice(1)).classList.add('on');
+  if(name==='grafik') refreshGfxUI();
   if(name==='keypad') renderKeypad();
   if(name==='safe') renderDial();
   if(name==='clock') renderClockOverlay();
@@ -5718,15 +5829,12 @@ function applyLang(){
   $('langBtn').textContent=LANG==='id'?'ENGLISH':'BAHASA';
   $('titleLang').textContent=LANG==='id'?'ENGLISH':'BAHASA';
   $('lookHint').textContent=tr('lookHint');
-  $('titleHow').textContent=LANG==='id'
-    ?'🕹️ Joystick = jalan mendekat  ·  👆 Geser layar = nengok  ·  ✋ Sudah dekat, tombol tangan = klik barang emas'
-    :'🕹️ Joystick = walk closer  ·  👆 Drag screen = look  ·  ✋ Once close, hand button = click the gold object';
   $('rotateToast').textContent=tr('rotateToast');
   $('titleKicker').textContent=tr('kicker');
-  $('titleSub').textContent=tr('titleSub');
   $('titleChips').innerHTML=tr('chips').map(c=>'<span class="chip">'+c+'</span>').join('');
   $('startBtn').textContent=tr('start');
   $('helpBtn').textContent=tr('how');
+  refreshGfxUI();
   $('kpTitle').textContent=tr('kpTitle'); $('kpSub').textContent=tr('kpSub');
   $('kpEnter').textContent=tr('kpEnter');
   $('safeTitle').textContent=tr('safeTitle'); $('safeSub').textContent=tr('safeSub');
@@ -5984,6 +6092,30 @@ $('saveBtn').addEventListener('click',()=>{
   if(saveGame(true)) AudioSys.pickup();
 });
 $('helpBtn').addEventListener('click',()=>{ AudioSys.init(); openOverlay('help'); });
+$('grafikBtn').addEventListener('click',()=>{ AudioSys.init(); AudioSys.click(); openOverlay('grafik'); });
+$('grafikBtn2').addEventListener('click',()=>{ AudioSys.init(); AudioSys.click(); openOverlay('grafik'); });
+document.querySelectorAll('[data-gfx-q]').forEach(b=>b.addEventListener('click',()=>{
+  AudioSys.init(); AudioSys.click();
+  GFX.quality=b.getAttribute('data-gfx-q');
+  PERF.level=GFX_PROFILES[GFX.quality].start;
+  applyGfx();
+}));
+document.querySelectorAll('[data-gfx-fx]').forEach(b=>b.addEventListener('click',()=>{
+  AudioSys.init(); AudioSys.click();
+  const k=b.getAttribute('data-gfx-fx'); GFX[k]=!GFX[k];
+  applyGfx();
+}));
+document.querySelectorAll('[data-gfx-res]').forEach(b=>b.addEventListener('click',()=>{
+  AudioSys.init(); AudioSys.click();
+  GFX.res=b.getAttribute('data-gfx-res');
+  applyGfx();
+}));
+$('gfxResetBtn').addEventListener('click',()=>{
+  AudioSys.init(); AudioSys.click();
+  GFX.quality='hd'; GFX.bloom=false; GFX.grain=false; GFX.fog=true; GFX.res='auto';
+  PERF.level=GFX_PROFILES.hd.start;
+  applyGfx();
+});
 $('againBtn').addEventListener('click',()=>{ AudioSys.init(); toTitle(); });
 $('hintBtn').addEventListener('click',()=>{
   AudioSys.init();
@@ -6294,7 +6426,7 @@ function frame(ts){
      maks 60 FPS (layar 90/120Hz tidak membakar GPU percuma), dan di
      level terberat dikunci 30 FPS agar frame pacing stabil. */
   if(document.hidden) return;
-  const minGap=S.overlay?66:(S.mode!=='play'?33:(PERF.level>=4?33:16.2));
+  const minGap=S.overlay?66:(S.mode!=='play'?33:((PERF.level>=4||GFX.quality==='hemat')?33:16.2));
   if(ts-lastRenderTs<minGap) return;
   const frameDt=(ts-lastRenderTs)/1000;
   lastRenderTs=ts;
@@ -6492,7 +6624,7 @@ function frame(ts){
       if(dp[i]>3.3) dp[i]=-3.3;
     }
     if(R.dust.visible){ R.dust.geometry.attributes.position.needsUpdate=true;
-      R.dust.material.opacity=lerp(0.4,0.58,anim.lamp); }
+      R.dust.material.opacity=lerp(0.24,0.36,anim.lamp); }
     // lightning (gentle, never strobing fast)
     if(!reducedMotion&&S.t>nextLightning){
       flashT=0.32; nextLightning=S.t+7+Math.random()*9;
@@ -6504,13 +6636,11 @@ function frame(ts){
       $('flash').style.opacity=String(Math.max(v*0.16,Horror.flash*0.30));
       moon.intensity+=v*2.2;
     } else $('flash').style.opacity=String(Horror.flash*0.30);
-    // auto-exposure sinematik: mata menyesuaikan gelap/terang perlahan
-    const expTarget=(1.30-anim.lamp*0.13)
-      *(0.82+0.18*Horror.lightFactor)+(flashT>0?0.10:0);
-    renderer.toneMappingExposure+=(expTarget-renderer.toneMappingExposure)
-      *Math.min(1,dt*2.2);
+    // exposure TETAP 1,5 (auto-exposure dimatikan, fix blur 23 Des):
+    // terang-gelap horror datang dari lampunya sendiri, bukan dari
+    // exposure yang menggelapkan seluruh gambar jadi keruh.
     if(R.moonShaft){
-      const shaftO=(0.045+0.02*Math.sin(S.t*0.6)+(flashT>0?0.05:0))
+      const shaftO=(0.026+0.012*Math.sin(S.t*0.6)+(flashT>0?0.03:0))
         *(1-anim.lamp*0.45);
       R.moonShaft.material.opacity=shaftO;
       if(R.moonShaft2) R.moonShaft2.material.opacity=shaftO*0.7;
@@ -6658,8 +6788,10 @@ function autotest(){
   $('dialOpen').click();
   check('7-13-21 opens safe, no life lost',S.flags.safeOpen&&S.lives===3);
   check('no floating ! markers',!R.bangPool&&!R.missionBang&&!!R.missionRing&&!!R.missionBeam);
-  check('HD resolution kept, dynamic only slight',PERF.steps[0]===1.75&&PERF.steps[1]===1.5&&
-    perfPixelRatio()<=PERF.dpr&&perfPixelRatio()>=0.9);
+  check('sharp HD profile: pixelRatio high, floor never below HD',
+    GFX_PROFILES.hd.steps[0]===2.0&&GFX_PROFILES.hd.steps[1]===1.85&&
+    GFX_PROFILES.hd.steps[GFX_PROFILES.hd.steps.length-1]>=1.4&&
+    perfPixelRatio()<=PERF.dpr);
   check('guidance: next action + mission label + tutorial',
     typeof nextAction==='function'&&!!nextAction().id&&!!$('missionLabel')&&!!$('tutorial')&&
     /KLIK|CLICK/.test($('objectiveText').textContent));
@@ -6877,8 +7009,30 @@ function autotest(){
   check('save pos preserved',clampCheck.player.z===-7.5&&clampCheck.player.x===14);
   joy.x=0; joy.y=0; player.vx=0; player.vz=0;
   // ===== AUDIT RASA UNITY =====
-  check('post: grade+bloom+grain overlays',
-    !!$('grade')&&!!$('bloom')&&!!$('grain'));
+  check('menu: hanya deskripsi+bar joystick hilang, kicker/judul/chips/install/kredit tetap, ada GRAFIK',
+    !!$('titleKicker')&&!!document.querySelector('#title h1')&&
+    !document.getElementById('titleSub')&&!document.getElementById('titleHow')&&
+    !!document.getElementById('installNote')&&!!document.getElementById('titleChips')&&
+    !!document.querySelector('#title .by')&&
+    !!$('grafikBtn')&&!!$('ovGrafik'));
+  check('exposure fixed + antialias on',
+    renderer.toneMappingExposure===1.5&&
+    renderer.getContext().getContextAttributes().antialias===true);
+  const gfxSnap=JSON.stringify(GFX), gfxLv=PERF.level;
+  GFX.quality='hd'; GFX.bloom=false; GFX.grain=false; GFX.fog=true; GFX.res='auto';
+  PERF.level=GFX_PROFILES.hd.start; applyGfx();
+  const gfxDefaultSharp=getComputedStyle($('bloom')).display==='none'&&
+    getComputedStyle($('grain')).display==='none'&&scene.fog.near>=15&&
+    perfPixelRatio()>=Math.min(PERF.dpr,1.4);
+  GFX.bloom=true; GFX.grain=true; GFX.fog=false; applyGfx();
+  const gfxFxOn=getComputedStyle($('bloom')).display==='block'&&
+    getComputedStyle($('grain')).display==='block'&&scene.fog.near>=60;
+  GFX.quality='hemat'; PERF.level=GFX_PROFILES.hemat.start; GFX.res='1.2'; applyGfx();
+  const gfxHemat=perfPixelRatio()<=1.2&&document.body.classList.contains('eco');
+  const gfxSaved=storageGet(GFX_KEY)===JSON.stringify(GFX);
+  Object.assign(GFX,JSON.parse(gfxSnap)); PERF.level=gfxLv; applyGfx();
+  check('grafik settings work + saved + default HD tajam anti-blur',
+    gfxDefaultSharp&&gfxFxOn&&gfxHemat&&gfxSaved);
   check('PBR: normal+roughness maps on main materials',
     !!M.wall.normalMap&&!!M.floor.roughnessMap&&!!M.concrete.normalMap&&!!M.wood.normalMap);
   check('IBL environment + env intensity',
@@ -6965,6 +7119,7 @@ if('serviceWorker' in navigator){
 }
 
 loadPrefs();
+applyGfx();
 applyLang();
 const params=new URLSearchParams(location.search);
 if(params.get('lang')==='en'){ LANG='en'; applyLang(); }
