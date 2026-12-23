@@ -171,6 +171,48 @@
   #interactBtn::before{content:"";position:absolute;inset:-20px;border-radius:50%;}
   #interactBtn.on{display:block;}
   #interactBtn:active{transform:scale(.95);}
+  /* gameplay: tombol LARI/AMBIL-LEMPAR/SEMBUNYI, vital, toast, sembunyi, kejaran */
+  #actCol{position:absolute;right:16px;bottom:calc(326px + var(--bottom-pad));
+    width:108px;display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:none;}
+  .actBtn{width:72px;height:72px;border-radius:50%;pointer-events:auto;cursor:pointer;touch-action:none;
+    background:radial-gradient(circle at 35% 30%,#5d4a22,#33240e);color:#ffe9b8;
+    border:2px solid rgba(255,215,106,.75);font:inherit;font-weight:bold;font-size:11px;
+    line-height:1.2;white-space:pre-line;padding:6px;display:none;box-shadow:0 5px 18px rgba(0,0,0,.55);}
+  .actBtn.on{display:block;}
+  .actBtn:active{transform:scale(.94);}
+  #runBtn.active{background:radial-gradient(circle at 35% 30%,#b8862e,#6e4a12);border-color:#ffd76a;}
+  #hideBtn{border-color:rgba(150,220,190,.8);}
+  #vitals{position:absolute;left:16px;bottom:calc(330px + var(--bottom-pad));width:118px;
+    display:none;pointer-events:none;background:rgba(20,12,4,.55);border:1px solid rgba(201,162,77,.45);
+    border-radius:10px;padding:6px 8px;}
+  #vitals.on{display:block;}
+  .vitLab{font-size:9.5px;font-weight:bold;letter-spacing:1px;color:#ffe9b8;margin:2px 0 3px;}
+  .vitBar{height:7px;border-radius:99px;background:rgba(0,0,0,.55);overflow:hidden;}
+  .vitFill{height:100%;border-radius:99px;background:linear-gradient(90deg,#7ae8a0,#c9e87a);transition:width .18s;}
+  #battFill{background:linear-gradient(90deg,#ffd76a,#fff0b8);}
+  .vitFill.low{background:linear-gradient(90deg,#e85a4a,#e8a04a);}
+  #toast{position:absolute;left:50%;top:calc(96px + env(safe-area-inset-top,0px));transform:translate(-50%,-8px);
+    background:linear-gradient(180deg,rgba(74,47,16,.94),rgba(44,28,8,.94));color:#ffe9b8;
+    border:1.6px solid #ffd76a;border-radius:999px;padding:8px 20px;font-size:15px;font-weight:bold;
+    letter-spacing:.5px;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;z-index:6;
+    max-width:92vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.6);}
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+  #hideVeil{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .45s;
+    background:repeating-linear-gradient(90deg,rgba(8,5,2,.93) 0 34px,rgba(8,5,2,.55) 34px 44px,rgba(8,5,2,.93) 44px 78px);}
+  #hideVeil.on{opacity:1;}
+  #hideLab{position:absolute;left:50%;top:16%;transform:translateX(-50%);color:#ffe9b8;
+    font-size:14px;font-weight:bold;letter-spacing:1px;text-align:center;max-width:90vw;
+    text-shadow:0 2px 10px #000;}
+  #chaseEdge{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
+    box-shadow:inset 0 0 90px 34px rgba(160,18,18,.55);}
+  body.land #actCol{right:calc(20px + var(--safe-r));bottom:calc(136px + var(--bottom-pad));width:104px;}
+  body.land .actBtn{width:68px;height:68px;}
+  body.land #vitals{left:calc(20px + var(--safe-l));bottom:calc(150px + var(--bottom-pad));}
+  body.land #toast{top:calc(74px + env(safe-area-inset-top,0px));}
+  body.land.short #actCol{bottom:calc(116px + var(--bottom-pad));gap:6px;}
+  body.land.short .actBtn{width:56px;height:56px;font-size:9.5px;}
+  body.land.short #vitals{bottom:calc(130px + var(--bottom-pad));width:104px;padding:4px 7px;}
+  body.rotated #actCol{right:calc(20px + var(--bottom-pad));}
   #lookHint{position:absolute;left:50%;bottom:calc(318px + var(--bottom-pad));transform:translateX(-50%);
     font-size:12.5px;color:rgba(255,233,184,.75);background:rgba(20,12,4,.55);
     padding:4px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .6s;}
@@ -479,6 +521,8 @@
 <div id="grain"></div>
 <div id="flash"></div>
 <div id="horrorDark"></div>
+<div id="chaseEdge"></div>
+<div id="hideVeil"><div id="hideLab"></div></div>
 <div id="errbox" role="alert"></div>
 <p id="status" role="status" aria-live="polite"></p>
 
@@ -510,6 +554,18 @@
     <button id="tutBtn" type="button">PAHAM, MULAI</button></div>
   <div id="joy"><div id="joyKnob"></div></div>
   <button id="interactBtn" type="button">SENTUH</button>
+  <div id="actCol">
+    <button class="actBtn" id="hideBtn" type="button">SEMBUNYI</button>
+    <button class="actBtn" id="actBtn" type="button">AMBIL</button>
+    <button class="actBtn" id="runBtn" type="button">LARI</button>
+  </div>
+  <div id="vitals">
+    <div class="vitLab" id="stamLab">🏃 STAMINA</div>
+    <div class="vitBar"><div class="vitFill" id="stamFill" style="width:100%"></div></div>
+    <div class="vitLab" id="battLab">🔦 100%</div>
+    <div class="vitBar"><div class="vitFill" id="battFill" style="width:100%"></div></div>
+  </div>
+  <div id="toast"></div>
   <div id="narration"></div>
   <button id="narrBtn" type="button" aria-label="Tampilkan narasi lagi">…</button>
   <div id="inventory"><div id="invHead"><div id="invLab">INVENTARIS</div><div id="saveStatus"></div></div><div id="invSlots"></div></div>
@@ -715,9 +771,9 @@ const T = {
   hint:{id:'PETUNJUK',en:'HINT'}, soundOn:{id:'SUARA: NYALA',en:'SOUND: ON'},
   soundOff:{id:'SUARA: MATI',en:'SOUND: OFF'}, restart:{id:'ULANG',en:'RESTART'},
   touch:{id:'SENTUH',en:'TOUCH'},
-  lookHint:{id:'🕹️ Joystick = jalan · 👆 Geser = nengok · ✋ Dekati objek, ketuk objeknya / tekan tangan = periksa',
+  lookHint:{id:'🕹️ Joystick = jalan · dorong penuh = lari · 👆 Geser = nengok · ✋ Periksa · 🤲 Ambil/lempar · 🫣 Sembunyi di lemari',
             en:'🕹️ Joystick = walk · 👆 Drag = look · ✋ Get close to any object, tap it / press hand = examine'},
-  chips:{id:['TAJAM HD ANTI-BLUR','GRAFIK RASA UNITY','LIGHTING SINEMATIK','PHYSICS BENDA HIDUP','3 GEMBOK + RUMAH LUAS','FPP · TANGAN + SENTER 🔦','SAVE OTOMATIS','BISA DI-INSTALL'],
+  chips:{id:['TAJAM HD ANTI-BLUR','GRAFIK RASA UNITY','LIGHTING SINEMATIK','PHYSICS BENDA HIDUP','3 GEMBOK + RUMAH LUAS','FPP · TANGAN + SENTER 🔦','HANTU MENGEJAR · SEMBUNYI DI LEMARI','AMBIL & LEMPAR BENDA','SAVE OTOMATIS','BISA DI-INSTALL'],
          en:['SHARP HD ANTI-BLUR','UNITY-FEEL GRAPHICS','CINEMATIC LIGHTING','LIVING PROP PHYSICS','3 LOCKS + SPACIOUS HOUSE','FPP · HAND + FLASHLIGHT 🔦','AUTO-SAVE','INSTALLABLE']},
   kicker:{id:'ESCAPE ROOM 3D · MODE LANDSCAPE · SATU MALAM HUJAN',
           en:'3D ESCAPE ROOM · LANDSCAPE MODE · ONE RAINY NIGHT'},
@@ -755,7 +811,8 @@ const T = {
     'Buntu? Tekan PETUNJUK — tiga tingkat, dari bisikan sampai jawaban penuh. Petunjuk mengurangi skor.',
     'Kabur lewat gerbang depan untuk akhir terbaik… atau congkel jeruji jendela Kamar 13 dan menyelinap ke hujan.',
     'Progres tersimpan otomatis di browser ini setiap kamu maju — tutup gamenya, buka lagi, lalu tekan LANJUTKAN. Tombol SIMPAN dan ULANG ada di menu PAUSE (pojok kanan atas) biar tidak kepencet.',
-    'Backsound horror pilihanmu terdengar jelas dan keras di menu awal saja (loop mulus sejak ketukan pertama, memudar saat mulai main). Di dalam game: drone dan angin yang keras, suara bisikan/teriakan pilihanmu yang jelas dan keras, tapi jarang muncul, berpindah kiri-kanan sesekali dan saat jumpscare, bayangan lewat di jendela/koridor, lampu dan senter yang berkedip lalu mati sebentar, dan jumpscare halus yang jarang. Makin banyak gembok terbuka, makin berani losmennya. Tombol SUARA mematikannya. Kentongan di dinding timur berbunyi keras dan bergoyang kalau dipukul; pukul tiga kali kalau berani.',
+    'Backsound horror pilihanmu terdengar jelas dan keras di menu awal saja (loop mulus sejak ketukan pertama, memudar saat mulai main). Di dalam game: drone dan angin yang keras, suara bisikan/teriakan pilihanmu yang lembut dan sangat jarang muncul (tidak pernah bertubi-tubi), berpindah kiri-kanan sesekali dan kadang saat jumpscare, bayangan lewat di jendela/koridor, lampu dan senter yang berkedip lalu mati sebentar, dan jumpscare halus yang jarang. Makin banyak gembok terbuka, makin berani losmennya. Tombol SUARA mematikannya. Kentongan di dinding timur berbunyi keras dan bergoyang kalau dipukul; pukul tiga kali kalau berani.',
+    'Gameplay hidup: dorong joystick penuh atau tahan tombol LARI untuk sprint (stamina terbatas), baterai senter terkuras dan bisa diisi dari baterai hijau yang tersebar, ambil botol/kaleng/buku/guci lalu lempar untuk mengalihkan hantu, dan sembunyi di lemari/rak saat dia mengejar. Hantu sesekali berlari mengejarmu — lolos dengan lari, sembunyi, lemparan pengalih, sorot senter ke wajahnya, atau dentuman kentongan. Tiap progres memberi bonus skor; cari 7 koin rahasia dan rantai 3 lilin merah untuk perapian.',
     'Mau main seperti aplikasi? Ketuk INSTALL GAME KE HP di menu awal untuk memasangnya di layar utama.',
     'Tombol ENGLISH / BAHASA mengganti bahasa kapan saja.'],
    en:[
@@ -772,7 +829,8 @@ const T = {
     'Stuck? Press HINT — three levels, from a nudge to the full answer. Hints cost score.',
     'Escape through the front gate for the best ending… or pry the Room 13 window bars and slip into the rain.',
     'Progress auto-saves in this browser whenever you advance — close the game, reopen it, then press CONTINUE. SAVE and RESTART live in the PAUSE menu (top-right) so they are never tapped by accident.',
-    'Your chosen horror soundtrack plays loud and clear in the menu only (seamless loop from the first tap, fading out when you start). In game: a loud drone and wind, your chosen whisper/scream sound — clear and loud but rare, drifting left-to-right now and then and at jumpscares — a shadow crossing windows and the corridor, lamps and flashlight flickering and dying for a moment, and rare subtle jumpscares. The more locks you open, the bolder the losmen gets. The SOUND button silences it. The kentongan drum on the east wall rings loud and swings when struck; knock three times if you dare.',
+    'Your chosen horror soundtrack plays loud and clear in the menu only (seamless loop from the first tap, fading out when you start). In game: a loud drone and wind, your chosen whisper/scream sound — soft and very rare (never back-to-back), drifting left-to-right now and then and sometimes at jumpscares — a shadow crossing windows and the corridor, lamps and flashlight flickering and dying for a moment, and rare subtle jumpscares. The more locks you open, the bolder the losmen gets. The SOUND button silences it. The kentongan drum on the east wall rings loud and swings when struck; knock three times if you dare.',
+    'Living gameplay: push the joystick fully or hold RUN to sprint (limited stamina), your flashlight battery drains and refills from green batteries scattered around, take bottles/cans/books/jars and throw them to distract the ghost, and hide in wardrobes/shelves when she hunts. She sometimes runs you down — escape by sprinting, hiding, a distracting throw, shining your light in her face, or a kentongan boom. Every progress pays score bonus; find 7 secret coins and the 3 red candles for the fireplace.',
     'Want it like an app? Tap INSTALL THE GAME on the title screen to put it on your home screen.',
     'The ENGLISH / BAHASA button switches language any time.']},
   endTime:{id:'Waktu',en:'Time'}, endHints:{id:'Petunjuk dipakai',en:'Hints used'},
@@ -1146,6 +1204,8 @@ function freshState() {
     clockH:12, clockM:47, keypadEntry:'', dial:0, dialSlots:[], dialMsgKey:null, dialMsgVars:null,
     gamelanSeq:[], gamelanAt:-9, gamelanLast:0, knocks:0, lives:3, journal:[false,false,false,false,false],
     narrationKey:'intro', narrationVars:null, narrationText:'', ending:null, score:0, freeze:false,
+    battery:1, bonus:0, coins:[false,false,false,false,false,false,false],
+    candles:[false,false,false], candleLit:false,
   };
 }
 let S = freshState();
@@ -1323,6 +1383,10 @@ function normalizeSave(d){
     gamelanSeq:Array.isArray(d.gamelanSeq)?d.gamelanSeq.filter(v=>v>=1&&v<=5).slice(0,5):[],
     journal:[0,1,2,3,4].map(i=>!!(Array.isArray(d.journal)&&d.journal[i])),
     knocks:Math.floor(clampNum(d.knocks,0,999,0)), lives:Math.floor(clampNum(d.lives,1,3,3)),
+    battery:clampNum(d.battery,0,1,1), bonus:Math.floor(clampNum(d.bonus,0,99999,0)),
+    coins:[0,1,2,3,4,5,6].map(i=>!!(Array.isArray(d.coins)&&d.coins[i])),
+    candles:[0,1,2].map(i=>!!(Array.isArray(d.candles)&&d.candles[i])),
+    candleLit:!!d.candleLit,
     narrationKey:(d.narrationKey&&MSG[d.narrationKey])?d.narrationKey:null,
     narrationVars:(d.narrationVars&&typeof d.narrationVars==='object')?d.narrationVars:null,
     narrationText:String(d.narrationText||'').slice(0,600),
@@ -1343,6 +1407,8 @@ function serializeSave(){
     dial:S.dial, dialSlots:S.dialSlots.slice(),
     dialMsgKey:S.dialMsgKey, dialMsgVars:S.dialMsgVars,
     gamelanSeq:S.gamelanSeq.slice(), knocks:S.knocks, lives:S.lives, journal:S.journal.slice(),
+    battery:S.battery, bonus:S.bonus, coins:S.coins.slice(),
+    candles:S.candles.slice(), candleLit:S.candleLit,
     narrationKey:S.narrationKey, narrationVars:S.narrationVars,
     narrationText:S.narrationText,
     player:{x:player.pos.x, z:player.pos.z, yaw:player.yaw, pitch:player.pitch},
@@ -1430,6 +1496,8 @@ function restoreSave(){
   S.dial=data.dial; S.dialSlots=data.dialSlots.slice();
   S.dialMsgKey=data.dialMsgKey; S.dialMsgVars=data.dialMsgVars;
   S.gamelanSeq=data.gamelanSeq.slice(); S.knocks=data.knocks; S.lives=data.lives||3; S.journal=data.journal.slice();
+  S.battery=data.battery; S.bonus=data.bonus; S.coins=data.coins.slice();
+  S.candles=data.candles.slice(); S.candleLit=data.candleLit;
   player.pos.set(data.player.x,1.58,data.player.z);
   player.yaw=data.player.yaw; player.pitch=data.player.pitch; player.bob=0; player.vx=0; player.vz=0;
   const f=S.flags;
@@ -1441,7 +1509,7 @@ function restoreSave(){
   lastSavedPos={x:player.pos.x,z:player.pos.z};
   $('title').style.display='none';
   $('hud').classList.add('on');
-  openOverlay(null); resetHorror();
+  openOverlay(null); resetHorror(); resetGameplay();
   AudioSys.init(); AudioSys.startHorror();
   applyLang();
   refreshStatus(); S.hintLevel=data.hintLevel;
@@ -1470,13 +1538,15 @@ const AudioSys = {
   musicSources:[], musicPlaying:false, musicFailAt:0,
   /* Suara bisikan/teriakan pilihan Bos (~4,5 dtk), di-host di repo play
      yang sama. Dipakai HANYA untuk kejadian bisikan & jumpscare di dalam
-     game (acak sesekali + saat jumpscare), jelas dan keras, stereo
-     berpindah kiri-kanan. Menu tetap backsound.mp3 saja. Bila file gagal
-     dimuat, bisikan sintetis di bawah jadi fallback penuh. Ikut mute
-     tersimpan lewat master gain + cek this.muted. */
+     game, tapi LEMBUT dan sangat jarang (permintaan Bos: jeritan jangan
+     terlalu intens): volume jauh di bawah dulu, jeda minimum antar bunyi
+     supaya tidak pernah bertubi-tubi, stereo berpindah kiri-kanan pelan.
+     Menu tetap backsound.mp3 saja. Bila file gagal dimuat, bisikan
+     sintetis di bawah jadi fallback penuh. Ikut mute tersimpan lewat
+     master gain + cek this.muted. */
   whisperUrl:'https://nusacreativenetwork.github.io/kamar-13-play/whisper.mp3',
   whisperBuf:null, whisperState:'idle', whisperFailAt:0,
-  whisperSrc:null, whisperUntil:0,
+  whisperSrc:null, whisperUntil:0, whisperCooldownUntil:0, // jeda minimum antar jeritan/bisikan (detik ctx)
   init(){
     if(this.ctx){ if(this.ctx.state==='suspended') this.ctx.resume(); return; }
     try{
@@ -1756,7 +1826,7 @@ const AudioSys = {
         .catch(fail);
     }catch(e){ fail(); }
   },
-  whisperFileGain(intensity){ return 1.3*Math.min(1.35,Math.max(0.5,intensity||1)); }, // volume tetap jelas & keras; yang dikurangi frekuensinya
+  whisperFileGain(intensity){ return 0.58*Math.min(1,Math.max(0.45,intensity||1)); }, // lembut: puncak 0,58 (dulu sampai 1,75), tetap terdengar jelas
   /* Putar file bisikan/teriakan pilihan Bos: stereo menyapu kiri<->kanan,
      fade in cepat, fade out di ekor. Return false bila belum siap/gagal
      supaya pemanggil jatuh ke bisikan sintetis. */
@@ -1765,22 +1835,20 @@ const AudioSys = {
     try{
       const ctx=this.ctx, t=ctx.currentTime+0.02;
       const inten=intensity||1;
-      if(this.whisperSrc&&ctx.currentTime<this.whisperUntil){
-        if(inten<1.1) return true; // sudah berbunyi: jangan ditumpuk
-        try{ this.whisperSrc.stop(); }catch(e){} // jumpscare: mulai ulang lebih keras
-      }
+      if(this.whisperSrc&&ctx.currentTime<this.whisperUntil)
+        return true; // sudah berbunyi: jangan ditumpuk/di-restart, biar selesai pelan
       const src=ctx.createBufferSource(); src.buffer=this.whisperBuf;
       src.playbackRate.value=0.96+Math.random()*0.08; // tiap kejadian beda tipis
       const dur=this.whisperBuf.duration/src.playbackRate.value;
       const g=ctx.createGain(), peak=this.whisperFileGain(inten);
       g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(peak,t+0.14);
-      g.gain.setValueAtTime(peak,Math.max(t+0.14,t+dur-0.65));
+      g.gain.exponentialRampToValueAtTime(peak,t+0.38); // masuk pelan, tidak menyentak
+      g.gain.setValueAtTime(peak,Math.max(t+0.38,t+dur-0.95));
       g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
       let dest=g;
       if(ctx.createStereoPanner){
         const pan=ctx.createStereoPanner();
-        const a=(typeof panFrom==='number')?panFrom:(Math.random()<0.5?-0.85:0.85);
+        const a=(typeof panFrom==='number')?panFrom:(Math.random()<0.5?-0.6:0.6);
         const b=(typeof panTo==='number')?panTo:-a;
         pan.pan.setValueAtTime(a,t);
         pan.pan.linearRampToValueAtTime(b,t+dur);
@@ -1798,8 +1866,8 @@ const AudioSys = {
     this.ambTimer=setTimeout(()=>{
       if(this.ambOn&&!this.muted&&this.ctx){
         const r=Math.random();
-        if(S.mode==='title'&&r<0.30){ // bisikan di menu: jelas, berpindah kiri-kanan
-          this.whisper(0.85);
+        if(S.mode==='title'&&r<0.12){ // bisikan di menu: jarang & lembut, berpindah kiri-kanan
+          this.whisper(0.55);
         }else if(r<0.42){ // derit kayu jauh
           this.tone(90+Math.random()*70,0.9,'sawtooth',0.052,60+Math.random()*40);
           this.noiseBurst(0.5,320,0.065);
@@ -1814,13 +1882,23 @@ const AudioSys = {
     },7000+Math.random()*10000);
   },
   /* Kejadian bisikan/teriakan: di dalam game pakai file pilihan Bos
-     (jelas, keras, stereo); di menu tetap sintetis tipis di bawah
-     backsound.mp3. File belum siap/gagal -> fallback sintetis. */
+     (lembut, stereo); di menu tetap sintetis tipis di bawah
+     backsound.mp3. File belum siap/gagal -> fallback sintetis.
+     Jeda minimum 55 dtk antar bunyi di dalam game: jeritan tidak
+     pernah bertubi-tubi walau beberapa pemicu kebetulan berbarengan. */
   whisper(intensity,panFrom,panTo){
     if(!this.ctx||this.muted) return false;
-    if(this.ambLevel>=1&&typeof S!=='undefined'&&S.mode==='play'){
+    const inGame=this.ambLevel>=1&&typeof S!=='undefined'&&S.mode==='play';
+    if(inGame){
+      if(this.ctx.currentTime<this.whisperCooldownUntil) return true; // masih jeda: lewati diam-diam
       this.loadWhisper();
-      if(this.playWhisperFile(intensity,panFrom,panTo)) return true;
+      if(this.playWhisperFile(intensity,panFrom,panTo)){
+        this.whisperCooldownUntil=this.ctx.currentTime+55;
+        return true;
+      }
+      const ok=this.whisperSynth(intensity,panFrom,panTo);
+      if(ok) this.whisperCooldownUntil=this.ctx.currentTime+55;
+      return ok;
     }
     return this.whisperSynth(intensity,panFrom,panTo);
   },
@@ -1835,7 +1913,7 @@ const AudioSys = {
       const src=ctx.createBufferSource(); src.buffer=this.noiseBuf; src.loop=true;
       src.playbackRate.value=0.85+Math.random()*0.35;
       const master=ctx.createGain(); master.gain.value=0;
-      const peak=0.37*inten;
+      const peak=0.23*inten; // fallback juga lembut
       const syll=6+Math.floor(Math.random()*4);
       for(let i=0;i<syll;i++){
         const st=t+ (i/syll)*dur, sd=dur/syll;
@@ -1870,18 +1948,19 @@ const AudioSys = {
       return true;
     }catch(e){ return false; }
   },
-  /* Jumpscare sting: boom rendah + gesekan nada sumbang + desis keras,
-     menonjol di atas backsound tapi ditahan kompresor master. */
+  /* Jumpscare sting: boom rendah + gesekan nada sumbang + desis,
+     serem tapi ditahan lembut (jeritan jangan terlalu intens). */
   sting(intensity){
     if(!this.ctx||this.muted) return false;
     const inten=intensity||1;
-    this.tone(72,1.15,'sine',0.55*inten,36);
-    this.tone(1244,0.75,'sawtooth',0.075*inten,932);
-    this.tone(1318,0.75,'sawtooth',0.065*inten,1568);
-    this.tone(1864,0.55,'triangle',0.09*inten,1175);
-    this.noiseBurst(0.55,2900,0.30*inten);
-    /* teriakan pilihan Bos menyusul sting: paling keras, stereo menyapu */
-    setTimeout(()=>this.whisper(1.3*inten),180);
+    this.tone(72,1.15,'sine',0.34*inten,36);
+    this.tone(1244,0.75,'sawtooth',0.04*inten,932);
+    this.tone(1318,0.75,'sawtooth',0.035*inten,1568);
+    this.tone(1864,0.55,'triangle',0.05*inten,1175);
+    this.noiseBurst(0.55,2900,0.16*inten);
+    /* teriakan menyusul hanya kadang-kadang, lembut, agak terlambat;
+       jeda minimum di whisper() tetap berlaku jadi tidak bertumpuk */
+    if(Math.random()<0.6) setTimeout(()=>this.whisper(0.8*inten),480);
     return true;
   },
   /* Kentongan: tok kayu/bambu kosong — klik pemukul, resonansi rongga, ekor pendek. */
@@ -1901,6 +1980,43 @@ const AudioSys = {
     this.noiseBurst(0.035,2100,0.30*v); // bunyi pemukul menghantam kayu
     this.noiseBurst(0.09,760,0.16*v);  // desis rongga kosongnya
   },
+  heartbeat(strength){
+    if(!this.ctx||this.muted) return false;
+    const v=0.10+0.30*Math.min(1,strength||0.5);
+    this.tone(58,0.16,'sine',v,42);
+    setTimeout(()=>this.tone(52,0.13,'sine',v*0.7,40),150);
+    return true;
+  },
+  doorSlam(x,z){
+    if(!this.ctx||this.muted) return false;
+    const sp=this.spatial(x,z), v=Math.min(1,sp.vol*1.6);
+    this.tone(84,0.34,'sine',0.5*v,44,sp.pan);
+    this.noiseBurst(0.16,620,0.34*v,sp.pan);
+    this.noiseBurst(0.05,2400,0.12*v,sp.pan);
+    return true;
+  },
+  radioOn(x,z){
+    if(!this.ctx||this.muted) return false;
+    const sp=this.spatial(x,z), v=Math.max(0.25,Math.min(1,sp.vol*1.5));
+    this.noiseBurst(0.8,1800,0.07*v,sp.pan);
+    [392,523,659,523].forEach((f,i)=>
+      setTimeout(()=>this.tone(f,1.1,'sine',0.075*v,null,sp.pan),350+i*420));
+    return true;
+  },
+  ghostSteps(x,z){
+    if(!this.ctx||this.muted) return false;
+    for(let i=0;i<6;i++){
+      const d=5.5-i*0.85, ang=Math.random()*Math.PI*2;
+      const sx=x+Math.sin(ang)*d, sz=z+Math.cos(ang)*d;
+      setTimeout(()=>{ const sp=this.spatial(sx,sz);
+        this.noiseBurst(0.09,700,0.20*Math.min(1,sp.vol*1.8),sp.pan);
+        this.tone(110,0.12,'sine',0.16*Math.min(1,sp.vol*1.8),70,sp.pan);
+      },i*430);
+    }
+    return true;
+  },
+  reward(){ [784,988,1175].forEach((f,i)=>
+    setTimeout(()=>this.tone(f,0.7,'triangle',0.11),i*110)); },
   toggleMute(){ this.muted=!this.muted;
     if(this.ctx&&this.master) this.master.gain.setTargetAtTime(this.muted?0:1.25,this.ctx.currentTime,0.05);
     if(this.ctx&&this.musicGain&&this.musicPlaying)
@@ -2415,6 +2531,7 @@ scene.add(camera); // first-person hand + flashlight viewmodel hangs off the cam
 const player = { pos:new THREE.Vector3(-0.95,1.58,0.45), yaw:0.02, pitch:-0.05, bob:0, vx:0, vz:0 };
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let bobAmp=0; // amplitudo head-bob terhaluskan (diisi updateHand)
+let battF=1; // faktor baterai senter (diisi updateGameplay)
 const _camDir=new THREE.Vector3(), _camTarget=new THREE.Vector3();
 /* Kamera FIRST-PERSON: mata karakter di ketinggian 1,58 m, head-bob
    halus mengikuti langkah + goyang roll tipis. Menu awal kamera
@@ -4542,7 +4659,7 @@ function updateHand(dt){
   if(R.flashCone) R.flashCone.visible=playing&&PERF.level<4;
   if(R.beamDust) R.beamDust.visible=playing&&PERF.level<3;
   const speed=playing?Math.hypot(player.vx,player.vz):0;
-  const ampTarget=(playing&&!reducedMotion)?Math.min(1,speed/1.55):0;
+  const ampTarget=(playing&&!reducedMotion)?Math.min(1,speed/2.0):0;
   bobAmp+=(ampTarget-bobAmp)*Math.min(1,dt*7);
   if(!playing){ prevLookYaw=player.yaw; prevLookPitch=player.pitch; return; }
   // look-lag: tangan tertinggal sesaat saat nengok cepat, lalu menyusul
@@ -4571,11 +4688,11 @@ function updateHand(dt){
       +Math.cos(player.bob*2)*0.03*bobAmp+handLagPitch*0.8,
     0.20-magnify*0.08+handLagYaw,
     0.05+Math.cos(player.bob)*0.045*bobAmp-strike*0.18);
-  const lf=0.45+0.55*Horror.lightFactor;
+  const lf=(0.45+0.55*Horror.lightFactor)*battF; // baterai lemah = senter meredup/kedip
   // kedip listrik sangat halus: senter tua, bukan strobo
   const flicker=reducedMotion?1:1+Math.sin(S.t*37.3)*0.012+Math.sin(S.t*13.7)*0.018;
   if(R.handSpot) R.handSpot.intensity=(18+act*4)*lf*flicker;
-  if(R.handFill) R.handFill.intensity=0.65*lf;
+  if(R.handFill) R.handFill.intensity=0.65*Math.max(lf,0.30); // cahaya bulan tipis: tidak softlock
   if(R.handGlow) R.handGlow.material.opacity=(0.2+0.22*Horror.lightFactor+act*0.1);
   if(R.handLens) R.handLens.emissiveIntensity=0.7+2.1*Horror.lightFactor+act*0.5;
   if(R.flashConeMat) R.flashConeMat.uniforms.uOpacity.value=
@@ -4868,10 +4985,10 @@ function resetHorror(){
   Horror.apparition=null;
   Horror.seen={whisper:false,shadow:false,lights:false,scare:false};
   Horror.scareCount=0;
-  Horror.nextWhisper=S.t+60+Math.random()*40; // bisikan acak jarang: pertama setelah ~1-1,5 menit
+  Horror.nextWhisper=S.t+95+Math.random()*55; // bisikan acak sangat jarang: pertama setelah ~1,5-2,5 menit
   Horror.nextShadow=S.t+30+Math.random()*16;
   Horror.nextFlicker=S.t+40+Math.random()*20;
-  Horror.nextScare=S.t+105+Math.random()*50;
+  Horror.nextScare=S.t+150+Math.random()*70;
   Horror.nextApparition=S.t+42+Math.random()*30;
   Horror.prevFlags=Object.assign({},S.flags);
   if(R.shadowFig){ R.shadowFig.visible=false; ghostOpacity(R.shadowFig,0); }
@@ -4887,7 +5004,7 @@ function horrorSay(key,seenKey){
 function queueHorror(delay,fn){ Horror.queue.push({at:S.t+delay,fn}); }
 function triggerHorrorWhisper(){
   const lvl=horrorLevel();
-  AudioSys.whisper(0.95+lvl*0.45);
+  AudioSys.whisper(0.68+lvl*0.25); // lembut walau level horror naik
   Horror.dark=Math.max(Horror.dark,0.07+lvl*0.05);
   horrorSay('horrorWhisper','whisper');
 }
@@ -4931,18 +5048,18 @@ function triggerHorrorShadow(){
   if(Horror.shadow||Horror.scare) return false;
   const path=shadowPath();
   Horror.shadow={t:0,dur:2.6+Math.random()*1.1,path};
-  if(Math.random()<0.3) AudioSys.whisper(0.55+horrorLevel()*0.3);
+  if(Math.random()<0.15) AudioSys.whisper(0.5+horrorLevel()*0.2);
   setTimeout(()=>AudioSys.creak(),350);
   horrorSay('horrorShadow','shadow');
   return true;
 }
 function triggerHorrorApparition(){
-  if(Horror.apparition||Horror.shadow||Horror.scare) return false;
+  if(Horror.apparition||Horror.shadow||Horror.scare||GP.hunt) return false;
   const px=player.pos.x, pz=player.pos.z;
   if(!(pz>-2.85&&pz<0.85&&px>3.5)) return false; // hanya koridor: ujung jauhnya
   const x=px<9.7?15.2:4.3;                        // ujung berlawanan dari pemain
   Horror.apparition={t:0,dur:3.4,x,z:-1.0};
-  if(Math.random()<0.3) AudioSys.whisper(0.5+horrorLevel()*0.3);
+  if(Math.random()<0.15) AudioSys.whisper(0.45+horrorLevel()*0.2);
   setTimeout(()=>AudioSys.creak(),600);
   horrorSay('horrorShadow','shadow');
   return true;
@@ -4962,7 +5079,7 @@ function triggerHorrorScare(){
   for(let i=0;i<5&&insideSolid(x,z);i++){ x+=(px-x)*0.3; z+=(pz-z)*0.3; }
   Horror.scare={t:0,dur:reducedMotion?1.15:0.85,mode,x,z};
   Horror.scareCount++;
-  AudioSys.sting(0.95+horrorLevel()*0.35);
+  AudioSys.sting(0.8+horrorLevel()*0.2);
   triggerHorrorLights(1.5,1);
   if(!reducedMotion){ Horror.flash=1; Horror.shake=1; }
   horrorSay(mode==='mirror'?'horrorMirror':'horrorDoorway','scare');
@@ -4979,7 +5096,7 @@ function updateHorror(dt){
       if(f.keypadDone&&!p.keypadDone){ queueHorror(1.6,()=>triggerHorrorLights(1.6,1)); }
       if(f.door13Open&&!p.door13Open){
         queueHorror(2.2,()=>triggerHorrorShadow());
-        Horror.nextScare=Math.min(Horror.nextScare,S.t+22+Math.random()*16);
+        Horror.nextScare=Math.min(Horror.nextScare,S.t+50+Math.random()*30);
       }
       if(f.gateKeyTaken&&!p.gateKeyTaken){ queueHorror(1.5,()=>{ triggerHorrorWhisper(); triggerHorrorLights(1.2,0.8); }); }
       if(f.gateOpen&&!p.gateOpen){ queueHorror(1.2,()=>triggerHorrorLights(1.8,1)); }
@@ -4992,7 +5109,7 @@ function updateHorror(dt){
       if(S.t>=Horror.queue[i].at){ const q=Horror.queue.splice(i,1)[0]; q.fn(); }
     if(S.t>=Horror.nextWhisper){
       triggerHorrorWhisper();
-      Horror.nextWhisper=S.t+(110+Math.random()*80)/(0.8+lvl*0.5); // cooldown panjang ~1,5-3 menit
+      Horror.nextWhisper=S.t+(175+Math.random()*110)/(0.85+lvl*0.35); // cooldown sangat panjang ~2,5-5 menit
     }
     if(S.t>=Horror.nextShadow){
       triggerHorrorShadow();
@@ -5005,13 +5122,13 @@ function updateHorror(dt){
     }
     if(S.t>=Horror.nextFlicker){
       triggerHorrorLights();
-      if(Math.random()<0.12) setTimeout(()=>AudioSys.whisper(0.7+lvl*0.3),500);
+      if(Math.random()<0.05) setTimeout(()=>AudioSys.whisper(0.55+lvl*0.2),500);
       Horror.nextFlicker=S.t+(40+Math.random()*30)/(0.65+lvl*0.7);
     }
     const locksOpen=S.flags.safeOpen||S.flags.chainOff||S.flags.keypadDone||S.flags.door13Open;
-    if(S.t>=Horror.nextScare&&(locksOpen||S.elapsed>170)&&Horror.scareCount<5){
+    if(S.t>=Horror.nextScare&&(locksOpen||S.elapsed>220)&&Horror.scareCount<4){
       if(triggerHorrorScare())
-        Horror.nextScare=S.t+(165+Math.random()*105)/(0.7+lvl*0.6);
+        Horror.nextScare=S.t+(245+Math.random()*140)/(0.75+lvl*0.4); // jumpscare berikutnya lama lagi
       else Horror.nextScare=S.t+20;
     }
   }
@@ -5100,6 +5217,591 @@ function updateHorror(dt){
   const dEl=$('horrorDark'); const dOp=Math.round(Math.min(0.42,Horror.dark)*50)/50;
   if(dEl&&Horror._dOp!==dOp){ Horror._dOp=dOp; dEl.style.opacity=String(dOp); }
 }
+
+
+/* ================= GAMEPLAY HIDUP =================
+   Lari+stamina, baterai senter, ambil/lempar benda physics, sembunyi
+   di lemari/rak, hantu AI mengejar (dihindari: lari/sembunyi/lempar
+   pengalih; diusir: sorot senter, kentongan, lemparan kena), event
+   acak serem, reward tiap progres, koin rahasia, rantai 3 lilin.
+   Jeritan tetap lembut & jarang (jeda minimum di AudioSys.whisper).
+   Tanpa auto misi, tanpa tanda seru: semua atas pilihan pemain. */
+const GP={
+  stamina:1, stamDelay:0, exhausted:false, runHeld:false, sprinting:false,
+  held:null, hidden:null, hunt:null, nextHunt:1e9, nextEvent:1e9,
+  distract:null, prevFlags:null, finaleArmed:false, candleAura:false,
+  batteries:[], coins:[], candles:[], hudAt:0, radioHits:0, mirrorEgg:false,
+  huntEscapes:0, toastUntil:0,
+};
+const HIDE_SPOTS=[
+  {x:2.35,z:2.35,sx:2.35,sz:1.5,id:{id:'lemari jati',en:'the teak wardrobe'}},
+  {x:8.12,z:-5.3,sx:7.25,sz:-5.3,id:{id:'lemari Kamar 12',en:'the Room 12 wardrobe'}},
+  {x:11.82,z:-5.6,sx:11.05,sz:-5.6,id:{id:'rak gudang',en:'the storeroom shelves'}},
+  {x:15.52,z:-4.9,sx:14.75,sz:-4.9,id:{id:'rak kantor',en:'the office shelves'}},
+  {x:9.12,z:5.15,sx:8.35,sz:5.15,id:{id:'rak dapur',en:'the kitchen shelves'}},
+  {x:9.72,z:1.7,sx:10.5,sz:1.7,id:{id:'rak ruang tamu',en:'the lounge shelves'}},
+];
+const PROP_NAMES={bottle:{id:'botol',en:'bottle'},can:{id:'kaleng',en:'can'},
+  book:{id:'buku',en:'book'},guci:{id:'guci',en:'jar'},crate:{id:'kotak',en:'crate'}};
+/* graf navigasi hantu: simpul pintu/ruangan, hantu menembus pintu
+   tertutup (dia hantu) tapi tidak menembus dinding. */
+const NAV_NODES=[[0,-0.5],[3.5,-1.05],[4.6,-1],[7,-1],[10.3,-1],[13,-1],[15.2,-1],
+  [6.2,0.85],[6.2,3.6],[12.6,0.85],[12.6,3.8],[6,-2.85],[6,-5.4],[10.3,-2.85],
+  [10.3,-5.4],[14,-2.85],[14,-5],[8.5,1.8],[17.5,-1],[9.4,3.5]];
+const NAV_EDGES={0:[1],1:[0,2],2:[1,3],3:[2,4,7,11],4:[3,5,13],5:[4,6,9,15],
+  6:[5,18],7:[3,8],8:[7,17,19],9:[5,10],10:[9,19],11:[3,12],12:[11],
+  13:[4,14],14:[13],15:[5,16],16:[15],17:[8],18:[6],19:[8,10]};
+function navNearest(x,z){
+  let best=0,bd=1e9;
+  NAV_NODES.forEach((n,i)=>{ const d=(n[0]-x)**2+(n[1]-z)**2; if(d<bd){bd=d;best=i;} });
+  return best;
+}
+function navPath(x1,z1,x2,z2){
+  const a=navNearest(x1,z1), b=navNearest(x2,z2);
+  if(a===b) return [];
+  const prev={[a]:-1}, q=[a];
+  while(q.length){
+    const cur=q.shift();
+    if(cur===b) break;
+    for(const nb of NAV_EDGES[cur]) if(!(nb in prev)){ prev[nb]=cur; q.push(nb); }
+  }
+  if(!(b in prev)) return [];
+  const path=[]; let cur=b;
+  while(cur!==a&&cur>=0){ path.unshift(NAV_NODES[cur]); cur=prev[cur]; }
+  return path;
+}
+function gpToast(txt){
+  const el=$('toast'); if(!el) return;
+  el.textContent=txt; el.classList.add('show');
+  GP.toastUntil=performance.now()+2800;
+}
+function addBonus(n,labelId,labelEn){
+  S.bonus=(S.bonus||0)+n;
+  gpToast('+'+n+'  '+(LANG==='id'?labelId:labelEn));
+  AudioSys.reward();
+}
+function gpSay(id,en){
+  if(S.t-lastSayAt<5) return;
+  sayRaw(LANG==='id'?id:en);
+}
+function resetGameplay(){
+  GP.stamina=1; GP.exhausted=false; GP.runHeld=false; GP.sprinting=false;
+  if(GP.held){ GP.held.held=false; GP.held=null; }
+  GP.hidden=null; GP.hunt=null; GP.distract=null;
+  GP.nextHunt=S.flags.door13Open?S.t+45+Math.random()*30:1e9;
+  GP.nextEvent=S.t+26+Math.random()*20;
+  GP.prevFlags=Object.assign({},S.flags);
+  GP.finaleArmed=!!S.flags.gateKeyTaken; GP.candleAura=!!S.candleLit;
+  GP.huntEscapes=0; battF=1;
+  const veil=$('hideVeil'); if(veil) veil.classList.remove('on');
+  const edge=$('chaseEdge'); if(edge) edge.style.opacity='0';
+  if(R.farFig){ R.farFig.visible=false; ghostOpacity(R.farFig,0); }
+  syncGameplayProps();
+}
+function syncGameplayProps(){
+  GP.coins.forEach((c,i)=>{ if(c.mesh) c.mesh.visible=!S.coins[i]; });
+  GP.candles.forEach((c,i)=>{ if(c.mesh) c.mesh.visible=!S.candles[i]; });
+  GP.batteries.forEach(b=>{ if(b.mesh) b.mesh.visible=b.readyAt<=S.t; });
+}
+function buildGameplayProps(){
+  const battMat=new THREE.MeshStandardMaterial({color:0x2e7a4a,roughness:.4,
+    emissive:0x1a5a30,emissiveIntensity:.7});
+  const battTop=new THREE.MeshStandardMaterial({color:0xd8b25e,roughness:.3,metalness:.8});
+  [[-3.0,-2.2],[7.6,0.45],[4.0,6.2],[7.9,-7.6],[9.0,-7.6],[15.2,-3.4],[10.0,1.3]]
+  .forEach(([x,z])=>{
+    const g=new THREE.Group(); g.position.set(x,0.55,z); scene.add(g);
+    cyl(0.045,0.045,0.16,battMat,0,0,0,g,12);
+    cyl(0.02,0.02,0.03,battTop,0,0.095,0,g,10);
+    const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0x7ae8a0,
+      transparent:true,opacity:.5,depthWrite:false}));
+    glow.scale.set(0.55,0.55,1); g.add(glow);
+    GP.batteries.push({x,z,mesh:g,readyAt:0});
+  });
+  const coinMat=new THREE.MeshStandardMaterial({color:0xe8b84d,roughness:.25,
+    metalness:.9,emissive:0x8a5a10,emissiveIntensity:.55});
+  [[-2.85,1.95,0.7],[15.3,0.45,0.8],[8.9,2.85,0.9],[15.45,2.3,0.8],
+   [12.55,-7.0,1.75],[11.1,-6.55,1.15],[4.05,-3.45,1.05]]
+  .forEach(([x,z,y])=>{
+    const g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
+    const coin=cyl(0.09,0.09,0.025,coinMat,0,0,0,g,20);
+    coin.rotation.x=Math.PI/2;
+    const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xffd76a,
+      transparent:true,opacity:.45,depthWrite:false}));
+    glow.scale.set(0.6,0.6,1); g.add(glow);
+    GP.coins.push({x,z,y,mesh:g});
+  });
+  const waxMat=new THREE.MeshStandardMaterial({color:0xa52a2a,roughness:.55,
+    emissive:0x5a0f0f,emissiveIntensity:.5});
+  [[4.35,5.95],[11.55,-4.55],[14.9,5.9]].forEach(([x,z])=>{
+    const g=new THREE.Group(); g.position.set(x,0.62,z); scene.add(g);
+    cyl(0.05,0.06,0.24,waxMat,0,0,0,g,14);
+    const flame=sph(0.028,new THREE.MeshBasicMaterial({color:0xffc46a}),0,0.17,0,g);
+    flame.scale.set(0.7,1.5,0.7);
+    const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xff9a4a,
+      transparent:true,opacity:.55,depthWrite:false}));
+    glow.scale.set(0.7,0.7,1); glow.position.y=0.17; g.add(glow);
+    GP.candles.push({x,z,mesh:g});
+  });
+  syncGameplayProps();
+}
+/* ---- ambil / lempar benda ---- */
+function nearestThrowable(){
+  let best=null,bd=1.75;
+  for(const pr of PhysicsProps){
+    if(pr.kind==='crate'||pr.held||pr.y>0.55) continue;
+    const d=Math.hypot(pr.x-player.pos.x,pr.z-player.pos.z);
+    if(d<bd){ bd=d; best=pr; }
+  }
+  return best;
+}
+function gpAct(){
+  if(S.mode!=='play'||S.overlay||GP.hidden) return false;
+  AudioSys.init();
+  if(GP.held){
+    const pr=GP.held; GP.held=null; pr.held=false; pr.thrown=true;
+    const fx=Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+    pr.x=player.pos.x+fx*0.45; pr.z=player.pos.z+fz*0.45; pr.y=1.32;
+    pr.vx=fx*5.4+player.vx*0.5; pr.vz=fz*5.4+player.vz*0.5; pr.vy=2.7;
+    pr.vr=(Math.random()-0.5)*9; pr.restY=0;
+    AudioSys.noiseBurst(0.18,900,0.10);
+    startHandReach(1.15,'strike');
+    return true;
+  }
+  const pr=nearestThrowable();
+  if(!pr) return false;
+  GP.held=pr; pr.held=true; pr.vx=pr.vz=pr.vy=0; pr.thrown=false;
+  AudioSys.pickup(); startHandReach(0.9,'pickup');
+  gpToast((LANG==='id'?'Memegang ':'Holding ')+PROP_NAMES[pr.kind][LANG]
+    +(LANG==='id'?' — ketuk LEMPAR':' — tap THROW'));
+  return true;
+}
+/* ---- sembunyi di lemari/rak ---- */
+function nearestHideSpot(){
+  let best=null,bd=1.9;
+  for(const sp of HIDE_SPOTS){
+    const d=Math.hypot(sp.sx-player.pos.x,sp.sz-player.pos.z);
+    if(d<bd){ bd=d; best=sp; }
+  }
+  return best;
+}
+function gpToggleHide(){
+  if(S.mode!=='play'||S.overlay) return false;
+  AudioSys.init();
+  if(GP.hidden){
+    GP.hidden=null;
+    $('hideVeil').classList.remove('on');
+    AudioSys.creak();
+    gpSay('Kamu keluar dari persembunyian. Udara losmen terasa lebih dingin dari tadi.',
+          'You slip out of hiding. The losmen air feels colder than before.');
+    return true;
+  }
+  const sp=nearestHideSpot();
+  if(!sp) return false;
+  GP.hidden=sp;
+  player.vx=0; player.vz=0;
+  $('hideVeil').classList.add('on');
+  $('hideLab').textContent=LANG==='id'
+    ?'SEMBUNYI DI '+sp.id.id.toUpperCase()+' — tahan napas… ketuk KELUAR untuk keluar'
+    :'HIDING IN '+sp.id.en.toUpperCase()+' — hold your breath… tap LEAVE to get out';
+  AudioSys.creak();
+  if(GP.hunt&&GP.hunt.state==='chase'){
+    GP.hunt.state='search'; GP.hunt.searchT=0;
+    gpSay('Kamu menahan napas di dalam '+sp.id.id+'. Langkahnya mendekat… lalu ragu.',
+          'You hold your breath inside '+sp.id.en+'. Its steps approach… then hesitate.');
+  }else{
+    gpSay('Kamu menyelinap masuk '+sp.id.id+'. Gelap, bau kayu tua dan melati kering.',
+          'You slip inside '+sp.id.en+'. Dark, smelling of old wood and dried jasmine.');
+  }
+  return true;
+}
+/* ---- hantu AI mengejar ---- */
+function gpStartHunt(finale){
+  if(GP.hunt||S.mode!=='play'||!R.farFig) return false;
+  if(!S.flags.door13Open&&!finale) return false;
+  Horror.apparition=null;
+  let sx=15.2,sz=-1,bd=-1;
+  NAV_NODES.forEach(n=>{
+    const d=Math.hypot(n[0]-player.pos.x,n[1]-player.pos.z);
+    if(d>bd&&d>6.5){ bd=d; sx=n[0]; sz=n[1]; }
+  });
+  if(finale){ sx=4.6; sz=-1; } // finale: dia datang dari ujung koridor barat
+  GP.hunt={x:sx,z:sz,t:0,state:'chase',stun:0,searchT:0,repath:0,heart:0,
+    path:[],lastKnown:{x:player.pos.x,z:player.pos.z},finale:!!finale,farT:0};
+  R.farFig.visible=true;
+  AudioSys.whisper(0.5); // lembut, jeda minimum tetap berlaku
+  triggerHorrorLights(1.4,0.9);
+  gpSay(finale?'Dari ujung koridor: dia berlari. LARI KE GERBANG — atau usir dia!'
+               :'Lampu berkedip. Di kejauhan, sosok itu menoleh… lalu berlari ke arahmu. LARI, SEMBUNYI, atau USIR dia!',
+        finale?'From the corridor’s end: she runs. RUN TO THE GATE — or drive her off!'
+               :'The lights flicker. Far away, the figure turns… then runs at you. RUN, HIDE, or DRIVE HER OFF!');
+  return true;
+}
+function gpEndHunt(reason){
+  if(!GP.hunt) return;
+  const wasFinale=GP.hunt.finale;
+  GP.hunt=null;
+  if(R.farFig){ R.farFig.visible=false; ghostOpacity(R.farFig,0); }
+  const edge=$('chaseEdge'); if(edge) edge.style.opacity='0';
+  const base=wasFinale?150:100;
+  GP.nextHunt=S.t+(base+Math.random()*55)*(GP.candleAura?1.8:1);
+  if(reason==='repel'){
+    addBonus(150,'Hantu terusir!','Ghost driven off!');
+    gpSay('Senter/kentongan/lemparanmu mengusirnya. Dia lenyap sambil mendesis pelan.',
+          'Your light/kentongan/throw drives her off. She vanishes with a soft hiss.');
+  }else if(reason==='escape'||reason==='hide'){
+    GP.huntEscapes++;
+    addBonus(120,'Lolos dari kejaran!','Escaped the chase!');
+    gpSay(reason==='hide'?'Langkahnya menjauh. Dia kehilanganmu. Kamu aman — untuk sekarang.'
+                         :'Kamu lolos. Di belakang, koridor kembali sunyi… terlalu sunyi.',
+          reason==='hide'?'Its steps fade. She lost you. Safe — for now.'
+                         :'You got away. Behind you, the corridor is quiet again… too quiet.');
+  }
+}
+function gpCatch(){
+  GP.hunt=null;
+  if(R.farFig){ R.farFig.visible=false; ghostOpacity(R.farFig,0); }
+  const edge=$('chaseEdge'); if(edge) edge.style.opacity='0';
+  AudioSys.sting(0.65); // lembut: jeritan tidak terlalu intens
+  triggerHorrorLights(1.8,1);
+  Horror.dark=Math.max(Horror.dark,0.4);
+  if(!reducedMotion) Horror.shake=0.8;
+  S.elapsed+=30; S.battery=Math.max(0.08,S.battery-0.2);
+  GP.stamina=Math.min(GP.stamina,0.35);
+  GP.nextHunt=S.t+110+Math.random()*50;
+  sayRaw(LANG==='id'
+    ?'Dia menangkapmu! Dingin menusuk, senter meredup, layar gelap sesaat… kamu terbangun di tempat yang sama. Waktu +30 detik, baterai senter terkuras. Progres aman.'
+    :'She caught you! A piercing cold, your flashlight dims, darkness… you wake in the same spot. Time +30s, flashlight battery drained. Progress kept.');
+  saveGame(false);
+}
+function updateHunt(dt){
+  const h=GP.hunt; if(!h) return;
+  h.t+=dt;
+  const px=player.pos.x, pz=player.pos.z;
+  const distP=Math.hypot(px-h.x,pz-h.z);
+  if(!GP.hidden) h.lastKnown={x:px,z:pz};
+  // target: pengalih lemparan > posisi terakhir diketahui > pemain
+  let tx=h.lastKnown.x, tz=h.lastKnown.z, investigating=false;
+  if(GP.distract&&S.t<GP.distract.until&&h.state==='chase'){
+    tx=GP.distract.x; tz=GP.distract.z; investigating=true;
+  }
+  h.repath-=dt;
+  if(h.repath<=0){ h.repath=0.7; h.path=navPath(h.x,h.z,tx,tz); }
+  let wx=tx, wz=tz;
+  if(h.path.length){
+    const n=h.path[0];
+    if(Math.hypot(n[0]-h.x,n[1]-h.z)<0.35) h.path.shift();
+    else { wx=n[0]; wz=n[1]; }
+  }
+  // sorot senter ke wajahnya: melambat, lama-lama terusir
+  const fx=Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+  const aiming=!GP.hidden&&distP<7.5&&distP>0.01&&S.battery>0.03&&
+    ((px-h.x)*-fx+(pz-h.z)*-fz)/distP>0.90;
+  if(aiming&&h.state==='chase'){
+    h.stun+=dt; S.battery=Math.max(0,S.battery-dt*0.02);
+    if(h.stun>1.5){ gpEndHunt('repel'); return; }
+  }else h.stun=Math.max(0,h.stun-dt*0.7);
+  let speed=h.finale?2.68:2.45;
+  if(investigating) speed=2.0;
+  if(h.state==='search') speed=1.55;
+  if(h.state==='leave') speed=3.1;
+  if(aiming) speed*=0.30;
+  const dx=wx-h.x, dz=wz-h.z, dl=Math.hypot(dx,dz);
+  if(dl>0.05&&!(h.state==='search'&&dl<0.5)){
+    h.x+=dx/dl*speed*dt; h.z+=dz/dl*speed*dt;
+  }
+  // visual: sosok beranimasi meluncur mengejar, membesar saat dekat
+  if(R.farFig){
+    R.farFig.visible=true;
+    R.farFig.position.set(h.x,1.1+Math.sin(h.t*5.2)*0.05,h.z);
+    setGhostScale(R.farFig,2.15);
+    R.farFig.rotation.y=Math.atan2(px-h.x,pz-h.z);
+    R.farFig.rotation.z=Math.sin(h.t*3.4)*0.045;
+    ghostOpacity(R.farFig,Math.min(0.96,0.55+h.t*0.5));
+    animateGhost(R.farFig);
+  }
+  // detak jantung + tepi layar memerah sesuai jarak
+  h.heart-=dt;
+  if(h.heart<=0&&distP<11){
+    h.heart=0.42+Math.min(1,distP/11)*0.75;
+    AudioSys.heartbeat(1-Math.min(1,distP/11));
+  }
+  const edge=$('chaseEdge');
+  if(edge) edge.style.opacity=String(Math.max(0,0.75-distP*0.09)*(h.state==='chase'?1:0.35));
+  // lemparan kena hantu = terusir
+  for(const pr of PhysicsProps){
+    if(pr.thrown&&Math.hypot(pr.vx,pr.vz)>1.6&&
+       Math.hypot(pr.x-h.x,pr.z-h.z)<1.05&&pr.y<2.1){
+      pr.thrown=false; pr.vx*=-0.25; pr.vz*=-0.25;
+      gpEndHunt('repel'); return;
+    }
+  }
+  if(h.state==='chase'){
+    if(!GP.hidden&&distP<0.85){ gpCatch(); return; }
+    if(distP>11.5){ h.farT+=dt; if(h.farT>5){ gpEndHunt('escape'); return; } }
+    else h.farT=0;
+    if(h.t>30){ gpEndHunt('escape'); return; }
+    if(investigating&&Math.hypot(tx-h.x,tz-h.z)<0.6){
+      h.state='search'; h.searchT=0; GP.distract=null;
+    }
+  }else if(h.state==='search'){
+    h.searchT+=dt;
+    if(!GP.hidden&&distP<3.2){ h.state='chase'; h.t=Math.min(h.t,18); }
+    else if(h.searchT>4.5){ h.state='leave';
+      const n=NAV_NODES[navNearest(h.x,h.z)]; h.lastKnown={x:n[0],z:n[1]}; h.path=[];
+    }
+  }else if(h.state==='leave'){
+    if(h.t>36||distP>13){ gpEndHunt(GP.hidden?'hide':'escape'); return; }
+  }
+}
+/* ---- event acak serem (tanpa jeritan intens) ---- */
+function gpEvent(kind){
+  const kinds=['lights','slam','radio','steps','kentongan'];
+  kind=kind||kinds[Math.floor(Math.random()*kinds.length)];
+  const px=player.pos.x, pz=player.pos.z;
+  if(kind==='lights'){
+    triggerHorrorLights(2.3,1);
+    gpSay('Semua lampu mati. Dalam gelap, sesuatu bernapas di dekatmu… lalu cahaya kembali.',
+          'Every light dies. In the dark, something breathes near you… then the light returns.');
+  }else if(kind==='slam'){
+    let bd=1e9,door=null;
+    (R.houseDoors||[]).forEach(d=>{
+      const p=new THREE.Vector3(); d.pivot.getWorldPosition(p);
+      const dist=Math.hypot(p.x-px,p.z-pz);
+      if(dist<bd){ bd=dist; door={d,x:p.x,z:p.z}; }
+    });
+    if(door){ door.d.vel=(door.d.vel||0)-2.6; AudioSys.doorSlam(door.x,door.z); }
+    gpSay('BRAK! Sebuah pintu membanting sendiri di suatu tempat di rumah ini.',
+          'SLAM! A door slams itself somewhere in this house.');
+  }else if(kind==='radio'){
+    const inK13=px<3.5;
+    AudioSys.radioOn(inK13?0.72:14.55,inK13?0.16:6.4);
+    gpSay('Radio menyala sendiri: statis, gamelan pelan, lalu penyiar menyebut tanggal hari ini — tahun 1963.',
+          'A radio switches itself on: static, soft gamelan, then an announcer giving today’s date — in 1963.');
+  }else if(kind==='steps'){
+    AudioSys.ghostSteps(px,pz);
+    gpSay('Langkah kaki di koridor. Mendekat… mendekat… berhenti tepat di balik dinding.',
+          'Footsteps in the corridor. Closer… closer… stopping right behind the wall.');
+  }else{
+    AudioSys.kentongan(0.4);
+    gpSay('Kentongan berbunyi sekali dari kejauhan. Tidak ada yang memukulnya. Seharusnya.',
+          'The kentongan knocks once, far away. Nobody struck it. Supposedly.');
+  }
+  return kind;
+}
+/* ---- hook hotspot: kentongan mengusir, perapian rantai lilin, easter egg ---- */
+function gpHotspotHook(id){
+  if(id==='kentongan'&&GP.hunt&&GP.hunt.state==='chase'&&
+     Math.hypot(player.pos.x-GP.hunt.x,player.pos.z-GP.hunt.z)<9){
+    setTimeout(()=>gpEndHunt('repel'),450);
+  }
+  if(id==='perapian'){
+    const n=S.candles.filter(Boolean).length;
+    if(S.candleLit){
+      sayRaw(LANG==='id'?'Tiga lilin merah menyala tenang di perapian. Rumah ini terasa… dijaga.'
+                        :'Three red candles burn calmly in the fireplace. The house feels… guarded.');
+      return true;
+    }
+    if(n>=3){
+      S.candleLit=true; GP.candleAura=true;
+      AudioSys.chime(); triggerHorrorLights(1.2,0.6);
+      addBonus(400,'Rantai lilin selesai!','Candle chain complete!');
+      sayRaw(LANG==='id'
+        ?'Kamu menyalakan tiga lilin merah di perapian. Api menari, bayangan mundur — hantu kini jauh lebih jarang berani mengejar. (+400)'
+        :'You light the three red candles in the fireplace. Flames dance, shadows retreat — the ghost now dares to hunt far less often. (+400)');
+      saveGame(false);
+      return true;
+    }
+    if(n>0){
+      sayRaw(LANG==='id'
+        ?'Perapian menunggu tiga lilin merah. Kamu punya '+n+'/3 — dapur, gudang, dan ruang tamu menyembunyikan sisanya.'
+        :'The fireplace waits for three red candles. You have '+n+'/3 — kitchen, storeroom and lounge hide the rest.');
+      return true;
+    }
+  }
+  if(id==='radio'||id==='tamuRadio'){
+    GP.radioHits++;
+    if(GP.radioHits===3){
+      AudioSys.radioOn(player.pos.x<3.5?0.72:14.55,player.pos.x<3.5?0.16:6.4);
+      addBonus(100,'Siaran rahasia 1963','Secret 1963 broadcast');
+      sayRaw(LANG==='id'
+        ?'Ketiga kalinya radio itu menyala, penyiarnya berbisik: “Sari masih menunggu di gerbang. Bawa jurnalnya. Bawa koin-koinnya.” (+100)'
+        :'The third time the radio wakes, the announcer whispers: “Sari still waits at the gate. Bring her journal. Bring the coins.” (+100)');
+      return true;
+    }
+  }
+  if(id==='mirror'&&journalCount()>=5&&!GP.mirrorEgg){
+    GP.mirrorEgg=true;
+    AudioSys.whisper(0.55);
+    addBonus(150,'Sari di cermin','Sari in the mirror');
+    sayRaw(LANG==='id'
+      ?'Jurnal lengkap di tanganmu, cermin berembun membentuk tulisan: “Terima kasih. Sekarang lari.” (+150)'
+      :'Her journal complete in your hands, the mirror fogs into writing: “Thank you. Now run.” (+150)');
+    return true;
+  }
+  return false;
+}
+/* ---- reward progres + pemicu finale ---- */
+const MILESTONES=[
+  ['safeOpen',200,'Brankas terbuka','Safe opened'],['chainOff',150,'Rantai lepas','Chain off'],
+  ['keypadDone',150,'Keypad benar','Keypad solved'],['door13Open',300,'Keluar Kamar 13!','Out of Room 13!'],
+  ['gudangKeyTaken',150,'Kunci gudang','Storeroom key'],['room12KeyTaken',150,'Kunci Kamar 12','Room 12 key'],
+  ['officeKeyTaken',150,'Kunci kantor','Office key'],['gateKeyTaken',250,'Kunci gerbang!','Gate key!'],
+  ['gateOpen',300,'Gerbang terbuka!','Gate open!'],['wardrobeOpen',100,'Lemari jati terbuka','Wardrobe opened'],
+  ['gamelanDone',100,'Lagu hujan selesai','Rain song complete'],
+  ['dapurOpen',60,'Dapur terbuka','Kitchen open'],['tamuOpen',60,'Ruang tamu terbuka','Lounge open'],
+  ['gudangOpen',80,'Gudang terbuka','Storeroom open'],['kamar12Open',80,'Kamar 12 terbuka','Room 12 open'],
+  ['kantorOpen',80,'Kantor terbuka','Office open'],
+];
+function watchMilestones(){
+  if(!GP.prevFlags){ GP.prevFlags=Object.assign({},S.flags); return; }
+  const p=GP.prevFlags, f=S.flags;
+  for(const [key,n,id,en] of MILESTONES)
+    if(f[key]&&!p[key]) addBonus(n,id,en);
+  if(f.door13Open&&!p.door13Open){
+    GP.nextHunt=Math.min(GP.nextHunt,S.t+38+Math.random()*22);
+    GP.nextEvent=Math.min(GP.nextEvent,S.t+16+Math.random()*12);
+  }
+  if(f.gateKeyTaken&&!p.gateKeyTaken&&!GP.finaleArmed){
+    GP.finaleArmed=true;
+    setTimeout(()=>{ if(S.mode==='play'&&!S.flags.gateOpen) gpStartHunt(true); },7000);
+    gpSay('Kunci gerbang di tanganmu terasa dingin. Di suatu tempat, dia tahu.',
+          'The gate key feels cold in your hand. Somewhere, she knows.');
+  }
+  if(f.gateOpen&&!p.gateOpen){
+    setTimeout(()=>{ if(S.mode==='play') gpStartHunt(true); },2500);
+  }
+  GP.prevFlags=Object.assign({},f);
+}
+/* ---- update utama gameplay ---- */
+function updateGameplay(dt){
+  const playing=S.mode==='play'&&!S.overlay;
+  // baterai senter: habis ~6,5 menit, kedip saat lemah, tidak pernah softlock
+  if(playing){
+    S.battery=Math.max(0,S.battery-dt*0.0026*(GP.hidden?0.25:1));
+    const b=S.battery;
+    battF=GP.hidden?0.06:(b<=0.01?0.14:b<0.22?(0.45+0.4*b/0.22)*(Math.sin(S.t*23)>0.55?0.35:1):0.72+0.28*Math.min(1,b/0.5));
+  }else battF=1;
+  if(!playing){
+    if(GP.hunt&&R.farFig) ghostOpacity(R.farFig,0.5);
+    return;
+  }
+  watchMilestones();
+  // stamina pulih / terkuras (drain di movePlayer saat sprint)
+  GP.stamDelay-=dt;
+  if(!GP.sprinting&&GP.stamDelay<=0)
+    GP.stamina=Math.min(1,GP.stamina+dt*(GP.hidden?0.30:0.16));
+  if(GP.exhausted&&GP.stamina>0.28) GP.exhausted=false;
+  // benda di tangan mengikuti kamera (kiri bawah pandangan)
+  if(GP.held){
+    const pr=GP.held, fx=Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+    const rx=Math.cos(player.yaw), rz=Math.sin(player.yaw);
+    pr.x=player.pos.x+fx*0.52-rx*0.24; pr.z=player.pos.z+fz*0.52-rz*0.24;
+    pr.y=1.02+Math.sin(player.bob*2)*0.02*bobAmp;
+    pr.mesh.position.set(pr.x,pr.y,pr.z);
+    pr.mesh.rotation.set(0.25,player.yaw,0.12);
+    if(pr.blob) pr.blob.position.set(pr.x,0.02,pr.z);
+  }
+  // pickup baterai / koin rahasia / lilin merah
+  const px=player.pos.x, pz=player.pos.z;
+  for(const b of GP.batteries){
+    if(b.mesh) b.mesh.rotation.y+=dt*1.6;
+    if(b.readyAt<=S.t&&S.battery<0.92&&Math.hypot(b.x-px,b.z-pz)<1.15){
+      b.readyAt=S.t+90; S.battery=Math.min(1,S.battery+0.55);
+      AudioSys.pickup();
+      gpToast(LANG==='id'?'🔋 Baterai senter +55%':'🔋 Flashlight battery +55%');
+      syncGameplayProps();
+    }
+  }
+  GP.coins.forEach((c,i)=>{
+    if(S.coins[i]) return;
+    if(c.mesh){ c.mesh.rotation.y+=dt*2.4;
+      c.mesh.position.y=c.y+Math.sin(S.t*2.6+i*1.9)*0.045; }
+    if(Math.hypot(c.x-px,c.z-pz)<1.15){
+      S.coins[i]=true; AudioSys.pickup(); syncGameplayProps();
+      const n=S.coins.filter(Boolean).length;
+      if(n>=7){
+        addBonus(500,'Semua koin rahasia!','All secret coins!');
+        sayRaw(LANG==='id'?'Koin ketujuh! Kentongan menjawab dari kejauhan, sekali. Sari mengoleksi ini dulu. (+500)'
+                          :'The seventh coin! The kentongan answers from far away, once. Sari collected these. (+500)');
+      }else addBonus(75,'Koin rahasia '+n+'/7','Secret coin '+n+'/7');
+      saveGame(false);
+    }
+  });
+  GP.candles.forEach((c,i)=>{
+    if(S.candles[i]) return;
+    if(c.mesh) c.mesh.position.y=0.62+Math.sin(S.t*2.2+i*2.1)*0.03;
+    if(Math.hypot(c.x-px,c.z-pz)<1.2){
+      S.candles[i]=true; AudioSys.pickup(); syncGameplayProps();
+      const n=S.candles.filter(Boolean).length;
+      addBonus(60,'Lilin merah '+n+'/3','Red candle '+n+'/3');
+      if(n>=3) gpSay('Tiga lilin merah lengkap. Perapian ruang makan menunggumu.',
+                     'All three red candles. The dining-room fireplace awaits.');
+      saveGame(false);
+    }
+  });
+  // jadwal hantu mengejar + event acak
+  if(!GP.hunt&&S.flags.door13Open&&S.t>=GP.nextHunt&&!GP.hidden)
+    gpStartHunt(false);
+  if(S.t>=GP.nextEvent){
+    GP.nextEvent=S.t+(30+Math.random()*26);
+    if(!GP.hunt) gpEvent();
+  }
+  updateHunt(dt);
+  // HUD gameplay (throttle: DOM tidak disentuh tiap frame)
+  if(performance.now()-GP.hudAt>130){
+    GP.hudAt=performance.now();
+    const vit=$('vitals'); if(vit) vit.classList.add('on');
+    const sf=$('stamFill'); if(sf){ sf.style.width=Math.round(GP.stamina*100)+'%';
+      sf.classList.toggle('low',GP.stamina<0.28); }
+    const bf=$('battFill'); if(bf){ bf.style.width=Math.round(S.battery*100)+'%';
+      bf.classList.toggle('low',S.battery<0.22); }
+    const bl=$('battLab'); if(bl) bl.textContent='🔦 '+Math.round(S.battery*100)+'%';
+    const act=$('actBtn');
+    if(act){
+      const near=GP.held?null:nearestThrowable();
+      const show=!!GP.held||!!near;
+      act.classList.toggle('on',show&&!GP.hidden);
+      const label=GP.held
+        ?'🎯\n'+(LANG==='id'?'LEMPAR ':'THROW ')+PROP_NAMES[GP.held.kind][LANG]
+        :(near?'🤲\n'+(LANG==='id'?'AMBIL ':'TAKE ')+PROP_NAMES[near.kind][LANG]:'');
+      if(act.textContent!==label) act.textContent=label;
+    }
+    const hide=$('hideBtn');
+    if(hide){
+      const sp=GP.hidden||nearestHideSpot();
+      hide.classList.toggle('on',!!sp);
+      const label=GP.hidden?(LANG==='id'?'🚪\nKELUAR':'🚪\nLEAVE')
+        :'🫣\n'+(LANG==='id'?'SEMBUNYI':'HIDE');
+      if(hide.textContent!==label) hide.textContent=label;
+    }
+    const run=$('runBtn');
+    if(run){
+      run.classList.add('on');
+      run.classList.toggle('active',GP.sprinting);
+      const label='🏃\n'+(LANG==='id'?'LARI':'RUN');
+      if(run.textContent!==label) run.textContent=label;
+    }
+    if(GP.toastUntil&&performance.now()>GP.toastUntil){
+      GP.toastUntil=0; const t=$('toast'); if(t) t.classList.remove('show');
+    }
+  }
+}
+/* tombol gameplay */
+(function wireGameplayButtons(){
+  const run=$('runBtn'), act=$('actBtn'), hide=$('hideBtn');
+  if(run){
+    const on=e=>{ e.preventDefault(); e.stopPropagation(); AudioSys.init(); GP.runHeld=true; };
+    const off=e=>{ GP.runHeld=false; };
+    run.addEventListener('pointerdown',on);
+    run.addEventListener('pointerup',off);
+    run.addEventListener('pointerleave',off);
+    run.addEventListener('pointercancel',off);
+  }
+  if(act) act.addEventListener('pointerdown',e=>{
+    e.preventDefault(); e.stopPropagation(); gpAct(); });
+  if(hide) hide.addEventListener('pointerdown',e=>{
+    e.preventDefault(); e.stopPropagation(); gpToggleHide(); });
+})();
 
 
 /* ================= PHYSICS BENDA HIDUP (rasa Unity) =================
@@ -5199,6 +5901,7 @@ function updatePhysicsProps(dt){
   const inWalk=(x,z)=>walk.some(r=>x>=r.x1-0.05&&x<=r.x2+0.05&&z>=r.z1-0.05&&z<=r.z2+0.05);
   const now=S.t;
   for(const pr of PhysicsProps){
+    if(pr.held) continue; // di tangan pemain (diatur updateGameplay)
     // dorongan badan pemain
     const dx=pr.x-player.pos.x, dz=pr.z-player.pos.z;
     const dist=Math.hypot(dx,dz), touch=pr.r+0.26;
@@ -5230,6 +5933,8 @@ function updatePhysicsProps(dt){
           pr.lastHit=now;
           AudioSys.propHit(pr.sound,pr.x,pr.z,Math.min(1,-pr.vy/2.4));
         }
+        if(pr.thrown){ pr.thrown=false;
+          GP.distract={x:pr.x,z:pr.z,until:S.t+7}; } // bunyi jatuhnya mengalihkan hantu
         pr.vy=pr.vy<-1.1?-pr.vy*0.22:0; // memantul kecil
         pr.tiltV+=(Math.random()-0.5)*1.4;
       }
@@ -5301,6 +6006,7 @@ buildShell(); buildWindow(); buildPainting(); buildClock();
 buildMirrorCalendar(); buildDoor(); buildDesk(); buildSafe();
 buildGamelan(); buildBedChairProps(); buildHouse(); buildHand(); buildIndicators(); buildHorror(); resetHorror();
 buildPhysicsProps();
+buildGameplayProps();
 updateClockHands(); applyCamera();
 /* Lampu ruangan jauh dimatikan: forward renderer menghitung semua lampu
    aktif di tiap piksel, jadi belasan point light = HP panas. Yang dekat
@@ -5405,18 +6111,28 @@ function openOverlay(name){
 }
 function finishEnding(kind){
   const base=kind==='door'?1900:700;
-  const bonus=(has('keris')?150:0)+(has('coin')?100:0)+journalCount()*120;
+  if(kind==='door'&&GP.hunt) S.bonus+=300; // lolos dari kejaran finale
+  GP.hunt=null;
+  const bonus=(has('keris')?150:0)+(has('coin')?100:0)+journalCount()*120+(S.bonus||0)
+    +(journalCount()>=5?600:0);
   S.score=Math.max(100,base+bonus-Math.floor(S.elapsed/2)-S.hintsUsed*40);
   S.ending={kind}; S.mode='ending'; resetHorror();
   clearSave();
   $('endTitle').textContent=MSG[kind==='door'?'endDoorTitle':'endWindowTitle'][LANG];
-  $('endStory').textContent=MSG[kind==='door'?'endDoor':'endWindow'][LANG];
+  $('endStory').textContent=MSG[kind==='door'?'endDoor':'endWindow'][LANG]
+    +((kind==='door'&&journalCount()>=5&&S.coins.every(Boolean))
+      ?(LANG==='id'?' Jurnal Sari lengkap, tujuh koin rahasianya di sakumu — di gerbang, untuk pertama kalinya sejak 1963, tidak ada yang mengetuk dari dalam dinding. Akhir rahasia.'
+                  :' Sari’s journal complete, her seven secret coins in your pocket — at the gate, for the first time since 1963, nothing knocks from inside the wall. Secret ending.'):'')
+    +((S.candleLit)?(LANG==='id'?' Tiga lilin merah masih menyala di perapian, menjaga rumah itu.':' Three red candles still burn in the fireplace, guarding the house.'):'');
   $('endTime').textContent=fmtTime(S.elapsed);
   $('endHints').textContent=String(S.hintsUsed);
   const trs=[];
   if(has('keris')) trs.push(ITEMS.keris.name[LANG]+' ✓');
   if(has('coin')) trs.push(ITEMS.coin.name[LANG]+' ✓');
   if(journalCount()>0) trs.push((LANG==='id'?'Jurnal ':'Journal ')+journalCount()+'/5 ✓');
+  const coinN=S.coins.filter(Boolean).length;
+  if(coinN>0) trs.push((LANG==='id'?'Koin rahasia ':'Secret coins ')+coinN+'/7 ✓');
+  if(S.candleLit) trs.push(LANG==='id'?'Lilin merah ✓':'Red candles ✓');
   $('endTreasures').textContent=trs.length?trs.join('  '):'—';
   $('endScore').textContent=String(S.score);
   say(kind==='door'?'endDoor':'endWindow');
@@ -5425,7 +6141,7 @@ function finishEnding(kind){
   AudioSys.chime(); if(kind==='door') AudioSys.unlock();
 }
 function doHotspot(id){
-  if(S.mode!=='play'||S.overlay) return;
+  if(S.mode!=='play'||S.overlay||GP.hidden) return;
   hideTutorial();
   const f=S.flags;
   AudioSys.init();
@@ -5544,7 +6260,7 @@ function doHotspot(id){
       break;
     case 'kamarMandi': say('kamarMandi'); break;
     case 'tangga': AudioSys.creak(); say('tangga'); break;
-    case 'perapian': say('perapian'); break;
+    case 'perapian': if(!gpHotspotHook('perapian')) say('perapian'); break;
     case 'doorDapur':
       if(!f.dapurOpen){ f.dapurOpen=true; AudioSys.creak(); say('doorDapurOpen'); }
       break;
@@ -5595,12 +6311,12 @@ function doHotspot(id){
       break;
     case 'bukuTamu': say('bukuTamu'); break;
     case 'tamuSofa': say('tamuSofa'); break;
-    case 'tamuRadio': AudioSys.noiseBurst(0.7,1800,0.05); say('tamuRadio'); break;
+    case 'tamuRadio': if(!gpHotspotHook('tamuRadio')){ AudioSys.noiseBurst(0.7,1800,0.05); say('tamuRadio'); } break;
     case 'koridorFoto': say('koridorFoto'); break;
     case 'koridorJam': AudioSys.click(); say('koridorJam'); break;
     case 'mirror':
       AudioSys.click(); openOverlay('mirror');
-      if(f.lampLit){ f.mirrorSeen=true; say('mirrorLit'); }
+      if(f.lampLit){ f.mirrorSeen=true; if(!gpHotspotHook('mirror')) say('mirrorLit'); }
       else say('mirrorDark');
       break;
     case 'calendar': say('calendar'); break;
@@ -5609,6 +6325,7 @@ function doHotspot(id){
       R.kentonganSwing=1; R.kentonganSwingT=0;
       if(S.knocks===3){ setTimeout(()=>AudioSys.kentongan(0.35),750); say('kentongan3'); }
       else say('kentongan');
+      gpHotspotHook('kentongan');
       break;
     case 'window':
       if(f.barsPried>=2) finishEnding('window');
@@ -5623,7 +6340,7 @@ function doHotspot(id){
       break;
     case 'bed': say('bed'); break;
     case 'teapot': say(f.lampLit?'teapotWarm':'teapotCold'); break;
-    case 'radio': AudioSys.noiseBurst(0.7,1800,0.05); say('radio'); break;
+    case 'radio': if(!gpHotspotHook('radio')){ AudioSys.noiseBurst(0.7,1800,0.05); say('radio'); } break;
     case 'chair': say('chair'); break;
     case 'rug': say('rug'); break;
     case 'ukiranLemari': AudioSys.click(); startHandReach(1.6); say('ukiran'); break;
@@ -5671,8 +6388,8 @@ function showTutorial(){
   const el=$('tutorial'); if(!el) return;
   $('tutTitle').textContent=LANG==='id'?'CARA MAIN — 3 HAL SAJA':'HOW TO PLAY — JUST 3 THINGS';
   $('tutBody').innerHTML=LANG==='id'
-    ?'🕹️ Joystick kiri bawah = JALAN<br>👆 Geser layar = NENGOK<br>✋ Dekati objek apa pun, ketuk objeknya / tekan tombol tangan = PERIKSA'
-    :'🕹️ Joystick bottom-left = WALK<br>👆 Drag the screen = LOOK<br>✋ Get close to any object, tap it / press the hand button = EXAMINE';
+    ?'🕹️ Joystick = JALAN (dorong penuh / tahan 🏃 = LARI)<br>👆 Geser layar = NENGOK · ✋ Dekati objek, ketuk = PERIKSA<br>🤲 AMBIL benda lalu LEMPAR · 🫣 SEMBUNYI di lemari kalau hantu mengejar!'
+    :'🕹️ Joystick = WALK (push fully / hold 🏃 = RUN)<br>👆 Drag = LOOK · ✋ Get close, tap objects = EXAMINE<br>🤲 TAKE objects then THROW · 🫣 HIDE in wardrobes when she hunts!';
   $('tutBtn').textContent=LANG==='id'?'PAHAM, MULAI':'GOT IT, START';
   el.classList.add('on');
   clearTimeout(tutTimer);
@@ -5685,7 +6402,7 @@ function hideTutorial(){
 function startGame(){
   AudioSys.init(); AudioSys.startHorror();
   const muted=AudioSys.muted;
-  S=freshState(); S.mode='play'; AudioSys.muted=muted; resetHorror();
+  S=freshState(); S.mode='play'; AudioSys.muted=muted; resetHorror(); resetGameplay();
   anim.painting=anim.drawer=anim.lamp=anim.safe=anim.chain=anim.door=anim.bars=0;
   animVel.painting=animVel.drawer=animVel.lamp=animVel.safe=animVel.chain=animVel.door=animVel.bars=0;
   if(R.houseDoors) R.houseDoors.forEach(d=>{ d.anim=0; d.vel=0; });
@@ -5704,7 +6421,7 @@ function startGame(){
 function toTitle(){
   if(AudioSys.ctx) AudioSys.startHorror(0.7); else AudioSys.stopHorror();
   const muted=AudioSys.muted;
-  S=freshState(); AudioSys.muted=muted; resetHorror();
+  S=freshState(); AudioSys.muted=muted; resetHorror(); resetGameplay();
   anim.painting=anim.drawer=anim.lamp=anim.safe=anim.chain=anim.door=anim.bars=0;
   animVel.painting=animVel.drawer=animVel.lamp=animVel.safe=animVel.chain=animVel.door=animVel.bars=0;
   if(R.houseDoors) R.houseDoors.forEach(d=>{ d.anim=0; d.vel=0; });
@@ -6203,6 +6920,8 @@ addEventListener('keydown',e=>{
   if(e.key==='h'||e.key==='H') $('hintBtn').click();
   else if(e.key==='m'||e.key==='M') $('soundBtn').click();
   else if((e.key==='e'||e.key==='E'||e.key===' ')&&centerTarget&&!S.overlay) requestInteract(centerTarget);
+  else if((e.key==='f'||e.key==='F')&&!S.overlay) gpAct();
+  else if((e.key==='c'||e.key==='C')&&!S.overlay) gpToggleHide();
   else if(S.overlay==='keypad'){
     if(/^[0-9]$/.test(e.key)) keypadPress(e.key);
     else if(e.key==='Backspace') keypadPress('⌫');
@@ -6267,7 +6986,7 @@ function navSets(f){
   return {walk,blocked};
 }
 function movePlayer(dt){
-  if(S.mode!=='play'||S.overlay){ player.vx=0; player.vz=0; return; }
+  if(S.mode!=='play'||S.overlay||GP.hidden){ player.vx=0; player.vz=0; GP.sprinting=false; return; }
   if(handReachPhase<0.98){ player.vx*=0.6; player.vz*=0.6; player.analogMag=0; return; } // analog terkunci saat animasi interaksi
   let mx=joy.x, mz=joy.y;
   if(keys['w']||keys['arrowup']) mz-=1;
@@ -6277,7 +6996,14 @@ function movePlayer(dt){
   const len=Math.hypot(mx,mz);
   // kurva respons: dorongan setengah sudah terasa kencang, penuh = lari kecil
   const mag=len<0.02?0:Math.pow(Math.min(1,len),0.72);
-  const MAX_SPEED=1.85*(keys['shift']?1.35:1); // jalan santai/jog ringan
+  // sprint: tahan LARI / Shift / dorong joystick penuh; stamina terbatas
+  const wantSprint=(GP.runHeld||keys['shift']||mag>0.93)&&mag>0.3;
+  GP.sprinting=wantSprint&&!GP.exhausted&&GP.stamina>0.02;
+  if(GP.sprinting){
+    GP.stamina=Math.max(0,GP.stamina-dt*0.21); GP.stamDelay=0.85;
+    if(GP.stamina<=0.02) GP.exhausted=true;
+  }
+  const MAX_SPEED=GP.sprinting?3.35:2.15; // tempo cepat: jalan sigap, sprint ngebut
   const sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
   // forward is -mz (joystick up / W), strafe is mx.
   // Gerakan 100% manual: tidak ada auto misi yang menggerakkan pemain.
@@ -6366,7 +7092,7 @@ function frame(ts){
         const surface=px<3.5?'wood'
           :(pz>-2.85&&pz<0.85&&Math.abs(pz+1.0)<1.25?'rug':'concrete');
         AudioSys.step(surface,stepPhase%2===0,
-          Math.hypot(player.vx,player.vz)/1.85);
+          Math.hypot(player.vx,player.vz)/2.15);
       }
     }
     // hujan lebih keras dekat jendela, redup jauh di dalam rumah
@@ -6397,6 +7123,7 @@ function frame(ts){
       player.pitch=-0.05+Math.sin(S.t*0.11)*0.035;
     }
     updateHorror(dt);
+    updateGameplay(dt);
     if(R.journalFigs) R.journalFigs.forEach((g,i)=>{
       if(!g.visible) return;
       g.position.y=JOURNAL[i].pos[1]+Math.sin(S.t*2.1+i*1.7)*0.035;
@@ -6803,6 +7530,48 @@ function autotest(){
     Math.abs(R.farFig.position.x-player.pos.x)>6);
   resetHorror();
   check('horror reset clears',!Horror.shadow&&!Horror.scare&&!Horror.apparition&&Horror.lightFactor===1);
+  // gameplay hidup: sprint/stamina, baterai, ambil/lempar, sembunyi,
+  // hantu mengejar+diusir, event acak, koin, rantai lilin, reward
+  S.flags.door13Open=true; resetGameplay();
+  player.pos.set(6.0,1.58,-1.0); player.yaw=Math.PI/2; player.vx=0; player.vz=0;
+  GP.stamina=1; GP.runHeld=true; keys['w']=true;
+  for(let i=0;i<30;i++) movePlayer(1/30);
+  check('sprint faster + stamina drains',Math.hypot(player.vx,player.vz)>2.6&&GP.stamina<0.85);
+  keys['w']=false; GP.runHeld=false; player.vx=0; player.vz=0;
+  S.battery=0.4; const batt0=GP.batteries[1];
+  player.pos.set(batt0.x,1.58,batt0.z); batt0.readyAt=0; updateGameplay(0.05);
+  check('battery pickup refills',S.battery>0.9);
+  const gpBottle=PhysicsProps.find(pr=>pr.kind==='bottle');
+  gpBottle.x=7.0; gpBottle.z=-1.6; gpBottle.y=0; gpBottle.vx=gpBottle.vz=gpBottle.vy=0;
+  player.pos.set(7.0,1.58,-1.0); player.yaw=0;
+  check('pick up prop',gpAct()===true&&GP.held===gpBottle);
+  check('throw prop',gpAct()===true&&GP.held===null&&Math.hypot(gpBottle.vx,gpBottle.vz)>4);
+  player.pos.set(2.35,1.58,1.5);
+  check('hide in wardrobe',gpToggleHide()===true&&!!GP.hidden&&
+    document.getElementById('hideVeil').classList.contains('on'));
+  check('leave hiding',gpToggleHide()===true&&!GP.hidden);
+  player.pos.set(6.0,1.58,-1.0);
+  check('ghost hunt starts',gpStartHunt(false)===true&&!!GP.hunt);
+  const hx0=GP.hunt.x, hz0=GP.hunt.z;
+  for(let i=0;i<20;i++) updateGameplay(0.1);
+  check('ghost chases toward player',!!GP.hunt&&
+    Math.hypot(GP.hunt.x-player.pos.x,GP.hunt.z-player.pos.z)<
+    Math.hypot(hx0-player.pos.x,hz0-player.pos.z));
+  const bonus0=S.bonus; gpEndHunt('repel');
+  check('repel ghost + reward',!GP.hunt&&S.bonus>bonus0);
+  check('random event fires',typeof gpEvent('slam')==='string'&&
+    typeof gpEvent('radio')==='string'&&typeof gpEvent('steps')==='string');
+  const coin0=GP.coins[1]; S.coins[1]=false;
+  player.pos.set(coin0.x,1.58,coin0.z); updateGameplay(0.05);
+  check('secret coin collect',S.coins[1]===true);
+  S.candles=[true,true,true]; S.candleLit=false;
+  check('candle chain at fireplace',gpHotspotHook('perapian')===true&&S.candleLit===true);
+  check('gameplay buttons exist',!!document.getElementById('runBtn')&&
+    !!document.getElementById('actBtn')&&!!document.getElementById('hideBtn')&&
+    !!document.getElementById('vitals'));
+  S.flags.door13Open=false; S.candles=[false,false,false]; S.candleLit=false;
+  S.coins=[false,false,false,false,false,false,false]; S.battery=1;
+  player.pos.set(6.0,1.58,-1.0); resetGameplay(); syncGameplayProps();
   say('intro');
   check('narration shows medium 2-line', $('narration').classList.contains('show'));
   hideNarration();
@@ -6811,7 +7580,7 @@ function autotest(){
   check('backsound url wired',/backsound\.mp3$/.test(AudioSys.musicUrl));
   check('backsound menu loud',AudioSys.musicTargetGain()>=0.9);
   check('whisper url wired',/whisper\.mp3$/.test(AudioSys.whisperUrl));
-  check('whisper file loud',AudioSys.whisperFileGain(1)>=1.2&&AudioSys.whisperFileGain(1.3)>AudioSys.whisperFileGain(1));
+  check('whisper file soft not intense',AudioSys.whisperFileGain(1)<=0.6&&AudioSys.whisperFileGain(1.3)<=0.6&&AudioSys.whisperFileGain(0.5)<AudioSys.whisperFileGain(1));
   check('whisper synth fallback',typeof AudioSys.whisperSynth(1)==='boolean');
   check('synth thin in menu, full in game',
     (AudioSys.musicState='ready',AudioSys.ambLevel=0.7,AudioSys.ambScale())<
