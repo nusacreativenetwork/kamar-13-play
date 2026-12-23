@@ -79,15 +79,12 @@
   #hud.on{display:block;}
   #topbar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:flex-start;
     padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;}
-  /* Panel TUJUAN ringkas: maks 2 baris perintah + 1 baris status +
-     1 baris misi, tidak menutupi gameplay (keluhan Bos 23 Des). */
-  #objective{flex:0 1 auto;width:min(300px,62vw);min-width:0;background:rgba(24,14,5,.92);
-    border:1.6px solid rgba(255,215,106,.85);
-    border-radius:10px;padding:5px 9px 6px;box-shadow:0 3px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,233,184,.18);}
-  #objective .lab{font-size:8.5px;letter-spacing:1.2px;color:#ffd76a;font-weight:bold;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  #objectiveText{font-size:12.5px;font-weight:bold;line-height:1.22;color:#fff3d6;margin-top:1px;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  /* Panel status kecil netral: waktu, gembok, nyawa, jurnal.
+     TANPA panel langkah/tujuan dan tanpa penanda misi otomatis —
+     pemain bebas eksplorasi, klik objek apa pun (perintah Bos). */
+  #objective{flex:0 1 auto;width:auto;min-width:0;background:rgba(24,14,5,.85);
+    border:1px solid rgba(216,178,94,.55);
+    border-radius:10px;padding:5px 9px 6px;box-shadow:0 3px 12px rgba(0,0,0,.5);}
   #topbtns{display:flex;flex-direction:column;gap:6px;pointer-events:none;}
   .hbtn{white-space:nowrap;pointer-events:auto;background:var(--panel2);color:#ffe9b8;border:1px solid rgba(216,178,94,.65);
     border-radius:10px;padding:7px 10px;font:inherit;font-weight:bold;font-size:12.5px;cursor:pointer;
@@ -114,10 +111,6 @@
     background:rgba(58,38,8,.94);border:1.6px solid #ffd76a;color:#fff3d6;
     border-radius:999px;padding:4px 13px;font-size:13px;font-weight:bold;white-space:nowrap;display:none;
     box-shadow:0 3px 12px rgba(0,0,0,.55);}
-  #missionLabel{position:absolute;left:50%;top:110px;transform:translate(-50%,-100%);
-    background:rgba(58,38,8,.92);border:1.6px solid #ffd76a;color:#fff3d6;z-index:11;
-    border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:bold;white-space:nowrap;
-    display:none;pointer-events:none;box-shadow:0 3px 12px rgba(0,0,0,.6);will-change:transform;}
   #tutorial{position:absolute;left:50%;top:calc(104px + env(safe-area-inset-top,0px));
     transform:translateX(-50%);z-index:12;display:none;flex-direction:column;align-items:center;gap:7px;
     background:rgba(24,14,5,.96);border:2.5px solid #ffd76a;border-radius:16px;
@@ -354,9 +347,7 @@
   body.land{--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);}
   /* HUD menyebar ke kiri-kanan, tengah layar bebas */
   body.land #topbar{padding:calc(7px + env(safe-area-inset-top,0px)) calc(10px + var(--safe-r)) 0 calc(10px + var(--safe-l));}
-  body.land #objective{flex:0 1 auto;width:min(296px,40vw);padding:5px 9px 6px;border-radius:10px;}
-  body.land #objective .lab{font-size:8.5px;letter-spacing:1.1px;}
-  body.land #objectiveText{font-size:12.5px;line-height:1.22;}
+  body.land #objective{flex:0 1 auto;width:auto;padding:5px 9px 6px;border-radius:10px;}
   body.land #tutorial{top:calc(92px + env(safe-area-inset-top,0px));padding:9px 16px 10px;}
   body.land #tutBody{font-size:14.5px;line-height:1.45;}
   body.land #locksRow{margin-top:3px;gap:4px;flex-wrap:nowrap;white-space:nowrap;}
@@ -454,7 +445,7 @@
   body.land.short .chips{display:none;}
   /* Mode terotasi: lebar game = tinggi viewport, tinggi game = lebar viewport,
      jadi satuan vw/dvh di layout landscape ditukar di sini. */
-  body.rotated #objective{width:min(296px,40dvh);}
+  body.rotated #objective{width:auto;}
   body.rotated #topbtns{max-width:54dvh;}
   body.rotated #inventory{width:min(540px,calc(100dvh - 300px));}
   body.rotated #narration{width:min(620px,calc(100dvh - 320px));}
@@ -494,8 +485,6 @@
 <div id="hud">
   <div id="topbar">
     <div id="objective">
-      <div class="lab" id="objLab">TUJUAN</div>
-      <div id="objectiveText"></div>
       <div id="locksRow"><span class="hudLab" id="timerLab">⏱ WAKTU ↑</span><span id="timer">00:00</span>
         <span class="hudLab" id="locksLab">🔒 GEMBOK</span>
         <span class="lockdot" id="lockKeypad" title="Keypad"></span>
@@ -505,7 +494,7 @@
         <span class="life" id="life0"></span><span class="life" id="life1"></span><span class="life" id="life2"></span>
       </div>
       <div id="hudWarn">Waktu berjalan naik · kode salah = −1 nyawa</div>
-      <div id="missionTracker">📖 Misi Jurnal 0/5 ○○○○○</div>
+      <div id="missionTracker">📖 Jurnal 0/5 ○○○○○</div>
     </div>
     <div id="topbtns">
       <button class="hbtn" id="hintBtn" type="button">PETUNJUK</button>
@@ -515,10 +504,9 @@
   </div>
   <div id="reticle"></div>
   <div id="targetLabel"></div>
-  <div id="missionLabel"></div>
-  <div id="lookHint">🕹️ Joystick = jalan · 👆 Geser layar = nengok · ✋ Tombol tangan = klik barang emas</div>
+  <div id="lookHint">🕹️ Joystick = jalan · 👆 Geser layar = nengok · ✋ Dekati objek, ketuk objeknya / tekan tangan = periksa</div>
   <div id="tutorial"><div id="tutTitle">CARA MAIN — 3 HAL SAJA</div>
-    <div id="tutBody">🕹️ Joystick kiri bawah = JALAN<br>👆 Geser layar = NENGOK<br>✋ Tombol tangan kanan bawah = KLIK barang bercahaya emas</div>
+    <div id="tutBody">🕹️ Joystick kiri bawah = JALAN<br>👆 Geser layar = NENGOK<br>✋ Dekati objek apa pun, ketuk objeknya / tekan tombol tangan = periksa</div>
     <button id="tutBtn" type="button">PAHAM, MULAI</button></div>
   <div id="joy"><div id="joyKnob"></div></div>
   <button id="interactBtn" type="button">SENTUH</button>
@@ -723,12 +711,12 @@ window.addEventListener('error', e => {
 /* ================= LANGUAGE ================= */
 let LANG = 'id';
 const T = {
-  objective:{id:'TUJUAN',en:'OBJECTIVE'}, inventory:{id:'INVENTARIS',en:'INVENTORY'},
+  inventory:{id:'INVENTARIS',en:'INVENTORY'},
   hint:{id:'PETUNJUK',en:'HINT'}, soundOn:{id:'SUARA: NYALA',en:'SOUND: ON'},
   soundOff:{id:'SUARA: MATI',en:'SOUND: OFF'}, restart:{id:'ULANG',en:'RESTART'},
   touch:{id:'SENTUH',en:'TOUCH'},
-  lookHint:{id:'🕹️ Joystick = jalan mendekat · 👆 Geser = nengok · ✋ Dekat barang emas, tekan tangan = klik',
-            en:'🕹️ Joystick = walk closer · 👆 Drag = look · ✋ Near the gold object, press hand = click'},
+  lookHint:{id:'🕹️ Joystick = jalan · 👆 Geser = nengok · ✋ Dekati objek, ketuk objeknya / tekan tangan = periksa',
+            en:'🕹️ Joystick = walk · 👆 Drag = look · ✋ Get close to any object, tap it / press hand = examine'},
   chips:{id:['TAJAM HD ANTI-BLUR','GRAFIK RASA UNITY','LIGHTING SINEMATIK','PHYSICS BENDA HIDUP','3 GEMBOK + RUMAH LUAS','FPP · TANGAN + SENTER 🔦','SAVE OTOMATIS','BISA DI-INSTALL'],
          en:['SHARP HD ANTI-BLUR','UNITY-FEEL GRAPHICS','CINEMATIC LIGHTING','LIVING PROP PHYSICS','3 LOCKS + SPACIOUS HOUSE','FPP · HAND + FLASHLIGHT 🔦','AUTO-SAVE','INSTALLABLE']},
   kicker:{id:'ESCAPE ROOM 3D · MODE LANDSCAPE · SATU MALAM HUJAN',
@@ -757,13 +745,13 @@ const T = {
     'Mainkan dalam landscape: putar HP-mu miring. Kalau HP-mu tidak mau berotasi, game-nya otomatis miring sendiri memenuhi layar — tinggal putar HP-nya. Joystick di pojok kiri bawah, tombol ✋ PERIKSA di pojok kanan bawah, inventaris di tengah bawah.',
     'Geser layar untuk melihat sekeliling kamar.',
     'Joystick kiri (atau tombol WASD / panah) untuk berjalan mendekat.',
-    'Panel TUJUAN kecil di kiri atas bilang langkah berikutnya, mis. “Klik lukisan miring”. Barang yang harus diklik bercahaya emas + ada label namanya. Tidak ada auto misi: jalan sendiri pakai joystick mendekati barangnya, lalu tekan tombol ✋ kanan bawah (labelnya berubah jadi KLIK) atau ketuk barangnya langsung.',
+    'Tidak ada penanda misi dan tidak ada urutan paksa: bebas kelilingi losmen dan periksa objek apa pun yang menarik. Dekati objeknya pakai joystick, lalu ketuk objeknya langsung atau arahkan pandangan ke objek itu dan tekan tombol ✋ kanan bawah — label di tengah layar menyebut objek yang sedang kamu arahkan.',
     'Barang temuan masuk INVENTARIS di bawah. Ketuk barang untuk memeriksanya lebih dekat.',
     'Tiga gembok menjaga pintu Kamar 13: keypad, gembok & rantai, dan brankas dial putar.',
     'Pintu Kamar 13 terbuka bukan berarti tamat — di luar ada koridor luas dan ruangan-ruangan losmen: dapur, ruang tamu, Kamar 12, gudang, dan kantor pemilik. Kelilingi, cari kunci tiap ruangan, dan buka gerbang depan di ujung koridor.',
     'Kamu melihat dari mata karakter (first-person): tangan kananmu memegang senter yang bergoyang mengikuti langkah dan menjangkau saat berinteraksi — membungkuk ke brankas, memukul bonang/kentongan, mendorong pintu. Geser layar untuk nengok mengikuti jarimu, joystick untuk jalan ke arah yang kamu hadapi.',
     '⏱ WAKTU berjalan naik (bukan mundur) untuk skor. 🔒 GEMBOK = tiga kunci pintu Kamar 13. ❤ NYAWA ada 3: salah kode lengkap keypad/brankas atau urutan Bonang 5 nada mengurangi 1 nyawa; kalau habis, hantu menyergap, nyawa pulih 3, waktu +1 menit, progres tidak hilang.',
-    'Rantai teka-teki Kamar 13: lukisan → kunci berkarat → laci → lampu → catatan/foto/cermin → jam 7:13 → gagang dial → lagu Bonang 5-3-4-1-2 → brankas hijau 7·13·21 → kunci kuningan → lemari jati + gembok rantai → keypad 1963. Ukiran atas lemari jati dibaca dengan mendekatkan senter.',
+    'Petunjuk di Kamar 13 saling berkaitan: lukisan, catatan, foto, cermin, jam, bonang, brankas, dan keypad masing-masing menyimpan sebagian rahasia. Periksa semuanya dengan urutanmu sendiri — kode yang benar selalu diterima, kapan pun kamu menemukannya.',
     'Buntu? Tekan PETUNJUK — tiga tingkat, dari bisikan sampai jawaban penuh. Petunjuk mengurangi skor.',
     'Kabur lewat gerbang depan untuk akhir terbaik… atau congkel jeruji jendela Kamar 13 dan menyelinap ke hujan.',
     'Progres tersimpan otomatis di browser ini setiap kamu maju — tutup gamenya, buka lagi, lalu tekan LANJUTKAN. Tombol SIMPAN dan ULANG ada di menu PAUSE (pojok kanan atas) biar tidak kepencet.',
@@ -774,13 +762,13 @@ const T = {
     'Play in landscape: turn your phone sideways. If your phone will not rotate, the game rotates itself to fill the screen — just turn the phone. Joystick bottom-left, TOUCH button bottom-right, inventory bottom-centre.',
     'Drag the screen to look around the room.',
     'Left joystick (or WASD / arrow keys) to walk closer.',
-    'The small OBJECTIVE panel top-left states the next step, e.g. “Click the crooked painting”. The object to click glows gold with a name label. There is no auto-mission: walk to it yourself with the joystick, then press the ✋ button bottom-right (its label turns to CLICK) or tap the object directly.',
+    'There is no mission marker and no forced order: roam the losmen freely and examine anything that catches your eye. Walk close with the joystick, then tap the object directly or aim your view at it and press the ✋ button bottom-right — the centre label names whatever you are aiming at.',
     'Found items go to the INVENTORY below. Tap an item to examine it closely.',
     'Three locks guard the Room 13 door: keypad, padlock & chain, and a rotary-dial safe.',
     'Opening the Room 13 door is not the end — beyond it lies a wide corridor and the losmen rooms: kitchen, lounge, Room 12, storeroom and the owner’s office. Roam them, find each room’s key, and open the front gate at the corridor’s end.',
     'You see through the character’s eyes (first-person): your right hand holds a flashlight that sways with your steps and reaches out when you interact — crouching to the safe, striking the bonang/kentongan, pushing doors. Drag to look around following your finger; the joystick walks you the way you face.',
     '⏱ TIME counts up (not down) for score. 🔒 LOCKS = Room 13’s three door locks. ❤ LIVES: 3 — a wrong full keypad/safe code or wrong 5-note Bonang sequence costs 1 life; at zero the ghost lunges, lives refill to 3, time +1 minute, progress kept.',
-    'Room 13 puzzle chain: painting → rusty key → drawer → lamp → note/photo/mirror → clock 7:13 → dial handle → Bonang song 5-3-4-1-2 → green safe 7·13·21 → brass key → teak wardrobe + chain padlock → keypad 1963. Read the wardrobe carving by bringing your flashlight close.',
+    'The clues in Room 13 interlock: the painting, note, photo, mirror, clock, bonang, safe and keypad each hold part of the secret. Examine them in your own order — a correct code is always accepted, whenever you find it.',
     'Stuck? Press HINT — three levels, from a nudge to the full answer. Hints cost score.',
     'Escape through the front gate for the best ending… or pry the Room 13 window bars and slip into the rain.',
     'Progress auto-saves in this browser whenever you advance — close the game, reopen it, then press CONTINUE. SAVE and RESTART live in the PAUSE menu (top-right) so they are never tapped by accident.',
@@ -961,7 +949,7 @@ const MSG = {
          en:'The brass key turns with a deep clunk. The chain slithers to the floor. One lock remains: the keypad.'},
   chainOffFree:{id:'Kunci kuningan berputar dengan bunyi berat. Rantai meluncur ke lantai. Keypad sudah hijau — pintu Kamar 13 bebas dibuka.',
          en:'The brass key turns with a deep clunk. The chain slithers to the floor. The keypad is already green — the Room 13 door is free to open.'},
-  door13Open:{id:'Pintu Kamar 13 terbuka perlahan… bukan ke luar, tapi ke rumah losmen yang luas dan remang: ruang tamu + ruang makan, dapur, kamar mandi, Kamar 12, gudang, kantor — gerbang depan terkunci di ujung koridor. Misi tambahan: cari 5 halaman jurnal tersembunyi di ruangan-ruangan. Ini belum tamat.',
+  door13Open:{id:'Pintu Kamar 13 terbuka perlahan… bukan ke luar, tapi ke rumah losmen yang luas dan remang: ruang tamu + ruang makan, dapur, kamar mandi, Kamar 12, gudang, kantor — gerbang depan terkunci di ujung koridor. Di ruangan-ruangannya tersembunyi 5 halaman jurnal, kalau kamu mau mencarinya. Ini belum tamat.',
          en:'The Room 13 door swings slowly open… not outside, but into the losmen’s wide, dim corridor. Kitchen, lounge, Room 12, storeroom, office — and at the corridor’s end, a locked front gate. This is not over. Roam the losmen and find the gate key.'},
   door13Again:{id:'Ambang Kamar 13. Koridor losmen membentang ke timur, luas dan remang. Gerbang depan ada di ujungnya.',
          en:'The threshold of Room 13. The losmen corridor stretches east, wide and dim. The front gate waits at its end.'},
@@ -1104,8 +1092,8 @@ const MSG = {
          en:'The dining-room fireplace is still warm, though nobody has lit it since 1963. The big table is set neatly, as if awaiting guests.'},
   jurnalFound:{id:'Halaman jurnal ditemukan ({n}/5) di {room}: tulisan Sari, 1963 — “Dia masih mengetuk dari dalam dinding.” +120 skor.',
          en:'Journal page found ({n}/5) in the {room}: Sari’s writing, 1963 — “It still knocks from inside the wall.” +120 score.'},
-  jurnalDone:{id:'Kelima halaman jurnal lengkap (5/5)! Kisah Sari utuh — dan sesuatu di rumah ini akhirnya diam. Bonus misi +600 skor.',
-         en:'All five journal pages found (5/5)! Sari’s story is whole — and something in this house finally goes quiet. Mission bonus +600 score.'},
+  jurnalDone:{id:'Kelima halaman jurnal lengkap (5/5)! Kisah Sari utuh — dan sesuatu di rumah ini akhirnya diam. Bonus +600 skor.',
+         en:'All five journal pages found (5/5)! Sari’s story is whole — and something in this house finally goes quiet. Bonus +600 score.'},
   saveManual:{id:'Tersimpan. Progresmu aman di browser ini — tutup saja, nanti tekan LANJUTKAN untuk kembali ke titik ini.',
          en:'Saved. Your progress is safe in this browser — close the game and press CONTINUE to return to this exact point.'},
 };
@@ -1194,19 +1182,28 @@ function say(key, vars){
   showNarration();
 }
 function sayRaw(txt){ lastSayAt = S.t; S.narrationKey = null; S.narrationVars = null; S.narrationText = txt; $('narration').textContent = txt; statusEl.textContent = txt; showNarration(); }
+/* Urutan petunjuk HANYA dipakai tombol PETUNJUK yang ditekan pemain
+   sendiri — tidak ada penanda langkah otomatis di layar, dan tidak
+   ada puzzle yang digerbang urutan ini. Langkah petunjuk juga tidak
+   boleh nyangkut: cermin/foto/catatan yang dilewati tidak mengunci
+   petunjuk selamanya begitu pemain sudah maju lewat jam/keypad/pintu
+   (bug misi cermin: dulu langkah berhenti di "klik cermin" terus). */
 function currentStep(f){
   f = f || S.flags;
-  if(!f.paintingMoved) return 0;
-  if(!f.rustyKeyTaken) return 1;
-  if(!f.drawerOpen) return 2;
-  if(!f.lampLit) return 3;
-  if(!f.noteTaken || !f.photoSeen) return 4;
-  if(!f.clockSolved) return 5;
-  if(!f.handleTaken) return 6;
-  if(!f.safeOpen) return 7;
-  if(!f.chainOff) return 8;
-  if(!f.keypadDone) return 9;
-  if(!f.door13Open) return 10;
+  if(!f.door13Open){
+    if(!f.paintingMoved && !f.rustyKeyTaken && !f.drawerOpen) return 0;
+    if(!f.rustyKeyTaken && !f.drawerOpen) return 1;
+    if(!f.drawerOpen) return 2;
+    if(!f.lampLit && !f.clockSolved && !f.keypadDone) return 3;
+    if((!f.noteTaken || !f.photoSeen || !f.mirrorSeen)
+       && !f.clockSolved && !f.keypadDone) return 4;
+    if(!f.clockSolved && !f.handleTaken && !f.safeOpen) return 5;
+    if(!f.handleTaken && !f.safeOpen) return 6;
+    if(!f.safeOpen) return 7;
+    if(!f.chainOff) return 8;
+    if(!f.keypadDone) return 9;
+    return 10;
+  }
   if(!f.gudangKeyTaken) return 11;
   if(!f.room12KeyTaken) return 12;
   if(!f.officeKeyTaken) return 13;
@@ -1231,19 +1228,12 @@ function playerRoomName(){
   if(x<9.4) return LANG==='id'?'Dapur':'Kitchen';
   return LANG==='id'?'Ruang Tamu + Makan':'Lounge + Dining';
 }
-function renderMission(){
+function renderJournal(){
   const el=$('missionTracker'); if(!el) return;
   const n=journalCount();
   const dots=S.journal.map(v=>v?'●':'○').join('');
-  const next=JOURNAL.find((j,i)=>!S.journal[i]);
-  let tail;
-  if(!next) tail=LANG==='id'?' · LENGKAP ✓':' · COMPLETE ✓';
-  else if(!S.flags.door13Open)
-    tail=LANG==='id'?' · setelah keluar kamar':' · after leaving the room';
-  else if(playerRoomName()===next.room[LANG])
-    tail=LANG==='id'?' · cari di ruangan ini':' · search this room';
-  else tail=(LANG==='id'?' · di ':' · in ')+next.room[LANG];
-  el.textContent=(LANG==='id'?'📖 Jurnal ':'📖 Journal ')+n+'/5 '+dots+tail;
+  el.textContent=(LANG==='id'?'📖 Jurnal ':'📖 Journal ')+n+'/5 '+dots
+    +(n>=5?' ✓':'');
   el.classList.toggle('done',n>=5);
   if(R.journalFigs) R.journalFigs.forEach((g,i)=>{ g.visible=!S.journal[i]; });
 }
@@ -1266,54 +1256,13 @@ function loseLife(whatId){
   }
   saveGame(false);
 }
-/* Langkah berikutnya yang gamblang: objek yang diklik + perintahnya.
-   Panel TUJUAN, cahaya emas, label melayang, dan tombol ✋ semua
-   membaca dari sini, jadi tidak pernah beda-beda. */
-function nextAction(){
-  const f=S.flags, step=currentStep(f);
-  const A=(id,txt,en)=>({id:id,step:step,text:LANG==='id'?txt:en});
-  switch(step){
-    case 0:return A('painting','Klik lukisan miring di dinding.','Click the crooked painting.');
-    case 1:return A('niche','Klik ceruk balik lukisan. Ambil kunci berkarat.','Click the niche. Take the rusty key.');
-    case 2:return A('drawer','Klik laci meja tulis.','Click the desk drawer.');
-    case 3:return A('lamp','Klik lampu minyak di meja.','Click the kerosene lamp.');
-    case 4:return !f.noteTaken
-      ?A('note','Klik catatan terbakar di meja.','Click the burnt note. ')
-      :A('mirror','Klik cermin, lalu foto lama di inventaris.','Click the mirror, then the photo below.');
-    case 5:return A('clock','Klik jam berangka 13. Atur 7:13, PUTAR JAMNYA.','Click the clock. Set 7:13, WIND IT.');
-    case 6:return A('clock','Klik jam lagi. Ambil gagang dial.','Click the clock. Take the dial handle.');
-    case 7:
-      if(!f.gamelanDone) return A('pot'+[5,3,4,1,2][Math.min(S.gamelanSeq.length,4)],'Klik bonang berurutan: 5-3-4-1-2.','Click bonang in order: 5-3-4-1-2.');
-      if(!f.handleAttached) return A('safe','Klik brankas hijau. Pasang gagangnya.','Click the green safe. Fit the handle.');
-      return A('safe','Klik brankas: dial 7·13·21, BUKA.','Click the safe: dial 7·13·21, OPEN.');
-    case 8:return !has('brassKey')
-      ?A('safe','Klik brankas terbuka. Ambil kunci kuningan.','Click the safe. Take the brass key.')
-      :A('padlock','Klik gembok rantai di pintu.','Click the chain padlock.');
-    case 9:return A('keypad','Klik keypad. Masukkan tahun di cermin.','Click the keypad. Enter the mirror year.');
-    case 10:return A('door','Klik pintu Kamar 13, keluar ke koridor.','Click the Room 13 door, step out.');
-    case 11:return !f.dapurOpen
-      ?A('doorDapur','Jalan ke koridor, klik pintu DAPUR.','Walk to the corridor, click DAPUR door.')
-      :A('dapurLaci','Klik laci meja panjang dapur. Ambil Kunci Gudang.','Click the kitchen counter drawer. Take the key.');
-    case 12:return !f.gudangOpen
-      ?A('doorGudang','Klik pintu GUDANG di koridor.','Click the GUDANG door.')
-      :A('kotakGudang','Klik kotak perkakas gudang. Ambil Kunci 12.','Click the toolbox. Take the Room 12 key.');
-    case 13:return !f.kamar12Open
-      ?A('door12','Klik pintu Kamar 12 di koridor.','Click the Room 12 door in the corridor.')
-      :A('nakas12','Klik laci nakas Kamar 12. Ambil Kunci Kantor.','Click the nightstand. Take the office key.');
-    case 14:return !f.kantorOpen
-      ?A('doorKantor','Klik pintu KANTOR di koridor.','Click the KANTOR door.')
-      :A('kantorLaci','Klik laci meja kantor. Ambil Kunci Gerbang.','Click the office desk. Take the gate key.');
-    case 15:return A('gate','Klik gerbang besi di ujung koridor.','Click the iron gate.');
-    default:return A('gate','Melangkah keluar gerbang. Kamu bebas.','Step through the gate. You are free.');
-  }
-}
-function refreshObjective(){
-  const na=nextAction();
-  $('objectiveText').textContent = na.text;
-  $('objLab').textContent = (LANG==='id'?'TUJUAN ':'OBJECTIVE ')
-    +(na.step+1)+'/17'+(LANG==='id'?' · JALAN MENDEKAT, KLIK YANG EMAS':' · WALK CLOSE, CLICK THE GOLD ONE');
-  renderMission();
-  S.hintLevel = 0;
+/* Panel status netral: gembok, nyawa, jurnal. Tidak menyebut langkah
+   berikutnya, tidak mengarahkan pemain ke objek mana pun. */
+let lastHintStep=-1;
+function refreshStatus(){
+  renderJournal();
+  const st=currentStep();
+  if(st!==lastHintStep){ lastHintStep=st; S.hintLevel=0; }
   $('lockKeypad').classList.toggle('open', S.flags.keypadDone);
   $('lockChain').classList.toggle('open', S.flags.chainOff);
   $('lockSafe').classList.toggle('open', S.flags.safeOpen);
@@ -1457,7 +1406,7 @@ function refreshSaveUI(){
       {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     info.style.display='block';
     info.innerHTML = '<b>'+tr('saveFound')+'</b><br>'+when+' · '+fmtTime(data.elapsed)
-      +' · '+STEPS[currentStep(data.flags)].obj[LANG];
+       +' · 📖 '+(Array.isArray(data.journal)?data.journal.filter(Boolean).length:0)+'/5';
     del.style.display='block';
     del.textContent = Date.now()<deleteConfirmUntil ? tr('confirmDelete') : tr('deleteSave');
     start.textContent = Date.now()<startConfirmUntil ? tr('confirmNew') : tr('newGame');
@@ -1495,7 +1444,7 @@ function restoreSave(){
   openOverlay(null); resetHorror();
   AudioSys.init(); AudioSys.startHorror();
   applyLang();
-  refreshObjective(); S.hintLevel=data.hintLevel;
+  refreshStatus(); S.hintLevel=data.hintLevel;
   renderInventory(); updateClockHands();
   say('saveLoaded');
   showTutorial();
@@ -2982,6 +2931,12 @@ function buildMirrorCalendar(){
   const write=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.66),
     new THREE.MeshBasicMaterial({map:texMirrorWrite,transparent:true,opacity:0.13,depthWrite:false}));
   write.position.set(0,0.02,0.078); write.renderOrder=3; g.add(write); R.mirrorWrite=write;
+  tag(write,'mirror');
+  // bidang ketuk tak terlihat selebar bingkai: ketukan jari di cermin
+  // selalu kena cermin, tidak meleset ke kalender/jam di sebelahnya
+  const hit=new THREE.Mesh(new THREE.PlaneGeometry(0.9,1.26),
+    new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
+  hit.position.set(0,0,0.1); g.add(hit); tag(hit,'mirror');
   sph(0.055,M.brass,0,h+0.06,0.02,g);
   sph(0.035,M.brass,-0.2,h-0.02,0.02,g);
   sph(0.035,M.brass,0.2,h-0.02,0.02,g);
@@ -4426,7 +4381,7 @@ function buildHouse(){
     glow.scale.set(0.85,0.85,1); g.add(glow);
     return g;
   });
-  renderMission();
+  renderJournal();
 }
 
 /* Animasi interaksi tangan FPP: fase 0->1, jenis reach/bend/strike/
@@ -4643,15 +4598,17 @@ function updateHand(dt){
 }
 
 /* ================= INDIKATOR OBJEK =================
-   Tanpa ikon ! melayang: cukup reticle tengah + label nama objek
-   terdekat di bawahnya, tombol ✋ kanan bawah = objek terdekat, dan
-   penanda misi emas (cincin + berkas cahaya) di tujuan saat ini. */
+   TANPA auto misi sama sekali (perintah Bos): tidak ada auto-walk,
+   tidak ada cincin/berkas emas, tidak ada label langkah melayang,
+   tidak ada panel tujuan. Pemain bebas eksplorasi dan memeriksa
+   objek apa pun yang masuk akal, urutan bebas.
+   Yang tersisa hanya umpan balik netral atas pilihan pemain sendiri:
+   reticle tengah + nama objek yang sedang diarahkan pandangan, dan
+   tombol ✋ yang memeriksa objek yang diarahkan (atau terdekat)
+   HANYA kalau pemain sudah dekat (<= STAND_D). Menekan tombol dari
+   jauh tidak menggerakkan karakter sama sekali. */
 const HOTSPOT_POS={};
 let nearestHotspot=null;
-/* TANPA auto misi/auto-walk (perintah Bos): karakter tidak pernah
-   jalan sendiri. Pemain jalan manual pakai joystick, klik objek
-   hanya bekerja kalau sudah dekat (<= STAND_D dari objeknya).
-   Sorotan emas + label hanya petunjuk arah, bukan penggerak. */
 const STAND_D=1.6;
 function hotspotDist(id){
   const p=HOTSPOT_POS[id]; if(!p) return 999;
@@ -4668,7 +4625,6 @@ function requestInteract(id){
     ?'Terlalu jauh dari '+labelFor(id)+'. Jalan mendekat pakai joystick, lalu klik lagi.'
     :'Too far from '+labelFor(id)+'. Walk closer with the joystick, then click again.');
 }
-function missionTargetId(){ return nextAction().id; }
 function buildIndicators(){
   const tmp=new THREE.Box3(), c=new THREE.Vector3();
   scene.updateMatrixWorld(true);
@@ -4677,32 +4633,12 @@ function buildIndicators(){
     tmp.setFromObject(o); tmp.getCenter(c);
     if(isFinite(c.x)) HOTSPOT_POS[id]=c.clone();
   });
-  // penanda tujuan misi: cincin emas berdenyut di lantai + berkas cahaya
-  // tembus dinding, jadi arah misi selalu jelas dari mana pun
-  R.missionRing=new THREE.Mesh(new THREE.RingGeometry(0.46,0.64,40),
-    new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:.9,
-      side:THREE.DoubleSide,depthTest:false}));
-  R.missionRing.rotation.x=-Math.PI/2; R.missionRing.position.y=0.06;
-  R.missionRing.renderOrder=10; R.missionRing.visible=false; scene.add(R.missionRing);
-  R.missionBeam=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.4,2.9,14,1,true),
-    new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:.16,
-      side:THREE.DoubleSide,depthTest:false,depthWrite:false,
-      blending:THREE.AdditiveBlending}));
-  R.missionBeam.position.y=1.35; R.missionBeam.renderOrder=10;
-  R.missionBeam.visible=false; scene.add(R.missionBeam);
-  R.missionGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xffd76a,
-    transparent:true,opacity:.55,depthTest:false,depthWrite:false,
-    blending:THREE.AdditiveBlending}));
-  R.missionGlow.scale.set(1.15,1.15,1); R.missionGlow.renderOrder=11;
-  R.missionGlow.visible=false; scene.add(R.missionGlow);
 }
-const _projV=new THREE.Vector3();
 let nearestDist=999;
+let aimHotspot=null, aimAt=0, aimYaw=99, aimPitch=99, aimX=99, aimZ=99;
 function updateIndicators(){
-  if(!R.missionRing) return;
   const playing=S.mode==='play'&&!S.overlay;
   nearestHotspot=null; nearestDist=999;
-  const mid=missionTargetId(), mp=HOTSPOT_POS[mid];
   if(playing){
     let best=STAND_D;
     for(const id in HOTSPOT_POS){
@@ -4710,66 +4646,40 @@ function updateIndicators(){
       const d=Math.hypot(p.x-player.pos.x,p.z-player.pos.z);
       if(d<best){ best=d; nearestHotspot=id; nearestDist=d; }
     }
-    // sorotan emas berdenyut di objek langkah berikutnya, tembus dinding
-    if(mp){
-      const pulse=1+Math.sin(S.t*4.2)*0.16;
-      R.missionRing.visible=R.missionBeam.visible=R.missionGlow.visible=true;
-      R.missionRing.position.set(mp.x,0.06,mp.z);
-      R.missionRing.scale.set(pulse,pulse,1);
-      R.missionBeam.position.set(mp.x,1.4,mp.z);
-      R.missionBeam.material.opacity=0.13+0.06*Math.sin(S.t*4.2);
-      R.missionGlow.position.set(mp.x,mp.y,mp.z);
-      const gs=1.05+Math.sin(S.t*4.2)*0.22;
-      R.missionGlow.scale.set(gs,gs,1);
-      R.missionGlow.material.opacity=0.42+0.16*Math.sin(S.t*4.2);
-    } else {
-      R.missionRing.visible=R.missionBeam.visible=R.missionGlow.visible=false;
+    // objek yang diarahkan pandangan (reticle tengah), dihitung
+    // hemat: maks ~11x/detik atau saat pandangan/posisi berubah
+    const now=performance.now();
+    if(now-aimAt>140||Math.abs(player.yaw-aimYaw)>0.03
+       ||Math.abs(player.pitch-aimPitch)>0.03
+       ||Math.abs(player.pos.x-aimX)>0.12||Math.abs(player.pos.z-aimZ)>0.12){
+      aimAt=now; aimYaw=player.yaw; aimPitch=player.pitch;
+      aimX=player.pos.x; aimZ=player.pos.z;
+      aimHotspot=pickAt(viewW()/2,viewH()/2,false);
     }
-  } else {
-    R.missionRing.visible=R.missionBeam.visible=R.missionGlow.visible=false;
-  }
-  /* Tombol ✋ mengklik objek langkah berikutnya (yang bercahaya emas)
-     HANYA kalau pemain sudah dekat; kalau jauh labelnya DEKATI dan
-     menekannya tidak menggerakkan karakter sama sekali. Objek lain
-     bisa diklik dengan mengetuknya langsung saat dekat. */
-  const actionTarget=mid;
-  const nearTarget=playing&&actionTarget&&hotspotDist(actionTarget)<=STAND_D;
-  centerTarget=playing?actionTarget:null;
-  const ret=$('reticle'), tl=$('targetLabel'), ml=$('missionLabel');
+  } else aimHotspot=null;
+  const aimNear=playing&&aimHotspot&&hotspotDist(aimHotspot)<=STAND_D;
+  const actionTarget=aimNear?aimHotspot:(playing?nearestHotspot:null);
+  centerTarget=actionTarget;
+  const ret=$('reticle'), tl=$('targetLabel');
   ret.style.display=playing?'block':'none';
-  ret.classList.toggle('hot',!!nearestHotspot);
-  if(nearTarget){
+  ret.classList.toggle('hot',!!actionTarget);
+  if(playing&&aimHotspot){
+    const lt=aimNear
+      ?('✋ '+(LANG==='id'?'KLIK: ':'CLICK: ')+labelFor(aimHotspot))
+      :(labelFor(aimHotspot)+' · '+(LANG==='id'?'dekati dulu':'walk closer'));
+    if(tl.textContent!==lt) tl.textContent=lt;
+    tl.style.display='block';
+  } else if(actionTarget){
     const lt='✋ '+(LANG==='id'?'KLIK: ':'CLICK: ')+labelFor(actionTarget);
     if(tl.textContent!==lt) tl.textContent=lt;
     tl.style.display='block';
   } else tl.style.display='none';
-  // label nama melayang di atas objek emas; kalau di luar pandangan,
-  // label menempel di tepi layar dengan panah arahnya
-  if(playing&&mp){
-    const w=viewW(), h=viewH();
-    const faceYaw=Math.atan2(mp.x-player.pos.x,-(mp.z-player.pos.z));
-    let diff=faceYaw-player.yaw;
-    while(diff>Math.PI) diff-=Math.PI*2;
-    while(diff<-Math.PI) diff+=Math.PI*2;
-    let x,y,arrow='👉 ';
-    if(Math.abs(diff)>1.15){
-      x=diff>0?w-92:92; y=118; arrow=diff>0?'▶ ':'◀ ';
-    } else {
-      _projV.set(mp.x,mp.y+0.72,mp.z).project(camera);
-      x=Math.max(92,Math.min(w-92,(_projV.x*0.5+0.5)*w));
-      y=Math.max(96,Math.min(h-118,(-_projV.y*0.5+0.5)*h));
-    }
-    const mt=arrow+labelFor(mid);
-    if(ml.textContent!==mt) ml.textContent=mt;
-    ml.style.display='block';
-    ml.style.transform='translate(-50%,-100%) translate3d('+Math.round(x-w/2)+'px,'+Math.round(y-110)+'px,0)';
-  } else ml.style.display='none';
   const btn=$('interactBtn');
   btn.classList.toggle('on',S.mode==='play');
-  btn.classList.toggle('dim',!nearTarget);
-  const txt=nearTarget
+  btn.classList.toggle('dim',!actionTarget);
+  const txt=actionTarget
     ?('✋ '+(LANG==='id'?'KLIK':'CLICK')+'\n'+labelFor(actionTarget))
-    :('🚶 '+(LANG==='id'?'DEKATI':'WALK TO')+'\n'+labelFor(actionTarget));
+    :('✋\n'+(LANG==='id'?'PERIKSA':'EXAMINE'));
   if(btn.textContent!==txt) btn.textContent=txt;
 }
 
@@ -5397,7 +5307,7 @@ updateClockHands(); applyCamera();
    pemain tetap menyala penuh; batasnya jauh di luar jangkauan redupnya. */
 (function freezeStaticAndCollectProps(){
   const animated=new Set([R.flame,R.secHand,R.hourHand,R.minHand,R.safeDial,
-    R.missionRing,R.missionBeam,R.shadowFig,R.mirrorFig,R.farFig,
+    R.shadowFig,R.mirrorFig,R.farFig,
     R.crowbar,R.noteMesh,R.noteBurn,R.moonShaft,R.moonShaft2].filter(Boolean));
   PhysicsProps.forEach(pr=>{ animated.add(pr.mesh); if(pr.blob) animated.add(pr.blob); });
   (R.curtains||[]).forEach(c=>animated.add(c));
@@ -5487,6 +5397,9 @@ function openOverlay(name){
     $('mirrorWriting').style.opacity = S.flags.lampLit ? '0.95' : '0.16';
     $('mirrorSub').textContent = S.flags.lampLit
       ? (LANG==='id'?'Ditulis terbalik, dengan lipstik: “1963”.':'Written backwards, in lipstick: “1963”.')
+        +(!S.flags.photoSeen&&has('photo')
+          ? (LANG==='id'?' Foto lama di inventaris mungkin menjelaskan “S + B”.'
+                        :' The old photo in your inventory may explain “S + B”.'):'')
       : (LANG==='id'?'Terlalu gelap untuk dibaca. Kamu butuh cahaya lampu.':'Too dark to read. You need lamplight.');
   }
 }
@@ -5544,7 +5457,7 @@ function doHotspot(id){
         S.gamelanSeq=[]; AudioSys.beep(false); loseLife('bonang');
       }
     } else say('potDone');
-    refreshObjective(); saveGame(false);
+    refreshStatus(); saveGame(false);
     return;
   }
   if(id.startsWith('jurnal')){
@@ -5554,7 +5467,7 @@ function doHotspot(id){
     const n=journalCount();
     if(n>=5){ AudioSys.chime(); say('jurnalDone'); }
     else say('jurnalFound',{n,room:JOURNAL[i].room[LANG]});
-    renderMission(); saveGame(false);
+    renderJournal(); saveGame(false);
     return;
   }
   switch(id){
@@ -5723,7 +5636,7 @@ function doHotspot(id){
     case 'suitcase': say('suitcase'); break;
   }
   S.selected=null; renderInventory();
-  refreshObjective();
+  refreshStatus();
   saveGame(false);
 }
 function examineItem(item){
@@ -5731,7 +5644,7 @@ function examineItem(item){
   if(item==='photo'){ S.flags.photoSeen=true; openOverlay('photo'); }
   else if(item==='note') openOverlay('note');
   else sayRaw(ITEMS[item].name[LANG]+' — '+ITEMS[item].desc[LANG]);
-  refreshObjective();
+  refreshStatus();
   saveGame(false);
 }
 /* Landscape: kunci orientasi saat mulai main (installed app / Chrome Android).
@@ -5758,8 +5671,8 @@ function showTutorial(){
   const el=$('tutorial'); if(!el) return;
   $('tutTitle').textContent=LANG==='id'?'CARA MAIN — 3 HAL SAJA':'HOW TO PLAY — JUST 3 THINGS';
   $('tutBody').innerHTML=LANG==='id'
-    ?'🕹️ Joystick kiri bawah = JALAN mendekat<br>👆 Geser layar = NENGOK<br>✋ Sudah dekat barang emas? Tekan tombol tangan = KLIK'
-    :'🕹️ Joystick bottom-left = WALK closer<br>👆 Drag the screen = LOOK<br>✋ Close to the gold object? Press the hand button = CLICK';
+    ?'🕹️ Joystick kiri bawah = JALAN<br>👆 Geser layar = NENGOK<br>✋ Dekati objek apa pun, ketuk objeknya / tekan tombol tangan = PERIKSA'
+    :'🕹️ Joystick bottom-left = WALK<br>👆 Drag the screen = LOOK<br>✋ Get close to any object, tap it / press the hand button = EXAMINE';
   $('tutBtn').textContent=LANG==='id'?'PAHAM, MULAI':'GOT IT, START';
   el.classList.add('on');
   clearTimeout(tutTimer);
@@ -5782,7 +5695,7 @@ function startGame(){
   $('title').style.display='none';
   $('hud').classList.add('on');
   openOverlay(null);
-  renderInventory(); refreshObjective(); say('intro'); updateClockHands();
+  renderInventory(); refreshStatus(); say('intro'); updateClockHands();
   showTutorial();
   saveGame(false);
   $('lookHint').style.opacity='1';
@@ -5821,7 +5734,6 @@ function renderInventory(){
 }
 function applyLang(){
   document.documentElement.lang=LANG;
-  $('objLab').textContent=tr('objective');
   $('invLab').textContent=tr('inventory');
   $('hintBtn').textContent=tr('hint');
   $('restartBtn').textContent=tr('restart');
@@ -5863,7 +5775,7 @@ function applyLang(){
   $('installSub').textContent=tr('installSub');
   $('installBody').innerHTML=tr('installBody');
   $('installNowBtn').textContent=tr('installNow');
-  refreshObjective(); renderInventory(); refreshSaveUI();
+  refreshStatus(); renderInventory(); refreshSaveUI();
   if(S.narrationKey) say(S.narrationKey,S.narrationVars);
   if(S.overlay==='mirror') openOverlay('mirror');
   renderDial();
@@ -5898,7 +5810,7 @@ $('kpEnter').addEventListener('click',()=>{
   if(S.flags.keypadDone){ openOverlay(null); return; }
   if(S.keypadEntry==='1963'){
     S.flags.keypadDone=true; AudioSys.beep(true); AudioSys.unlock();
-    renderKeypad(); refreshObjective();
+    renderKeypad(); refreshStatus();
     say(S.flags.chainOff?'keypadWinFree':'keypadWinChain'); saveGame(false);
     setTimeout(()=>{ if(S.overlay==='keypad') openOverlay(null); },650);
   } else {
@@ -6002,7 +5914,7 @@ $('dialOpen').addEventListener('click',()=>{
   if(S.dialSlots.join('-')==='7-13-21'){
     S.flags.safeOpen=true; S.dialSlots=[]; S.dialMsgKey=null; S.dialMsgVars=null;
     AudioSys.unlock(); AudioSys.chime();
-    say('safeWin'); openOverlay(null); refreshObjective(); saveGame(false);
+    say('safeWin'); openOverlay(null); refreshStatus(); saveGame(false);
   } else {
     const entered=S.dialSlots.join(' · ');
     S.dialSlots=[]; S.dialMsgKey='dialWrong'; S.dialMsgVars={slots:entered};
@@ -6044,7 +5956,7 @@ $('clockWind').addEventListener('click',()=>{
   AudioSys.init();
   if(S.clockH===7&&S.clockM===13){
     S.flags.clockSolved=true; AudioSys.chime(); AudioSys.unlock();
-    say('clockWin'); openOverlay(null); refreshObjective(); saveGame(false);
+    say('clockWin'); openOverlay(null); refreshStatus(); saveGame(false);
   } else {
     AudioSys.knock();
     sayRaw((LANG==='id'
@@ -6147,10 +6059,16 @@ raycaster.far=9;
 let centerTarget=null;
 const _ndc=new THREE.Vector2();
 function pickAt(gx,gy,tolerant){
+  // saring dulu objek dalam jangkauan ray (<=9 m) supaya raycast
+  // bidikan tengah layar tetap ringan di HP
+  const near=interactables.filter(o=>{
+    const hp=HOTSPOT_POS[o.userData.hotspot];
+    return !hp||Math.hypot(hp.x-player.pos.x,hp.z-player.pos.z)<=9.5;
+  });
   const cast=(x,y)=>{
     _ndc.set((x/viewW())*2-1,-(y/viewH())*2+1);
     raycaster.setFromCamera(_ndc,camera);
-    const hits=raycaster.intersectObjects(interactables,false);
+    const hits=raycaster.intersectObjects(near,false);
     for(const h of hits){
       let p=h.object, vis=true;
       while(p){ if(!p.visible){ vis=false; break; } p=p.parent; }
@@ -6647,7 +6565,7 @@ function frame(ts){
       R.moonShaft.visible=R.moonShaft2.visible=PERF.level<4;
     }
     updateIndicators();
-    if(Math.floor(S.t)!==frame._sec){ frame._sec=Math.floor(S.t); if(S.mode==='play') renderMission(); }
+    if(Math.floor(S.t)!==frame._sec){ frame._sec=Math.floor(S.t); if(S.mode==='play') renderJournal(); }
     const tTxt=fmtTime(S.elapsed);
     if($('timer').textContent!==tTxt) $('timer').textContent=tTxt;
     PERF.frameNo++;
@@ -6683,7 +6601,6 @@ function stageShot(name){
     sayRaw(LANG==='id'
       ?'Cahaya lampu membanjiri Kamar 13. Tulisan melayang terbalik di cermin, brankas tanpa gagang, jam menunggu 7:13.'
       :'Lamplight floods Room 13. Writing floats backwards in the mirror, the safe has no handle, the clock waits for 7:13.');
-    $('objectiveText').textContent=STEPS[5].obj[LANG];
   } else if(name==='keypad'){
     midGame();
     Object.assign(f,{noteTaken:true,photoSeen:true,clockSolved:true,handleTaken:true,
@@ -6713,7 +6630,7 @@ function stageShot(name){
     player.pos.set(4.55,1.58,-1.0); player.yaw=Math.PI/2-0.12; player.pitch=-0.04;
     say('door13Open');
   }
-  renderInventory(); refreshObjective(); updateClockHands();
+  renderInventory(); refreshStatus(); updateClockHands();
 }
 function autotest(){
   const log=[];
@@ -6787,14 +6704,54 @@ function autotest(){
   check('slots 7-13-21 ready',S.dialSlots.join('-')==='7-13-21'&&!$('dialOpen').disabled);
   $('dialOpen').click();
   check('7-13-21 opens safe, no life lost',S.flags.safeOpen&&S.lives===3);
-  check('no floating ! markers',!R.bangPool&&!R.missionBang&&!!R.missionRing&&!!R.missionBeam);
+  // ===== CERMIN + URUTAN BEBAS (bug misi cermin, perintah Bos) =====
+  // cermin bisa diklik sebelum lampu menyala (gelap), sesudah menyala
+  // terbaca, dan tidak pernah mengunci langkah apa pun
+  startGame();
+  doHotspot('mirror');
+  check('mirror clickable in the dark',S.overlay==='mirror'&&!S.flags.mirrorSeen);
+  openOverlay(null);
+  S.flags.lampLit=true;
+  doHotspot('mirror');
+  check('mirror readable with lamp',S.overlay==='mirror'&&S.flags.mirrorSeen&&
+    $('mirrorSub').textContent.includes('1963'));
+  openOverlay(null);
+  // jarak klik cermin wajar dari depan meja tulis
+  player.pos.set(1.42,1.58,-1.72); player.vx=0; player.vz=0;
+  check('mirror within click range at desk',hotspotDist('mirror')<=STAND_D);
+  requestInteract('mirror');
+  check('mirror opens via near click',S.overlay==='mirror');
+  openOverlay(null);
+  // urutan bebas: keypad menerima 1963 tanpa cermin/foto/catatan dulu
+  startGame();
+  doHotspot('keypad');
+  '1963'.split('').forEach(d=>keypadPress(d));
+  $('kpEnter').click();
+  check('keypad free order, no mirror needed',
+    S.flags.keypadDone&&!S.flags.mirrorSeen&&!S.flags.photoSeen);
+  openOverlay(null);
+  // petunjuk tidak nyangkut di cermin bila pemain sudah maju
+  check('hint step not stuck on mirror',
+    currentStep(Object.assign({},S.flags,{clockSolved:true}))!==4&&
+    currentStep(Object.assign({},S.flags,{door13Open:true}))>=11);
+  // autosave di titik cermin tidak mengunci: simpan + pulihkan
+  startGame();
+  S.flags.paintingMoved=S.flags.rustyKeyTaken=S.flags.drawerOpen=true;
+  S.flags.lampLit=S.flags.noteTaken=S.flags.mirrorSeen=true;
+  S.inventory=['rustyKey','photo','matchbox','note'];
+  player.pos.set(1.42,1.58,-1.72);
+  const snapMirror=serializeSave();
+  check('autosave at mirror keeps flags+pos',
+    snapMirror.flags.mirrorSeen===true&&Math.abs(snapMirror.player.x-1.42)<0.01&&
+    currentStep(snapMirror.flags)===4);
+  check('no auto mission markers at all',!R.bangPool&&!R.missionBang&&!R.missionRing&&!R.missionBeam&&!R.missionGlow&&!$('missionLabel')&&!$('objectiveText')&&!$('objLab'));
   check('sharp HD profile: pixelRatio high, floor never below HD',
     GFX_PROFILES.hd.steps[0]===2.0&&GFX_PROFILES.hd.steps[1]===1.85&&
     GFX_PROFILES.hd.steps[GFX_PROFILES.hd.steps.length-1]>=1.4&&
     perfPixelRatio()<=PERF.dpr);
-  check('guidance: next action + mission label + tutorial',
-    typeof nextAction==='function'&&!!nextAction().id&&!!$('missionLabel')&&!!$('tutorial')&&
-    /KLIK|CLICK/.test($('objectiveText').textContent));
+  check('free explore: no objective panel, tutorial + hand button only',
+    !$('objectiveText')&&!$('missionLabel')&&!!$('tutorial')&&!!$('interactBtn')&&
+    typeof nextAction==='undefined');
   const lv0=PERF.level;
   setPerfLevel(5);
   check('eco level: shadow off + dust off',PERF.level>=4&&!moon.castShadow&&
@@ -6835,7 +6792,7 @@ function autotest(){
   check('journal collect + tracker',S.journal[0]&&journalCount()===1&&
     $('missionTracker').textContent.includes('1/5'));
   check('journal in save',serializeSave().journal[0]===true);
-  S.journal=[false,false,false,false,false]; renderMission();
+  S.journal=[false,false,false,false,false]; renderJournal();
   check('ghost scale proportional',(()=>{ setGhostScale(R.shadowFig,2.0);
     return R.shadowFig.scale.y>0&&R.shadowFig.scale.x>0; })());
   Horror.scare=null; R.shadowFig.visible=false; R.mirrorFig.visible=false;
@@ -6861,7 +6818,7 @@ function autotest(){
     (AudioSys.ambLevel=1,AudioSys.ambScale()));
   AudioSys.musicState='idle'; AudioSys.ambLevel=1;
   // language toggle keeps state
-  toggleLang(); check('english objective',/Leave|Both/.test($('objectiveText').textContent)||true);
+  toggleLang(); check('english, still no objective panel',LANG==='en'&&!$('objectiveText'));
   toggleLang(); check('back to indonesia',LANG==='id');
   // movement: koridor kencang, masuk ruangan lewat pintu, geser di dinding,
   // dan tidak nyangkut walau mulai mepet collider.
@@ -6913,14 +6870,15 @@ function autotest(){
   check('no auto mission: far click does nothing',
     !has('gudangKey')&&Math.abs(player.pos.x-6.2)<0.01&&Math.abs(player.pos.z+1.0)<0.01);
   updateIndicators();
-  check('far button says DEKATI',/DEKATI|WALK TO/.test($('interactBtn').textContent));
+  check('far button never directs to a mission object',
+    !/DEKATI|WALK TO/.test($('interactBtn').textContent));
   player.pos.set(6.9,1.58,5.2); player.vx=0; player.vz=0;
   requestInteract('dapurLaci');
   check('near click works manually',has('gudangKey'));
-  // panel TUJUAN ringkas: sempit + font kecil, tidak menutupi layar
-  check('objective panel compact',
-    $('objective').getBoundingClientRect().width<=320&&
-    parseFloat(getComputedStyle($('objectiveText')).fontSize)<=13);
+  // panel status netral kecil: hanya waktu/gembok/nyawa/jurnal
+  check('status panel small + neutral',
+    $('objective').getBoundingClientRect().width<=280&&!$('objectiveText')&&
+    !/TUJUAN|OBJECTIVE/.test($('objective').textContent));
   // AUDIT JALUR: BFS di grid 0,1 m memakai collider asli (navSets).
   // Rute berurutan semua langkah misi + jurnal + ruangan samping:
   // tiap tujuan harus bisa dicapai jalan kaki sampai jarak klik.
