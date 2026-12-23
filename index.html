@@ -34,6 +34,30 @@
       radial-gradient(ellipse at 50% 40%,transparent 46%,rgba(4,10,6,.34) 78%,rgba(0,0,0,.72) 100%),
       linear-gradient(180deg,rgba(6,14,8,.34) 0%,transparent 20%,transparent 80%,rgba(0,0,0,.42) 100%);}
   #flash{position:fixed;inset:0;background:#cfe0ff;opacity:0;pointer-events:none;z-index:4;}
+  /* ===== POST-PROCESSING RASA UNITY (ringan, tanpa render target) =====
+     Color grading horror teal-oranye + bloom palsu di tengah pandang +
+     film grain halus. Semua lapisan statis/transform saja: GPU hampir
+     tidak bekerja, resolusi HD tetap. Level eco/mid mematikannya. */
+  #grade{position:fixed;inset:0;pointer-events:none;z-index:3;
+    background:
+      linear-gradient(180deg,rgba(10,26,24,.20) 0%,transparent 26%,transparent 74%,rgba(26,14,4,.24) 100%),
+      radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(6,16,14,.30) 100%);}
+  #bloom{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.55;
+    background:radial-gradient(ellipse 46% 38% at 50% 46%,rgba(255,214,140,.13) 0%,rgba(255,190,110,.05) 46%,transparent 72%);}
+  #grain{position:fixed;inset:-60px;pointer-events:none;z-index:5;opacity:.05;
+    background-image:
+      radial-gradient(rgba(255,244,220,.9) .6px,transparent .7px),
+      radial-gradient(rgba(0,0,0,.9) .6px,transparent .7px);
+    background-size:5px 5px,7px 7px;background-position:0 0,3px 4px;
+    animation:grainShift .42s steps(4) infinite;}
+  @keyframes grainShift{
+    0%{transform:translate(0,0)}25%{transform:translate(-18px,12px)}
+    50%{transform:translate(14px,-16px)}75%{transform:translate(-10px,-8px)}
+    100%{transform:translate(0,0)}}
+  body.mid #grain{display:none;}
+  body.eco #grain,body.eco #bloom{display:none;}
+  body.eco #grade{background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(0,0,0,.30) 100%);}
+  @media (prefers-reduced-motion:reduce){#grain{animation:none;}}
   body.eco #vignette{background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(0,0,0,.62) 100%);}
   body.eco .pill,body.eco #objective{backdrop-filter:none;}
   #horrorDark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;}
@@ -50,8 +74,8 @@
   /* Panel TUJUAN ringkas: maks 2 baris perintah + 1 baris status +
      1 baris misi, tidak menutupi gameplay (keluhan Bos 23 Des). */
   #objective{flex:0 1 auto;width:min(300px,62vw);min-width:0;background:rgba(24,14,5,.92);
-    border:1.6px solid rgba(255,215,106,.85);
-    border-radius:10px;padding:5px 9px 6px;box-shadow:0 3px 12px rgba(0,0,0,.5);}
+    border:1.6px solid rgba(255,215,106,.85);backdrop-filter:blur(3px);
+    border-radius:10px;padding:5px 9px 6px;box-shadow:0 3px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,233,184,.18);}
   #objective .lab{font-size:8.5px;letter-spacing:1.2px;color:#ffd76a;font-weight:bold;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   #objectiveText{font-size:12.5px;font-weight:bold;line-height:1.22;color:#fff3d6;margin-top:1px;
@@ -455,6 +479,9 @@
 <div id="app">
 <canvas id="scene" aria-label="KAMAR 13 Losmen Terakhir 3D: escape room first-person di losmen tua Indonesia. Mulai di Kamar 13, lalu kelilingi koridor, dapur, Kamar 12, gudang, kantor dan ruang tamu yang luas mencari kunci gerbang. Tangan kananmu memegang senter, geser layar untuk nengok, joystick untuk jalan, inventaris, save otomatis, dua akhir."></canvas>
 <div id="vignette"></div>
+<div id="grade"></div>
+<div id="bloom"></div>
+<div id="grain"></div>
 <div id="flash"></div>
 <div id="horrorDark"></div>
 <div id="errbox" role="alert"></div>
@@ -675,8 +702,8 @@ const T = {
           en:'3D ESCAPE ROOM · LANDSCAPE MODE · ONE RAINY NIGHT'},
   titleSub:{id:'Kamu terkunci di Kamar 13 losmen tua. Buka pintunya, lalu kelilingi rumah luasnya — ruang tamu + ruang makan, dapur kotak-kotak, kamar mandi, Kamar 12, gudang, kantor, tangga, teras — cari kunci gerbang, kumpulkan 5 halaman jurnal tersembunyi, dan kabur sebelum jam 13:00.',
             en:'You are locked in Room 13 of an old guesthouse. Open its door, then roam the spacious house — lounge and dining room, checkered kitchen, bathroom, Room 12, storeroom, office, stairs and terrace — find the gate key, collect 5 hidden journal pages, and escape before 13:00.'},
-  chips:{id:['3 GEMBOK KAMAR 13','RUMAH LUAS · 8 RUANG','KORIDOR + GERBANG','KEYPAD + BRANKAS DIAL','FPP · TANGAN + SENTER 🔦','SAVE OTOMATIS','BISA DI-INSTALL'],
-         en:['ROOM 13 · 3 LOCKS','SPACIOUS HOUSE · 8 ROOMS','CORRIDOR + FRONT GATE','KEYPAD + DIAL SAFE','FPP · HAND + FLASHLIGHT 🔦','AUTO-SAVE','INSTALLABLE']},
+  chips:{id:['GRAFIK RASA UNITY','LIGHTING SINEMATIK','PHYSICS BENDA HIDUP','3 GEMBOK + RUMAH LUAS','FPP · TANGAN + SENTER 🔦','SAVE OTOMATIS','BISA DI-INSTALL'],
+         en:['UNITY-FEEL GRAPHICS','CINEMATIC LIGHTING','LIVING PROP PHYSICS','3 LOCKS + SPACIOUS HOUSE','FPP · HAND + FLASHLIGHT 🔦','AUTO-SAVE','INSTALLABLE']},
   start:{id:'▶ MULAI KABUR',en:'▶ START ESCAPE'}, how:{id:'CARA BERMAIN',en:'HOW TO PLAY'},
   kpTitle:{id:'KEYPAD PINTU',en:'DOOR KEYPAD'},
   kpSub:{id:'Empat angka. Cermin mengingat tahunnya…',en:'Four digits. The mirror remembers the year…'},
@@ -1486,6 +1513,21 @@ const AudioSys = {
       this.master = this.ctx.createGain();
       this.master.gain.value = this.muted ? 0 : 1.25;
       this.master.connect(this.comp).connect(this.ctx.destination);
+      /* Reverb ruang losmen (impulse response dibuat prosedural):
+         gema kayu/beton 1,7 dtk, wet rendah supaya suara tetap jelas.
+         Semua efek mengirim sebagian ke sini = rasa ruang 3D. */
+      try{
+        const irLen=Math.floor(this.ctx.sampleRate*1.7);
+        const ir=this.ctx.createBuffer(2,irLen,this.ctx.sampleRate);
+        for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch);
+          for(let i=0;i<irLen;i++)
+            d[i]=(Math.random()*2-1)*Math.pow(1-i/irLen,2.6)*0.5; }
+        this.verb=this.ctx.createConvolver(); this.verb.buffer=ir;
+        this.verbGain=this.ctx.createGain(); this.verbGain.gain.value=0.16;
+        this.verb.connect(this.verbGain).connect(this.master);
+        this.verbSend=this.ctx.createGain(); this.verbSend.gain.value=1;
+        this.verbSend.connect(this.verb);
+      }catch(e){ this.verbSend=null; }
       const len = this.ctx.sampleRate*2, buf = this.ctx.createBuffer(1,len,this.ctx.sampleRate);
       const d = buf.getChannelData(0); let last = 0;
       for(let i=0;i<len;i++){ const w = Math.random()*2-1; last = (last+0.03*w)/1.03; d[i] = last*3.2; }
@@ -1503,15 +1545,39 @@ const AudioSys = {
       this.ambGain.gain.setTargetAtTime(
         this.muted?0:this.ambLevel*this.ambScale(),this.ctx.currentTime,tc||1.0);
   },
-  tone(freq,dur,type,vol,slideTo){
+  /* Posisi suara 3D sederhana: pan dari sudut relatif ke arah hadap,
+     volume dari jarak. Dipakai langkah, benda physics, jam, derit. */
+  spatial(x,z){
+    if(typeof player==='undefined') return {pan:0,vol:1,dist:0};
+    const dx=x-player.pos.x, dz=z-player.pos.z;
+    const dist=Math.hypot(dx,dz);
+    const ang=Math.atan2(dx,-dz)-player.yaw;
+    const pan=Math.max(-0.9,Math.min(0.9,Math.sin(ang)));
+    const vol=1/(1+dist*0.55);
+    return {pan,vol,dist};
+  },
+  route(node,pan,wet){
+    let dest=node;
+    if(this.ctx&&this.ctx.createStereoPanner&&pan){
+      const p=this.ctx.createStereoPanner(); p.pan.value=pan;
+      node.connect(p); dest=p;
+    }
+    dest.connect(this.out());
+    if(this.verbSend&&wet!==0){
+      const send=this.ctx.createGain(); send.gain.value=(wet==null?0.5:wet);
+      dest.connect(send).connect(this.verbSend);
+    }
+    return dest;
+  },
+  tone(freq,dur,type,vol,slideTo,pan){
     if(!this.ctx||this.muted) return;
     const t=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain();
     o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
     if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
     g.gain.setValueAtTime(vol||0.12,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g).connect(this.out()); o.start(t); o.stop(t+dur+0.02);
+    o.connect(g); this.route(g,pan||0,0.45); o.start(t); o.stop(t+dur+0.02);
   },
-  noiseBurst(dur,freq,vol){
+  noiseBurst(dur,freq,vol,pan){
     if(!this.ctx||this.muted) return;
     const t=this.ctx.currentTime, len=Math.floor(this.ctx.sampleRate*dur);
     const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate), d=buf.getChannelData(0);
@@ -1519,7 +1585,51 @@ const AudioSys = {
     const src=this.ctx.createBufferSource(); src.buffer=buf;
     const f=this.ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq;
     const g=this.ctx.createGain(); g.gain.value=vol;
-    src.connect(f).connect(g).connect(this.out()); src.start(t);
+    src.connect(f).connect(g); this.route(g,pan||0,0.4); src.start(t);
+  },
+  /* Langkah kaki FPP: permukaan beda bunyi (kayu Kamar 13, beton rumah,
+     karpet koridor), pan bergantian kiri-kanan mengikuti ayunan badan. */
+  step(surface,side,speedF){
+    if(!this.ctx||this.muted) return false;
+    const v=0.10+0.10*Math.min(1,speedF||0.6), pan=(side?0.16:-0.16);
+    if(surface==='rug'){ this.noiseBurst(0.09,420,v*0.7,pan); }
+    else if(surface==='concrete'){
+      this.noiseBurst(0.07,1500,v*0.85,pan);
+      this.tone(96,0.09,'sine',v*0.8,62,pan);
+    }else{ // kayu berderit tipis
+      this.noiseBurst(0.08,760,v,pan);
+      this.tone(150+Math.random()*40,0.12,'sine',v*0.9,88,pan);
+      if(Math.random()<0.3) this.tone(320+Math.random()*160,0.16,'sawtooth',v*0.10,210,pan);
+    }
+    return true;
+  },
+  /* Bunyi benda physics terdorong/jatuh, spasial dari posisi benda. */
+  propHit(kind,x,z,strength){
+    if(!this.ctx||this.muted) return false;
+    const sp=this.spatial(x,z), v=Math.min(1,strength||0.5)*sp.vol;
+    if(v<0.03) return true;
+    if(kind==='glass'){
+      this.tone(2100+Math.random()*700,0.22,'sine',0.16*v,null,sp.pan);
+      this.tone(3300+Math.random()*600,0.14,'sine',0.09*v,null,sp.pan);
+      this.noiseBurst(0.05,4200,0.12*v,sp.pan);
+    }else if(kind==='metal'){
+      this.tone(880+Math.random()*240,0.28,'triangle',0.15*v,null,sp.pan);
+      this.noiseBurst(0.06,2600,0.13*v,sp.pan);
+    }else if(kind==='wood'){
+      this.tone(190+Math.random()*50,0.16,'sine',0.30*v,96,sp.pan);
+      this.noiseBurst(0.07,640,0.20*v,sp.pan);
+    }else{
+      this.noiseBurst(0.10,480,0.20*v,sp.pan);
+      this.tone(120,0.12,'sine',0.18*v,74,sp.pan);
+    }
+    return true;
+  },
+  clockTick(x,z,hi){
+    if(!this.ctx||this.muted) return false;
+    const sp=this.spatial(x,z);
+    if(sp.dist>4.2) return true;
+    this.noiseBurst(0.03,hi?3200:2400,0.14*sp.vol,sp.pan);
+    return true;
   },
   click(){ this.noiseBurst(0.05,2400,0.17); },
   beep(ok){ this.tone(ok?1180:220, ok?0.12:0.22,'square',0.085); },
@@ -2172,14 +2282,17 @@ function applyPerfLevel(){
   renderer.setPixelRatio(perfPixelRatio());
   renderer.setSize(viewW(),viewH(),false);
   const eco=PERF.level>=4, mid=PERF.level>=3;
-  // shadow map mati selalu: di losmen gelap + senter tanpa shadow,
-  // bayangan bulan nyaris tak terlihat tapi render ulang scene mahal
+  // shadow map mati selalu: bayangan diganti baked contact shadow +
+  // light pool (rasa Unity, nol render ulang scene). HD tetap.
   if(typeof moon!=='undefined') moon.castShadow=false;
   if(R.dust) R.dust.visible=!mid;
   if(R.corridorDust) R.corridorDust.visible=!mid;
   if(R.rain) R.rain.visible=!eco;
-  scene.fog.far=eco?20:26;
-  document.body.classList.toggle('eco',mid);
+  if(R.beamDust) R.beamDust.visible=!mid;
+  if(R.flashCone) R.flashCone.visible=!eco&&typeof S!=='undefined'&&S.mode==='play';
+  scene.fog.far=eco?19:24;
+  document.body.classList.toggle('eco',eco);
+  document.body.classList.toggle('mid',mid);
 }
 function setPerfLevel(lv){
   lv=Math.max(PERF.minLevel,Math.min(PERF.steps.length-1,lv));
@@ -2214,8 +2327,32 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.34;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x060b07);
-scene.fog = new THREE.Fog(0x0b100b, 8.5, 26);
+scene.background = new THREE.Color(0x050a07);
+scene.fog = new THREE.Fog(0x0a120c, 7.5, 24);
+/* IBL prosedural (image-based lighting ala Unity): gradien ruangan
+   hangat-kehijauan sebagai environment map, intensitas rendah per
+   material. Logam kuningan/baja jadi memantulkan ruangan, permukaan
+   kasar dapat ambient lembut — tanpa file HDRI, tanpa biaya frame. */
+(function buildEnvironment(){
+  try{
+    const c=document.createElement('canvas'); c.width=256; c.height=128;
+    const g=c.getContext('2d');
+    const gr=g.createLinearGradient(0,0,0,128);
+    gr.addColorStop(0,'#5a6a58'); gr.addColorStop(0.42,'#8a7a52');
+    gr.addColorStop(0.55,'#4a3a22'); gr.addColorStop(1,'#14100a');
+    g.fillStyle=gr; g.fillRect(0,0,256,128);
+    const win=g.createRadialGradient(52,46,2,52,46,42);
+    win.addColorStop(0,'rgba(220,235,255,0.95)'); win.addColorStop(1,'rgba(220,235,255,0)');
+    g.fillStyle=win; g.fillRect(0,0,120,100);
+    const lamp=g.createRadialGradient(188,58,2,188,58,36);
+    lamp.addColorStop(0,'rgba(255,205,130,0.95)'); lamp.addColorStop(1,'rgba(255,205,130,0)');
+    g.fillStyle=lamp; g.fillRect(140,10,110,100);
+    const tex=new THREE.CanvasTexture(c);
+    tex.mapping=THREE.EquirectangularReflectionMapping;
+    tex.colorSpace=THREE.SRGBColorSpace;
+    scene.environment=tex;
+  }catch(e){/* IBL opsional */}
+})();
 const camera = new THREE.PerspectiveCamera(68, 1, 0.08, 27);
 scene.add(camera); // first-person hand + flashlight viewmodel hangs off the camera
 const player = { pos:new THREE.Vector3(-0.95,1.58,0.45), yaw:0.02, pitch:-0.05, bob:0, vx:0, vz:0 };
@@ -2225,18 +2362,45 @@ const _camDir=new THREE.Vector3(), _camTarget=new THREE.Vector3();
 /* Kamera FIRST-PERSON: mata karakter di ketinggian 1,58 m, head-bob
    halus mengikuti langkah + goyang roll tipis. Menu awal kamera
    sinematik di titik yang sama di dalam Kamar 13 (tanpa tangan). */
+let camLean=0, camFovKick=0;
 function applyCamera(){
   const title=typeof S==='undefined'||S.mode!=='play';
   const ex=title?-0.95:player.pos.x, ez=title?1.9:player.pos.z;
+  const t=(typeof S!=='undefined')?S.t:0;
+  const breath=(!title&&!reducedMotion&&bobAmp<0.25)
+    ?Math.sin(t*1.45)*0.006*(1-bobAmp*3>0?1-bobAmp*3:0):0;
   const bobY=title?Math.sin(player.bob)*0.012
-    :Math.sin(player.bob*2)*0.034*bobAmp;
-  camera.position.set(ex,1.58+bobY,ez);
+    :Math.sin(player.bob*2)*0.034*bobAmp+breath;
+  // geseran lateral halus mengikuti langkah (badan tidak kaku di rel)
+  const swayX=title?0:Math.cos(player.bob)*0.016*bobAmp;
+  camera.position.set(
+    ex+Math.cos(player.yaw)*swayX,1.58+bobY,ez+Math.sin(player.yaw)*swayX);
   _camDir.set(
     Math.sin(player.yaw)*Math.cos(player.pitch),
     Math.sin(player.pitch),
     -Math.cos(player.yaw)*Math.cos(player.pitch));
   camera.lookAt(_camTarget.copy(camera.position).add(_camDir));
-  if(!title&&bobAmp>0.01) camera.rotation.z+=Math.cos(player.bob*2)*0.011*bobAmp;
+  if(title&&camFovKick!==0){
+    camFovKick=0;
+    camera.fov=camera.aspect<0.8?76:(camera.aspect>1.7?70:67);
+    camera.updateProjectionMatrix();
+  }
+  if(!title){
+    // lean: badan miring tipis saat strafe / belok, seperti FPP Unity
+    const latV=player.vx*Math.cos(player.yaw)+player.vz*Math.sin(player.yaw);
+    const leanTarget=reducedMotion?0:Math.max(-0.035,Math.min(0.035,-latV*0.022));
+    camLean+=(leanTarget-camLean)*0.08;
+    camera.rotation.z+=camLean;
+    if(bobAmp>0.01) camera.rotation.z+=Math.cos(player.bob*2)*0.011*bobAmp;
+    // FOV kick halus mengikuti kecepatan (rasa jog, bukan zoom kasar)
+    const spd=Math.hypot(player.vx,player.vz);
+    const fovTarget=reducedMotion?0:Math.min(3.2,spd*1.5);
+    camFovKick+=(fovTarget-camFovKick)*0.05;
+    const baseFov=camera.aspect<0.8?76:(camera.aspect>1.7?70:67);
+    if(Math.abs(camera.fov-(baseFov+camFovKick))>0.05){
+      camera.fov=baseFov+camFovKick; camera.updateProjectionMatrix();
+    }
+  }
 }
 /* Portrait fallback: game diputar 90deg via CSS (body.rotated), jadi semua
    koordinat sentuh dikonversi ke koordinat game lewat toGame(). */
@@ -2297,13 +2461,88 @@ scene.add(lampLight);
 const doorGlow = new THREE.PointLight(0xffe2a8, 0, 4, 1.8);
 doorGlow.position.set(3.05,1.3,-1.05); doorGlow.visible=false; scene.add(doorGlow);
 
+/* ===== MATERIAL PBR PROSEDURAL (normal + roughness map) =====
+   Heightfield digambar di canvas lalu diturunkan jadi normal map
+   (Sobel) + roughness map. Cahaya senter/lampu jadi menangkap tekstur
+   plester, serat kayu, dan beton basah seperti material Unity —
+   sekali buat di awal, nol biaya per frame. */
+function makeSurfaceMaps(kind,repeat){
+  const N=256, hc=document.createElement('canvas'); hc.width=hc.height=N;
+  const g=hc.getContext('2d');
+  g.fillStyle='#808080'; g.fillRect(0,0,N,N);
+  seed(kind==='wood'?41:kind==='floor'?42:kind==='concrete'?43:44);
+  if(kind==='wood'||kind==='floor'){
+    for(let i=0;i<130;i++){ const x=rnd()*N;
+      g.strokeStyle='rgba('+(rnd()<0.5?'40,40,40':'215,215,215')+','+(0.16+rnd()*0.3)+')';
+      g.lineWidth=0.8+rnd()*2.2; g.beginPath(); g.moveTo(x,0);
+      g.quadraticCurveTo(x+(rnd()-.5)*16,N/2,x+(rnd()-.5)*10,N); g.stroke(); }
+    if(kind==='floor') for(let r=0;r<=6;r++){
+      g.fillStyle='rgba(20,20,20,0.9)'; g.fillRect(0,r*N/6-2,N,4); }
+  }else{
+    for(let i=0;i<5200;i++){ const v=70+rnd()*120|0;
+      g.fillStyle='rgba('+v+','+v+','+v+','+(0.2+rnd()*0.4)+')';
+      g.fillRect(rnd()*N,rnd()*N,1.6+rnd()*2.6,1.6+rnd()*2.6); }
+    for(let i=0;i<42;i++){ const x=rnd()*N,y=rnd()*N,r=8+rnd()*44;
+      const rg=g.createRadialGradient(x,y,1,x,y,r);
+      const dk=rnd()<0.6;
+      rg.addColorStop(0,dk?'rgba(52,52,52,0.5)':'rgba(205,205,205,0.42)');
+      rg.addColorStop(1,'rgba(128,128,128,0)');
+      g.fillStyle=rg; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+    if(kind==='concrete'){ g.strokeStyle='rgba(30,30,30,0.9)'; g.lineWidth=5;
+      g.strokeRect(0,0,N,N);
+      g.beginPath(); g.moveTo(N/2,0); g.lineTo(N/2,N);
+      g.moveTo(0,N/2); g.lineTo(N,N/2); g.stroke(); }
+  }
+  const src=g.getImageData(0,0,N,N).data;
+  const hgt=(x,y)=>src[(((y+N)%N)*N+((x+N)%N))*4]/255;
+  const nc=document.createElement('canvas'); nc.width=nc.height=N;
+  const ng=nc.getContext('2d'), nimg=ng.createImageData(N,N);
+  const rc=document.createElement('canvas'); rc.width=rc.height=N;
+  const rg2=rc.getContext('2d'), rimg=rg2.createImageData(N,N);
+  const strength=kind==='plaster'?1.5:2.1;
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const dx=(hgt(x-1,y)-hgt(x+1,y))*strength;
+    const dy=(hgt(x,y-1)-hgt(x,y+1))*strength;
+    const inv=1/Math.hypot(dx,dy,1), i=(y*N+x)*4;
+    nimg.data[i]=(dx*inv*0.5+0.5)*255;
+    nimg.data[i+1]=(dy*inv*0.5+0.5)*255;
+    nimg.data[i+2]=(inv*0.5+0.5)*255; nimg.data[i+3]=255;
+    // area gelap/lembap = lebih licin (roughness rendah), terang = kasar
+    const rough=kind==='floor' ? 150+hgt(x,y)*95
+      : kind==='concrete' ? 105+hgt(x,y)*135
+      : 165+hgt(x,y)*80;
+    rimg.data[i]=rimg.data[i+1]=rimg.data[i+2]=Math.min(255,rough);
+    rimg.data[i+3]=255;
+  }
+  ng.putImageData(nimg,0,0); rg2.putImageData(rimg,0,0);
+  const mk=cv=>{ const t=new THREE.CanvasTexture(cv);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    if(repeat) t.repeat.set(repeat[0],repeat[1]);
+    t.anisotropy=8; return t; };
+  return {normalMap:mk(nc),roughnessMap:mk(rc)};
+}
+const surfWall=makeSurfaceMaps('plaster',[3,1.4]);
+const surfFloor=makeSurfaceMaps('floor',[2.4,2]);
+const surfConcrete=makeSurfaceMaps('concrete',[7,8]);
+const surfCeil=makeSurfaceMaps('plaster',[5,5]);
+const surfWood=makeSurfaceMaps('wood',[1,1]);
 /* material helpers */
 const M = {
-  wall:new THREE.MeshStandardMaterial({map:texWall,roughness:.96}),
-  floor:new THREE.MeshStandardMaterial({map:texFloor,roughness:.42,metalness:.04}),
-  concrete:new THREE.MeshStandardMaterial({map:texConcrete,roughness:.34,metalness:.05}),
-  ceil:new THREE.MeshStandardMaterial({map:texCeil,roughness:.97}),
-  wood:new THREE.MeshStandardMaterial({map:texWood,roughness:.8}),
+  wall:new THREE.MeshStandardMaterial({map:texWall,roughness:.96,
+    normalMap:surfWall.normalMap,normalScale:new THREE.Vector2(0.55,0.55),
+    roughnessMap:surfWall.roughnessMap,envMapIntensity:0.22}),
+  floor:new THREE.MeshStandardMaterial({map:texFloor,roughness:1,metalness:0,
+    normalMap:surfFloor.normalMap,normalScale:new THREE.Vector2(0.32,0.32),
+    roughnessMap:surfFloor.roughnessMap,envMapIntensity:0.16}),
+  concrete:new THREE.MeshStandardMaterial({map:texConcrete,roughness:.95,metalness:0,
+    normalMap:surfConcrete.normalMap,normalScale:new THREE.Vector2(0.45,0.45),
+    roughnessMap:surfConcrete.roughnessMap,envMapIntensity:0.28}),
+  ceil:new THREE.MeshStandardMaterial({map:texCeil,roughness:.97,
+    normalMap:surfCeil.normalMap,normalScale:new THREE.Vector2(0.4,0.4),
+    envMapIntensity:0.15}),
+  wood:new THREE.MeshStandardMaterial({map:texWood,roughness:.82,
+    normalMap:surfWood.normalMap,normalScale:new THREE.Vector2(0.6,0.6),
+    roughnessMap:surfWood.roughnessMap,envMapIntensity:0.3}),
   woodDark:new THREE.MeshStandardMaterial({color:0x3d2a14,roughness:.9}),
   woodMid:new THREE.MeshStandardMaterial({color:0x50371a,roughness:.86}),
   brass:new THREE.MeshStandardMaterial({color:0xc9a24d,roughness:.32,metalness:.85}),
@@ -2314,6 +2553,39 @@ const M = {
   cream:new THREE.MeshStandardMaterial({color:0xcfc4a4,roughness:.94}),
   red:new THREE.MeshStandardMaterial({color:0x562026,roughness:.92}),
 };
+[M.brass,M.brassBright,M.bronze].forEach(m=>m.envMapIntensity=1.15);
+[M.iron,M.steel].forEach(m=>m.envMapIntensity=0.9);
+[M.woodDark,M.woodMid,M.cream,M.red].forEach(m=>m.envMapIntensity=0.25);
+/* Bayangan kontak baked (pengganti shadow map): blob gelap lembut di
+   bawah perabot, menyatu dengan lantai. Nol biaya render ulang. */
+const texBlob=makeTex(128,128,(g,w,h)=>{
+  const rg=g.createRadialGradient(64,64,4,64,64,62);
+  rg.addColorStop(0,'rgba(0,0,0,0.62)'); rg.addColorStop(0.62,'rgba(0,0,0,0.34)');
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=rg; g.fillRect(0,0,w,h);
+});
+const blobMat=new THREE.MeshBasicMaterial({map:texBlob,transparent:true,
+  depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+function contactShadow(x,z,sx,sz,parent,opacity){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(sx,sz),opacity==null?blobMat:
+    new THREE.MeshBasicMaterial({map:texBlob,transparent:true,opacity,
+      depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  m.rotation.x=-Math.PI/2; m.position.set(x,0.02,z);
+  m.renderOrder=1; (parent||scene).add(m); return m;
+}
+/* Kolam cahaya baked di lantai bawah lampu: pijar hangat menyatu. */
+const poolMat=new THREE.MeshBasicMaterial({map:softDot,color:0xdcebc0,
+  transparent:true,opacity:0.13,depthWrite:false,blending:THREE.AdditiveBlending,
+  polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+function lightPool(x,z,r,color,opacity){
+  const m=new THREE.Mesh(new THREE.CircleGeometry(r,26),
+    new THREE.MeshBasicMaterial({map:softDot,color:color||0xdcebc0,
+      transparent:true,opacity:opacity==null?0.13:opacity,depthWrite:false,
+      blending:THREE.AdditiveBlending,polygonOffset:true,
+      polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  m.rotation.x=-Math.PI/2; m.position.set(x,0.022,z); m.renderOrder=1;
+  scene.add(m); return m;
+}
 function box(w,h,d,mat,x,y,z,parent){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
   m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true;
@@ -2366,6 +2638,15 @@ function buildShell(){
     new THREE.MeshStandardMaterial({map:texRug,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
   rug.rotation.x=-Math.PI/2; rug.rotation.z=0.02; rug.position.set(0.1,0.015,0.25);
   rug.receiveShadow=true; tag(rug,'rug'); scene.add(rug);
+  // bayangan kontak baked di bawah perabot Kamar 13
+  contactShadow(-2.75,0.55,1.9,3.0);   // ranjang
+  contactShadow(0.98,-2.28,2.2,1.25);  // meja + lampu
+  contactShadow(2.65,-2.15,1.3,1.3);   // brankas
+  contactShadow(3.1,0.95,1.15,1.7);    // gamelan
+  contactShadow(2.35,2.35,1.9,1.1);    // lemari
+  contactShadow(-0.72,-1.15,0.95,0.95);// kursi
+  contactShadow(-3.05,-1.15,0.95,0.95);// meja samping
+  lightPool(1.02,-2.1,1.5,0xffc98a,0.10); // kolam cahaya lampu meja
   // hanging dead bulb, swaying
   const bulbPivot=new THREE.Group(); bulbPivot.position.set(0.55,ROOM.h-0.14,-0.7); scene.add(bulbPivot);
   cyl(0.008,0.008,0.62,M.iron,0,-0.31,0,bulbPivot,8);
@@ -2470,6 +2751,20 @@ function buildWindow(){
   const rain=new THREE.Points(rgeo,new THREE.PointsMaterial({color:0xbfd8ff,size:0.035,
     map:softDot,transparent:true,opacity:0.65,depthWrite:false}));
   g.add(rain); R.rain=rain; R.rainPos=rp;
+  // berkas cahaya bulan miring masuk jendela, debu menari di dalamnya
+  const shaftMat=new THREE.MeshBasicMaterial({color:0xa9c6e8,transparent:true,
+    opacity:0.055,depthWrite:false,blending:THREE.AdditiveBlending,
+    side:THREE.DoubleSide});
+  const shaft=new THREE.Mesh(new THREE.PlaneGeometry(1.25,3.4),shaftMat);
+  shaft.position.set(-2.15,1.15,-1.35);
+  shaft.rotation.set(0.92,0.18,0.12); shaft.renderOrder=4;
+  scene.add(shaft); R.moonShaft=shaft;
+  const shaft2=new THREE.Mesh(new THREE.PlaneGeometry(0.8,3.1),shaftMat.clone());
+  shaft2.material.opacity=0.04;
+  shaft2.position.set(-2.55,1.2,-1.45);
+  shaft2.rotation.set(0.92,-0.35,0.2); shaft2.renderOrder=4;
+  scene.add(shaft2); R.moonShaft2=shaft2;
+  lightPool(-2.1,-1.15,1.15,0xa9c6e8,0.09);
 }
 
 function buildPainting(){
@@ -3089,7 +3384,13 @@ function buildHouse(){
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xcfe0ae,
       transparent:true,opacity:0.30,depthWrite:false}));
     glow.scale.set(2.1,1.05,1); glow.position.set(x,3.62,z); scene.add(glow);
-    R.houseLights.push({light:p,base:i,mat:bulbMat,glow:glow,phase:li*1.73+0.6});
+    // kerucut volumetrik neon + kolam cahaya di lantai (baked, hemat)
+    const cone=new THREE.Mesh(new THREE.CylinderGeometry(0.55,1.85,3.35,18,1,true),
+      new THREE.MeshBasicMaterial({color:0xcfe0ae,transparent:true,opacity:0.045,
+        depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+    cone.position.set(x,1.95,z); cone.renderOrder=4; scene.add(cone);
+    const pool=lightPool(x,z,2.15,0xdcebc0,0.11);
+    R.houseLights.push({light:p,base:i,mat:bulbMat,glow:glow,cone:cone,pool:pool,phase:li*1.73+0.6});
   });
   const porchLight=new THREE.PointLight(0xcfe0ff,11,9,1.7);
   porchLight.position.set(16.9,2.6,-1.0); scene.add(porchLight);
@@ -3253,6 +3554,7 @@ function buildHouse(){
     box(w,0.07,d,mat||M.wood,0,h||0.76,0,g);
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>
       box(0.08,h||0.76,0.08,M.woodDark,sx*(w/2-0.09),(h||0.76)/2,sz*(d/2-0.09),g));
+    contactShadow(x,z,w+0.55,d+0.55);
     collide(x-w/2+0.10,x+w/2-0.10,z-d/2+0.09,z+d/2-0.09); return g;
   }
   function chair(x,z,ry){
@@ -3261,6 +3563,7 @@ function buildHouse(){
     box(0.5,0.55,0.05,M.woodMid,0,0.78,-0.22,g);
     [[-0.2,-0.2],[0.2,-0.2],[-0.2,0.2],[0.2,0.2]].forEach(([dx,dz])=>
       box(0.06,0.47,0.06,M.woodDark,dx,0.24,dz,g));
+    contactShadow(x,z,0.85,0.85);
     collide(x-0.19,x+0.19,z-0.19,z+0.19);
     return g;
   }
@@ -3318,6 +3621,7 @@ function buildHouse(){
         (0.5+((i*37)%5)*0.09)*(s||1),Math.cos(i*2.4)*0.15*(s||1),g);
       leaf.scale.set(1,1.8,0.45); leaf.rotation.z=Math.sin(i*2.4)*0.65;
     }
+    contactShadow(x,z,0.75*(s||1),0.75*(s||1));
     collide(x-0.17,x+0.17,z-0.17,z+0.17); return g;
   }
   /* ---- koridor losmen: karpet panjang, lampu dinding, foto lama,
@@ -3433,6 +3737,7 @@ function buildHouse(){
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xc4dc9e,
       transparent:true,opacity:0.42,depthWrite:false}));
     glow.scale.set(0.95,0.95,1); glow.position.set(0,0.1,dir*0.32); g.add(glow);
+    lightPool(x,z+dir*0.55,0.95,0xd4e6ba,0.09);
     if(realLight){
       const p=new THREE.PointLight(0xd4e6ba,7,6.5,1.8);
       p.position.set(x,2.48,z+dir*0.42); scene.add(p);
@@ -4097,10 +4402,12 @@ function buildHand(){
   glow.scale.set(0.18,0.18,1); glow.position.z=-0.215; glow.renderOrder=26;
   torch.add(glow); R.handGlow=glow;
   // empat jari melingkari badan senter (busur torus di atas handle)
+  R.fingers=[];
   for(let i=0;i<4;i++){
     const f=new THREE.Mesh(new THREE.TorusGeometry(0.0305,0.0115,10,20,Math.PI*1.3),
       i%2?skinD:skin);
     f.position.set(0,0.012,-0.062+i*0.031); f.rotation.z=-0.42-i*0.05; add(f,26);
+    f.userData.baseRotZ=f.rotation.z; R.fingers.push(f);
     const tip=new THREE.Mesh(new THREE.SphereGeometry(0.0115,10,8),skin);
     tip.position.set(-0.028,-0.012,-0.062+i*0.031); add(tip,26);
   }
@@ -4116,7 +4423,49 @@ function buildHand(){
   R.handSpot=spot;
   const fillH=new THREE.PointLight(0xffd9a0,0.65,2.4,1.8);
   fillH.position.set(0.3,-0.28,-0.4); camera.add(fillH); R.handFill=fillH;
+  /* Kerucut volumetrik senter: shader gradien memudar ke ujung dan ke
+     tepi, aditif sangat tipis. Inilah yang bikin berkas terasa "ada
+     volumenya" seperti Unity, tanpa shadow/volumetric pass mahal. */
+  const coneMat=new THREE.ShaderMaterial({
+    uniforms:{uOpacity:{value:0.16},uColor:{value:new THREE.Color(0xffdfae)}},
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    side:THREE.FrontSide,
+    vertexShader:`
+      varying vec2 vUv; varying vec3 vPos;
+      void main(){ vUv=uv; vPos=position;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`
+      uniform float uOpacity; uniform vec3 uColor;
+      varying vec2 vUv; varying vec3 vPos;
+      void main(){
+        float along=1.0-vUv.y;                // 0 di lensa, 1 di ujung jauh
+        float fade=pow(1.0-along,2.3);
+        float edge=sin(vUv.x*3.14159);        // lembut di tepi siluet
+        float a=uOpacity*fade*(0.35+0.65*edge);
+        gl_FragColor=vec4(uColor,a);
+      }`,
+  });
+  const cone=new THREE.Mesh(new THREE.CylinderGeometry(0.045,2.7,5.6,24,1,true),coneMat);
+  cone.rotation.x=Math.PI/2;              // sumbu Y -> menghadap -Z
+  cone.position.set(0.16,-0.15,-3.15);
+  cone.renderOrder=8; cone.frustumCulled=false;
+  camera.add(cone); R.flashCone=cone; R.flashConeMat=coneMat;
+  // debu menari di dalam berkas senter (menempel kamera, selalu terlihat)
+  const BN=130, bp=new Float32Array(BN*3);
+  for(let i=0;i<BN;i++){
+    const d=0.35+Math.random()*4.6, r=0.05+d*0.24*Math.sqrt(Math.random());
+    const a=Math.random()*Math.PI*2;
+    bp[i*3]=0.16+Math.cos(a)*r; bp[i*3+1]=-0.15+Math.sin(a)*r*0.8; bp[i*3+2]=-d;
+  }
+  const bgeo=new THREE.BufferGeometry();
+  bgeo.setAttribute('position',new THREE.BufferAttribute(bp,3));
+  const beamDust=new THREE.Points(bgeo,new THREE.PointsMaterial({color:0xffe9c4,
+    size:0.016,map:softDot,transparent:true,opacity:0.5,depthWrite:false,
+    blending:THREE.AdditiveBlending}));
+  beamDust.renderOrder=9; beamDust.frustumCulled=false;
+  camera.add(beamDust); R.beamDust=beamDust; R.beamDustPos=bp;
   g.visible=false; spot.visible=false; fillH.visible=false;
+  cone.visible=false; beamDust.visible=false;
 }
 function updateHand(dt){
   const g=R.hand; if(!g) return;
@@ -4125,6 +4474,8 @@ function updateHand(dt){
   g.visible=playing;
   if(R.handSpot) R.handSpot.visible=playing;
   if(R.handFill) R.handFill.visible=playing;
+  if(R.flashCone) R.flashCone.visible=playing&&PERF.level<4;
+  if(R.beamDust) R.beamDust.visible=playing&&PERF.level<3;
   const speed=playing?Math.hypot(player.vx,player.vz):0;
   const ampTarget=(playing&&!reducedMotion)?Math.min(1,speed/1.55):0;
   bobAmp+=(ampTarget-bobAmp)*Math.min(1,dt*7);
@@ -4156,10 +4507,29 @@ function updateHand(dt){
     0.20-magnify*0.08+handLagYaw,
     0.05+Math.cos(player.bob)*0.045*bobAmp-strike*0.18);
   const lf=0.45+0.55*Horror.lightFactor;
-  if(R.handSpot) R.handSpot.intensity=(16+act*4)*lf;
+  // kedip listrik sangat halus: senter tua, bukan strobo
+  const flicker=reducedMotion?1:1+Math.sin(S.t*37.3)*0.012+Math.sin(S.t*13.7)*0.018;
+  if(R.handSpot) R.handSpot.intensity=(16+act*4)*lf*flicker;
   if(R.handFill) R.handFill.intensity=0.65*lf;
   if(R.handGlow) R.handGlow.material.opacity=(0.30+0.32*Horror.lightFactor+act*0.14);
   if(R.handLens) R.handLens.emissiveIntensity=0.7+2.1*Horror.lightFactor+act*0.5;
+  if(R.flashConeMat) R.flashConeMat.uniforms.uOpacity.value=
+    (0.045+0.04*Horror.lightFactor+act*0.015)*flicker;
+  if(R.beamDust&&R.beamDust.visible){
+    const bp=R.beamDustPos;
+    for(let i=0;i<bp.length;i+=3){
+      bp[i]+=Math.sin(S.t*0.7+i)*dt*0.02;
+      bp[i+1]-=dt*0.016;
+      if(bp[i+1]<-1.25) bp[i+1]=0.85;
+    }
+    R.beamDust.geometry.attributes.position.needsUpdate=true;
+    R.beamDust.material.opacity=0.22+0.34*Horror.lightFactor;
+  }
+  // jari menekuk mengikuti aksi: menggenggam lebih erat saat mendorong/memukul
+  if(R.fingers) R.fingers.forEach((f,i)=>{
+    f.rotation.z=f.userData.baseRotZ-(push*0.22+strike*0.3+reach*0.12)
+      +Math.sin(S.t*1.6+i*0.7)*0.012;
+  });
 }
 
 /* ================= INDIKATOR OBJEK =================
@@ -4418,6 +4788,9 @@ function animateGhost(fig){
   if(!fig||!fig.visible) return;
   const t=performance.now()/1000+fig.userData.phase;
   fig.material.uniforms.uTime.value=t;
+  // kepala/badan miring sangat perlahan, tidak wajar seperti manusia
+  if(fig!==R.mirrorFig)
+    fig.rotation.z=Math.sin(t*0.55)*0.045+Math.sin(t*1.7)*0.012;
   const mist=fig.userData.mist;
   if(mist){
     const arr=mist.geometry.attributes.position.array, base=mist.userData.base;
@@ -4708,9 +5081,206 @@ function updateHorror(dt){
   if(dEl&&Horror._dOp!==dOp){ Horror._dOp=dOp; dEl.style.opacity=String(dOp); }
 }
 
+
+/* ================= PHYSICS BENDA HIDUP (rasa Unity) =================
+   Botol, kaleng, buku, kotak kayu, guci kecil di tepi ruangan bisa
+   terdorong badan pemain, meluncur dengan gesekan, memantul dinding/
+   perabot, saling bertabrakan, berputar, terguling, dan yang bertumpuk
+   bisa jatuh. Bunyinya spasial sesuai bahan. Benda-benda ini TIDAK
+   punya collider misi dan ditaruh di tepi: jalur jalan selalu lega,
+   tidak pernah menghalangi meja/kursi/pintu. */
+const PhysicsProps=[];
+function buildPhysicsProps(){
+  const glassMat=new THREE.MeshStandardMaterial({color:0x2e5a3a,roughness:.12,
+    metalness:.1,transparent:true,opacity:.88,envMapIntensity:1.1});
+  const glassAmber=new THREE.MeshStandardMaterial({color:0x6e4218,roughness:.14,
+    metalness:.1,transparent:true,opacity:.9,envMapIntensity:1.1});
+  const canMat=new THREE.MeshStandardMaterial({color:0x9aa4ae,roughness:.3,
+    metalness:.9,envMapIntensity:1.0});
+  const canRed=new THREE.MeshStandardMaterial({color:0x8a2f36,roughness:.42,metalness:.55});
+  const crateMat=new THREE.MeshStandardMaterial({map:texWood,roughness:.88,
+    normalMap:surfWood.normalMap,normalScale:new THREE.Vector2(0.6,0.6)});
+  const clayMat=new THREE.MeshStandardMaterial({color:0x8a4a2a,roughness:.92});
+  function makeProp(kind,x,z,y){
+    const g=new THREE.Group(); g.position.set(x,y||0,z); scene.add(g);
+    let r=0.14,restY=0,mass=1,sound='wood';
+    if(kind==='bottle'){
+      const mat=Math.random()<0.5?glassMat:glassAmber;
+      cyl(0.052,0.056,0.24,mat,0,0.12,0,g,14);
+      cyl(0.018,0.045,0.11,mat,0,0.29,0,g,12);
+      cyl(0.02,0.02,0.03,M.cream,0,0.355,0,g,10);
+      r=0.075; mass=0.55; sound='glass';
+    }else if(kind==='can'){
+      cyl(0.055,0.055,0.15,Math.random()<0.5?canMat:canRed,0,0.075,0,g,16);
+      cyl(0.057,0.057,0.018,canMat,0,0.145,0,g,16);
+      r=0.07; mass=0.4; sound='metal';
+    }else if(kind==='book'){
+      const cols=[0x7a2a30,0x274b63,0x3f6b35,0x5d3a6e];
+      box(0.24,0.045,0.17,new THREE.MeshStandardMaterial({
+        color:cols[PhysicsProps.length%4],roughness:.85}),0,0.023,0,g);
+      box(0.22,0.036,0.155,M.cream,0.006,0.023,0,g);
+      r=0.13; mass=0.7; sound='soft';
+    }else if(kind==='crate'){
+      box(0.42,0.42,0.42,crateMat,0,0.21,0,g);
+      [[0,0.4],[0,0.03]].forEach(([dx,dy])=>{
+        box(0.45,0.06,0.45,M.woodDark,dx,dy,0,g); });
+      box(0.45,0.07,0.07,M.woodDark,0,0.21,0.2,g);
+      box(0.45,0.07,0.07,M.woodDark,0,0.21,-0.2,g);
+      r=0.27; mass=2.4; sound='wood';
+    }else{ // guci tanah liat
+      cyl(0.085,0.055,0.2,clayMat,0,0.1,0,g,16);
+      cyl(0.06,0.085,0.07,clayMat,0,0.23,0,g,16);
+      r=0.1; mass=0.9; sound='soft';
+    }
+    g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=true; } });
+    const blob=contactShadow(x,z,r*3.1,r*3.1);
+    const prop={kind,mesh:g,blob,x,z,y:y||0,home:{x,z,y:y||0,ry:g.rotation.y},
+      vx:0,vz:0,vy:0,ry:Math.random()*Math.PI*2,vr:0,tilt:0,tiltV:0,
+      r,restY,mass,sound,lastHit:0,support:null};
+    g.rotation.y=prop.ry; prop.home.ry=prop.ry;
+    PhysicsProps.push(prop);
+    return prop;
+  }
+  // Kamar 13 (tepi, jauh dari jalur pintu)
+  makeProp('bottle',-3.08,2.02); makeProp('book',0.25,2.32);
+  makeProp('crate',-0.25,-2.28); makeProp('can',2.95,1.95);
+  // koridor (menempel dinding utara/selatan, tengah selalu lega)
+  makeProp('bottle',5.05,-2.38); makeProp('can',8.65,0.38);
+  makeProp('book',11.25,-2.42); makeProp('crate',14.55,0.32);
+  makeProp('bottle',12.95,-2.45); makeProp('guci',4.15,0.42);
+  // ruangan-ruangan (sudut/tepi)
+  makeProp('can',4.15,3.35); makeProp('book',8.95,6.25);
+  makeProp('crate',15.25,6.05); makeProp('bottle',10.25,6.28);
+  makeProp('book',4.15,-7.55); makeProp('can',9.05,-3.45);
+  makeProp('bottle',15.25,-7.55); makeProp('guci',13.05,-3.4);
+  // tumpukan kotak di gudang: yang atas jatuh kalau bawahnya terdorong
+  const lower=makeProp('crate',11.55,-7.55);
+  const upper=makeProp('crate',11.58,-7.52,0.44);
+  upper.support=lower; upper.restY=0.44;
+  R.physicsProps=PhysicsProps;
+}
+function resetPhysicsProps(){
+  PhysicsProps.forEach(pr=>{
+    pr.x=pr.home.x; pr.z=pr.home.z; pr.y=pr.home.y;
+    pr.vx=pr.vz=pr.vy=pr.vr=0; pr.tilt=0; pr.tiltV=0; pr.ry=pr.home.ry;
+    pr.restY=pr.support?0.44:0;
+    pr.mesh.position.set(pr.x,pr.y,pr.z);
+    pr.mesh.rotation.set(0,pr.ry,0);
+    if(pr.blob) pr.blob.position.set(pr.x,0.02,pr.z);
+  });
+}
+let _physNavCache=null,_physNavKey='';
+function updatePhysicsProps(dt){
+  if(!PhysicsProps.length||S.mode!=='play'||S.overlay) return;
+  const navKey=['door13Open','dapurOpen','tamuOpen','kamar12Open',
+    'gudangOpen','kantorOpen','gateOpen'].map(k=>S.flags[k]?1:0).join('');
+  if(navKey!==_physNavKey){ _physNavKey=navKey; _physNavCache=navSets(S.flags); }
+  const {walk,blocked}=_physNavCache;
+  const inWalk=(x,z)=>walk.some(r=>x>=r.x1-0.05&&x<=r.x2+0.05&&z>=r.z1-0.05&&z<=r.z2+0.05);
+  const now=S.t;
+  for(const pr of PhysicsProps){
+    // dorongan badan pemain
+    const dx=pr.x-player.pos.x, dz=pr.z-player.pos.z;
+    const dist=Math.hypot(dx,dz), touch=pr.r+0.26;
+    if(dist<touch&&dist>0.001&&pr.y<0.5){
+      const nx=dx/dist, nz=dz/dist;
+      const push=(touch-dist)*3.2;
+      const pvx=player.vx, pvz=player.vz;
+      const along=Math.max(0,pvx*nx+pvz*nz);
+      pr.vx+=(nx*(push+along*1.15))/pr.mass*dt*8;
+      pr.vz+=(nz*(push+along*1.15))/pr.mass*dt*8;
+      pr.vr+=(Math.random()-0.5)*along*1.6/pr.mass;
+      if(along>0.55&&now-pr.lastHit>0.22){
+        pr.lastHit=now;
+        AudioSys.propHit(pr.sound,pr.x,pr.z,Math.min(1,along/1.7));
+      }
+      pr.x=player.pos.x+nx*touch; pr.z=player.pos.z+nz*touch;
+    }
+    // tumpukan: penopang bergeser -> yang atas kehilangan pijakan
+    if(pr.support&&pr.restY>0){
+      const moved=Math.hypot(pr.support.x-pr.home.x,pr.support.z-pr.home.z);
+      if(moved>0.16){ pr.restY=0; pr.vx+=pr.support.vx*0.7+0.25; pr.vz+=pr.support.vz*0.7; }
+    }
+    // gravitasi + jatuh
+    if(pr.y>pr.restY+0.001||pr.vy<0){
+      pr.vy-=7.5*dt; pr.y+=pr.vy*dt;
+      if(pr.y<=pr.restY){
+        pr.y=pr.restY;
+        if(pr.vy<-0.7&&now-pr.lastHit>0.15){
+          pr.lastHit=now;
+          AudioSys.propHit(pr.sound,pr.x,pr.z,Math.min(1,-pr.vy/2.4));
+        }
+        pr.vy=pr.vy<-1.1?-pr.vy*0.22:0; // memantul kecil
+        pr.tiltV+=(Math.random()-0.5)*1.4;
+      }
+    }
+    // gesekan lantai + putaran
+    const fr=Math.exp(-dt*(pr.kind==='crate'?3.4:1.9));
+    pr.vx*=fr; pr.vz*=fr; pr.vr*=Math.exp(-dt*2.6);
+    if(Math.hypot(pr.vx,pr.vz)<0.012){ pr.vx=0; pr.vz=0; }
+    const ox=pr.x, oz=pr.z;
+    pr.x+=pr.vx*dt; pr.z+=pr.vz*dt; pr.ry+=pr.vr*dt;
+    // tabrakan dinding/perabot: lingkaran vs rect, pantul teredam
+    for(const c of blocked){
+      const cx=Math.max(c.x1,Math.min(c.x2,pr.x));
+      const cz=Math.max(c.z1,Math.min(c.z2,pr.z));
+      const ddx=pr.x-cx, ddz=pr.z-cz, dd=Math.hypot(ddx,ddz);
+      if(dd<pr.r){
+        let nx,nz;
+        if(dd>0.001){ nx=ddx/dd; nz=ddz/dd; }
+        else{ nx=pr.x-(c.x1+c.x2)/2>0?1:-1; nz=0; }
+        pr.x=cx+nx*pr.r; pr.z=cz+nz*pr.r;
+        const vn=pr.vx*nx+pr.vz*nz;
+        if(vn<0){
+          pr.vx-=1.45*vn*nx; pr.vz-=1.45*vn*nz;
+          pr.vr+=(Math.random()-0.5)*Math.abs(vn)*2.2;
+          if(Math.abs(vn)>0.5&&now-pr.lastHit>0.2){
+            pr.lastHit=now;
+            AudioSys.propHit(pr.sound,pr.x,pr.z,Math.min(1,Math.abs(vn)/1.8));
+          }
+        }
+      }
+    }
+    if(!inWalk(pr.x,pr.z)){ pr.x=ox; pr.z=oz; pr.vx*=-0.35; pr.vz*=-0.35; }
+    // goyang/terguling: botol & kaleng miring saat meluncur kencang
+    const speed=Math.hypot(pr.vx,pr.vz);
+    const tiltTarget=(pr.kind==='bottle'||pr.kind==='can'||pr.kind==='guci')
+      ?Math.min(0.5,speed*0.22):Math.min(0.08,speed*0.04);
+    pr.tiltV+=((tiltTarget-pr.tilt)*26-pr.tiltV*7)*dt; // pegas teredam
+    pr.tilt+=pr.tiltV*dt;
+    pr.mesh.position.set(pr.x,pr.y,pr.z);
+    pr.mesh.rotation.set(pr.tilt*0.7,pr.ry,pr.tilt);
+    if(pr.blob){
+      pr.blob.position.set(pr.x,0.02,pr.z);
+      const bs=1+pr.y*0.35; pr.blob.scale.set(bs,bs,1);
+    }
+  }
+  // tabrakan antar-benda
+  for(let i=0;i<PhysicsProps.length;i++) for(let j=i+1;j<PhysicsProps.length;j++){
+    const a=PhysicsProps[i], b=PhysicsProps[j];
+    if(Math.abs(a.y-b.y)>0.4) continue;
+    const dx=b.x-a.x, dz=b.z-a.z, dist=Math.hypot(dx,dz), min=a.r+b.r;
+    if(dist<min&&dist>0.001){
+      const nx=dx/dist, nz=dz/dist, overlap=(min-dist)/2;
+      a.x-=nx*overlap; a.z-=nz*overlap;
+      b.x+=nx*overlap; b.z+=nz*overlap;
+      const rel=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;
+      if(rel<0){
+        const imp=-rel*0.72;
+        a.vx-=nx*imp/Math.max(0.5,a.mass); a.vz-=nz*imp/Math.max(0.5,a.mass);
+        b.vx+=nx*imp/Math.max(0.5,b.mass); b.vz+=nz*imp/Math.max(0.5,b.mass);
+        if(Math.abs(rel)>0.45&&now-a.lastHit>0.25){
+          a.lastHit=now; AudioSys.propHit(a.sound,a.x,a.z,Math.min(1,Math.abs(rel)/1.6));
+        }
+      }
+    }
+  }
+}
+
 buildShell(); buildWindow(); buildPainting(); buildClock();
 buildMirrorCalendar(); buildDoor(); buildDesk(); buildSafe();
 buildGamelan(); buildBedChairProps(); buildHouse(); buildHand(); buildIndicators(); buildHorror(); resetHorror();
+buildPhysicsProps();
 updateClockHands(); applyCamera();
 /* Lampu ruangan jauh dimatikan: forward renderer menghitung semua lampu
    aktif di tiap piksel, jadi belasan point light = HP panas. Yang dekat
@@ -4718,10 +5288,14 @@ updateClockHands(); applyCamera();
 (function freezeStaticAndCollectProps(){
   const animated=new Set([R.flame,R.secHand,R.hourHand,R.minHand,R.safeDial,
     R.missionRing,R.missionBeam,R.shadowFig,R.mirrorFig,R.farFig,
-    R.crowbar,R.noteMesh,R.noteBurn].filter(Boolean));
+    R.crowbar,R.noteMesh,R.noteBurn,R.moonShaft,R.moonShaft2].filter(Boolean));
+  PhysicsProps.forEach(pr=>{ animated.add(pr.mesh); if(pr.blob) animated.add(pr.blob); });
   (R.curtains||[]).forEach(c=>animated.add(c));
   scene.updateMatrixWorld(true);
   scene.traverse(o=>{
+    if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial
+       &&o.material.envMapIntensity===1)
+      o.material.envMapIntensity=o.material.metalness>0.5?0.95:0.28;
     if(o.isMesh&&!animated.has(o)){
       let inHand=false, p=o;
       while(p){ if(p===R.hand){ inHand=true; break; } p=p.parent; }
@@ -4769,8 +5343,21 @@ function cullFarProps(){
 cullFarLights();
 applyPerfLevel();
 
-/* animation targets (lerped in frame loop) */
+/* animation targets (spring-damped in frame loop) */
 const anim = { painting:0, drawer:0, lamp:0, safe:0, chain:0, door:0, bars:0 };
+const animVel = { painting:0, drawer:0, lamp:0, safe:0, chain:0, door:0, bars:0 };
+/* Pegas teredam: pintu/laci/brankas bergerak dengan bobot, sedikit
+   overshoot lalu menetap — bukan lerp datar. */
+function springAnim(name,target,dt,stiff,damp){
+  const x=anim[name], v=animVel[name];
+  const a=(target-x)*(stiff||34)-v*(damp||9.5);
+  animVel[name]=v+a*dt;
+  anim[name]=x+animVel[name]*dt;
+  if(Math.abs(target-anim[name])<0.001&&Math.abs(animVel[name])<0.01){
+    anim[name]=target; animVel[name]=0;
+  }
+  return anim[name];
+}
 function syncAnimTargets(){
   // values read from flags each frame; nothing cached here
 }
@@ -5076,7 +5663,9 @@ function startGame(){
   const muted=AudioSys.muted;
   S=freshState(); S.mode='play'; AudioSys.muted=muted; resetHorror();
   anim.painting=anim.drawer=anim.lamp=anim.safe=anim.chain=anim.door=anim.bars=0;
-  if(R.houseDoors) R.houseDoors.forEach(d=>{ d.anim=0; });
+  animVel.painting=animVel.drawer=animVel.lamp=animVel.safe=animVel.chain=animVel.door=animVel.bars=0;
+  if(R.houseDoors) R.houseDoors.forEach(d=>{ d.anim=0; d.vel=0; });
+  resetPhysicsProps();
   player.pos.set(-0.95,1.58,0.45); player.yaw=0.02; player.pitch=-0.05; player.vx=0; player.vz=0;
   handReachPhase=1; bobAmp=0;
   $('title').style.display='none';
@@ -5093,7 +5682,8 @@ function toTitle(){
   const muted=AudioSys.muted;
   S=freshState(); AudioSys.muted=muted; resetHorror();
   anim.painting=anim.drawer=anim.lamp=anim.safe=anim.chain=anim.door=anim.bars=0;
-  if(R.houseDoors) R.houseDoors.forEach(d=>{ d.anim=0; });
+  animVel.painting=animVel.drawer=animVel.lamp=animVel.safe=animVel.chain=animVel.door=animVel.bars=0;
+  if(R.houseDoors) R.houseDoors.forEach(d=>{ d.anim=0; d.vel=0; });
   player.pos.set(-0.95,1.58,0.45); player.yaw=0.02; player.pitch=-0.05; player.vx=0; player.vz=0;
   handReachPhase=1; bobAmp=0;
   $('hud').classList.remove('on');
@@ -5716,6 +6306,34 @@ function frame(ts){
       if(S.mode==='play') S.elapsed+=dt;
     }
     movePlayer(dt);
+    updatePhysicsProps(dt);
+    // langkah kaki sinkron ayunan badan, permukaan sesuai ruangan
+    if(S.mode==='play'&&!S.overlay&&bobAmp>0.35){
+      const stepPhase=Math.floor(player.bob/Math.PI);
+      if(frame._stepPhase!==stepPhase){
+        frame._stepPhase=stepPhase;
+        const px=player.pos.x, pz=player.pos.z;
+        const surface=px<3.5?'wood'
+          :(pz>-2.85&&pz<0.85&&Math.abs(pz+1.0)<1.25?'rug':'concrete');
+        AudioSys.step(surface,stepPhase%2===0,
+          Math.hypot(player.vx,player.vz)/1.85);
+      }
+    }
+    // hujan lebih keras dekat jendela, redup jauh di dalam rumah
+    if(AudioSys.ctx&&AudioSys.rainGain&&Math.floor(S.t*2)!==frame._rainTick){
+      frame._rainTick=Math.floor(S.t*2);
+      const dWin=Math.min(
+        Math.hypot(player.pos.x+2.42,player.pos.z+2.75),
+        Math.hypot(player.pos.x-7.85,player.pos.z-0.79));
+      const rainVol=AudioSys.muted?0:
+        (0.045+0.11/(1+dWin*0.45))*(0.6+0.4*Math.min(1,AudioSys.ambLevel));
+      AudioSys.rainGain.gain.setTargetAtTime(rainVol,AudioSys.ctx.currentTime,0.6);
+    }
+    // detak jam Kamar 13 terdengar saat dekat (spasial)
+    if(S.mode==='play'&&Math.floor(S.t)!==frame._clockTick){
+      frame._clockTick=Math.floor(S.t);
+      if(!S.flags.clockSolved) AudioSys.clockTick(0.42,-2.7,frame._clockTick%2===0);
+    }
     if(S.mode==='play' && !S.overlay){
       saveTimer+=dt;
       if(saveTimer>3){
@@ -5733,6 +6351,12 @@ function frame(ts){
       if(!g.visible) return;
       g.position.y=JOURNAL[i].pos[1]+Math.sin(S.t*2.1+i*1.7)*0.035;
       g.rotation.y=JOURNAL[i].ry+Math.sin(S.t*1.3+i)*0.22;
+      const glow=g.children[1];
+      if(glow&&glow.material){
+        const gs=0.8+Math.sin(S.t*3.1+i*1.3)*0.16;
+        glow.scale.set(gs,gs,1);
+        glow.material.opacity=0.42+Math.sin(S.t*3.1+i*1.3)*0.16;
+      }
     });
     if(S.mode==='play'&&!S.overlay&&!lookDrag&&S.t<faceYawUntil){
       player.yaw=lerpAngle(player.yaw,faceYawAngle,dt*5.5,dt*4.5);
@@ -5745,16 +6369,20 @@ function frame(ts){
       camera.position.y+=(Math.random()-0.5)*0.012*Horror.shake;
     }
     const f=S.flags, k=1-Math.pow(0.0018,dt); // smooth lerp factor
-    anim.painting=lerp(anim.painting,f.paintingMoved?1:0,k);
-    anim.drawer=lerp(anim.drawer,f.drawerOpen?1:0,k);
+    springAnim('painting',f.paintingMoved?1:0,dt,30,10);
+    springAnim('drawer',f.drawerOpen?1:0,dt,42,10.5);
     anim.lamp=lerp(anim.lamp,f.lampLit?1:0,1-Math.pow(0.0001,dt));
-    anim.safe=lerp(anim.safe,f.safeOpen?1:0,k);
-    anim.chain=lerp(anim.chain,f.chainOff?1:0,k);
-    anim.door=lerp(anim.door,f.door13Open?1:0,k*0.7);
-    anim.bars=lerp(anim.bars,f.barsPried/2,k);
-    // house doors + front gate swing; walking out through the gate ends it
+    springAnim('safe',f.safeOpen?1:0,dt,26,9);
+    springAnim('chain',f.chainOff?1:0,dt,20,6.5);
+    springAnim('door',f.door13Open?1:0,dt,16,8);
+    springAnim('bars',f.barsPried/2,dt,36,11);
+    // house doors + front gate swing (pegas berbobot); keluar gerbang = tamat
     if(R.houseDoors) R.houseDoors.forEach(d=>{
-      d.anim=lerp(d.anim,f[d.flag]?1:0,k*0.75);
+      if(d.vel==null) d.vel=0;
+      const target=f[d.flag]?1:0;
+      d.vel+=((target-d.anim)*22-d.vel*8.2)*dt;
+      d.anim+=d.vel*dt;
+      if(Math.abs(target-d.anim)<0.001&&Math.abs(d.vel)<0.01){ d.anim=target; d.vel=0; }
       d.pivot.rotation.y=d.gate?-d.anim*1.75:-d.dir*d.anim*1.85;
     });
     if(S.mode==='play'&&f.gateOpen&&player.pos.x>18.55) finishEnding('door');
@@ -5791,6 +6419,10 @@ function frame(ts){
       h.light.intensity=h.base*(0.48+0.52*Horror.lightFactor)*fl;
       if(h.mat) h.mat.emissiveIntensity=2.4*(0.4+0.6*Horror.lightFactor)*fl;
       if(h.glow) h.glow.material.opacity=0.30*fl*(0.45+0.55*Horror.lightFactor);
+      if(h.cone){ h.cone.visible=h.light.visible&&PERF.level<4;
+        h.cone.material.opacity=0.028*fl*(0.4+0.6*Horror.lightFactor); }
+      if(h.pool){ h.pool.visible=h.light.visible;
+        h.pool.material.opacity=0.11*fl*(0.45+0.55*Horror.lightFactor); }
     });
     R.mirrorWrite.material.opacity=lerp(0.13,0.92,anim.lamp);
     R.noteMesh.visible=!f.noteTaken; R.noteBurn.visible=!f.noteTaken;
@@ -5812,7 +6444,8 @@ function frame(ts){
     R.safeDial.rotation.z=-S.dial/40*Math.PI*2;
     // chain falls, door glow + swing
     // rantai meluncur jatuh dan tergeletak rata di lantai depan pintu
-    R.chainGroup.position.y=anim.chain*0.03;
+    R.chainGroup.position.y=anim.chain*0.03
+      +Math.abs(Math.sin(Math.min(1,anim.chain)*Math.PI*2.2))*0.05*(1-anim.chain);
     R.chainGroup.rotation.x=anim.chain*1.45;
     const free=f.keypadDone&&f.chainOff;
     R.doorSlit.material.opacity=free&&!f.door13Open?0.85:0;
@@ -5871,6 +6504,18 @@ function frame(ts){
       $('flash').style.opacity=String(Math.max(v*0.16,Horror.flash*0.30));
       moon.intensity+=v*2.2;
     } else $('flash').style.opacity=String(Horror.flash*0.30);
+    // auto-exposure sinematik: mata menyesuaikan gelap/terang perlahan
+    const expTarget=(1.30-anim.lamp*0.13)
+      *(0.82+0.18*Horror.lightFactor)+(flashT>0?0.10:0);
+    renderer.toneMappingExposure+=(expTarget-renderer.toneMappingExposure)
+      *Math.min(1,dt*2.2);
+    if(R.moonShaft){
+      const shaftO=(0.045+0.02*Math.sin(S.t*0.6)+(flashT>0?0.05:0))
+        *(1-anim.lamp*0.45);
+      R.moonShaft.material.opacity=shaftO;
+      if(R.moonShaft2) R.moonShaft2.material.opacity=shaftO*0.7;
+      R.moonShaft.visible=R.moonShaft2.visible=PERF.level<4;
+    }
     updateIndicators();
     if(Math.floor(S.t)!==frame._sec){ frame._sec=Math.floor(S.t); if(S.mode==='play') renderMission(); }
     const tTxt=fmtTime(S.elapsed);
@@ -6231,6 +6876,48 @@ function autotest(){
     player:{x:14,z:-7.5,yaw:0,pitch:0}});
   check('save pos preserved',clampCheck.player.z===-7.5&&clampCheck.player.x===14);
   joy.x=0; joy.y=0; player.vx=0; player.vz=0;
+  // ===== AUDIT RASA UNITY =====
+  check('post: grade+bloom+grain overlays',
+    !!$('grade')&&!!$('bloom')&&!!$('grain'));
+  check('PBR: normal+roughness maps on main materials',
+    !!M.wall.normalMap&&!!M.floor.roughnessMap&&!!M.concrete.normalMap&&!!M.wood.normalMap);
+  check('IBL environment + env intensity',
+    !!scene.environment&&M.brass.envMapIntensity>0.8);
+  check('volumetric flashlight cone + beam dust',
+    !!R.flashCone&&!!R.flashConeMat&&!!R.beamDust);
+  check('moon shaft + house light cones/pools',
+    !!R.moonShaft&&R.houseLights.some(h=>h.cone&&h.pool));
+  check('contact shadows baked',scene.children.some(o=>
+    o.isMesh&&o.material===blobMat));
+  check('physics props built at edges',PhysicsProps.length>=16);
+  check('spatial audio pan left/right',
+    (()=>{ player.pos.set(6,-1.58+3.16,-1); player.yaw=Math.PI/2;
+      const right=AudioSys.spatial(6,2), left=AudioSys.spatial(6,-4);
+      return right.pan>0.3&&left.pan<-0.3; })());
+  check('footstep + prop hit + clock tick fns',
+    typeof AudioSys.step==='function'&&typeof AudioSys.propHit==='function'&&
+    typeof AudioSys.clockTick==='function');
+  check('spring anim settles',(()=>{ anim.drawer=0; animVel.drawer=0;
+    for(let i=0;i<240;i++) springAnim('drawer',1,1/60,42,10.5);
+    return Math.abs(anim.drawer-1)<0.01; })());
+  // physics: pemain menabrak botol koridor -> botol terdorong + berbunyi spasial
+  startGame();
+  S.flags.door13Open=true;
+  const bottle=PhysicsProps.find(pr=>pr.kind==='bottle'&&pr.home.x>4&&pr.home.x<6);
+  player.pos.set(bottle.home.x-0.55,1.58,bottle.home.z);
+  player.yaw=Math.PI/2; player.vx=1.6; player.vz=0; joy.x=0; joy.y=0;
+  const bx0=bottle.x;
+  for(let i=0;i<50;i++){ player.pos.x+=dtStep(); updatePhysicsProps(1/60); }
+  function dtStep(){ return 1.6/60; }
+  check('physics: bottle pushed by player',bottle.x>bx0+0.25);
+  // tumpukan gudang: kotak atas jatuh saat penopang bergeser
+  resetPhysicsProps();
+  const upper=PhysicsProps.find(pr=>pr.support);
+  upper.support.x+=0.5;
+  for(let i=0;i<90;i++) updatePhysicsProps(1/60);
+  check('physics: stacked crate falls',upper.y<0.1&&upper.restY===0);
+  resetPhysicsProps();
+  check('physics: reset restores stack',upper.y>0.4);
   check('hud narration passes touch',getComputedStyle($('narration')).pointerEvents==='none');
   check('hud inventory container passes touch',getComputedStyle($('inventory')).pointerEvents==='none');
   const snap=serializeSave();
