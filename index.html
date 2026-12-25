@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>KAMAR 13 — Losmen Terakhir | Escape Room 3D</title>
-<meta name="description" content="Escape room 3D di losmen tua: mulai terkunci di Kamar 13, lalu kelilingi koridor dan ruangan losmen yang luas mencari kunci gerbang. Mode landscape, save otomatis, bisa di-install ke layar utama HP.">
+<meta name="description" content="Escape room 3D di losmen tua: mulai terkunci di Kamar 13, lalu kelilingi koridor dan ruangan losmen yang luas mencari kunci gerbang, 5 halaman jurnal, dan 13 foto lama 1951–1963 untuk ending rahasia. Mode landscape, save otomatis, bisa di-install ke layar utama HP.">
 <meta name="theme-color" content="#170d04">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -514,7 +514,7 @@
 <body>
 <script>(function(){var r=innerHeight>innerWidth&&innerWidth<=900;var b=document.body.classList;b.toggle('rotated',r);b.toggle('land',r||innerWidth>=innerHeight);b.toggle('short',(r?innerWidth:innerHeight)<=430);})();</script>
 <div id="app">
-<canvas id="scene" aria-label="KAMAR 13 Losmen Terakhir 3D: escape room first-person di losmen tua Indonesia. Mulai di Kamar 13, lalu kelilingi koridor, dapur, Kamar 12, gudang, kantor dan ruang tamu yang luas mencari kunci gerbang. Tangan kananmu memegang senter, geser layar untuk nengok, joystick untuk jalan, inventaris, save otomatis, dua akhir."></canvas>
+<canvas id="scene" aria-label="KAMAR 13 Losmen Terakhir 3D: escape room first-person di losmen tua Indonesia. Mulai di Kamar 13, lalu kelilingi koridor, dapur, Kamar 12, gudang, kantor dan ruang tamu yang luas mencari kunci gerbang. Tangan kananmu memegang senter, geser layar untuk nengok, joystick untuk jalan, inventaris, save otomatis, dan ending rahasia dari 13 foto lama."></canvas>
 <div id="vignette"></div>
 <div id="grade"></div>
 <div id="bloom"></div>
@@ -538,7 +538,7 @@
         <span class="life" id="life0"></span><span class="life" id="life1"></span><span class="life" id="life2"></span>
       </div>
       <div id="hudWarn">Waktu berjalan naik · kode salah = −1 nyawa</div>
-      <div id="missionTracker">📖 Jurnal 0/5 ○○○○○</div>
+      <div id="missionTracker">📖 Jurnal 0/5 ○○○○○ · 📷 Foto 0/13</div>
     </div>
     <div id="topbtns">
       <button class="hbtn" id="hintBtn" type="button">PETUNJUK</button>
@@ -828,6 +828,21 @@ const TUNING = Object.freeze({
   eventIntervalRandom: 26,
 });
 
+/* ---- DENAH LOSMEN DIPERLUAS (permintaan Bos) ----
+   Rumah di luar Kamar 13 diperluas nyata dari denah lama:
+   sumbu X (panjang koridor) x1,20 dan sumbu Z (lebar koridor +
+   kedalaman ruangan) x1,18, berporos di ambang Kamar 13 (3,5,-1).
+   Koridor 12,4->14,9 m panjang & 3,7->4,4 m lebar; ruangan utara
+   5,3->6,3 m dalam, ruangan selatan 5,9->7,0 m dalam; luas total
+   rumah +42%. buildHouse() membangun denah lama lalu mentransformasi
+   semua objek + collider-nya sekali di akhir (nol biaya per frame);
+   data gameplay (jurnal/foto/nav/sembunyi/props) memakai hx()/hz()
+   yang sama supaya tidak ada yang tertinggal di koordinat lama. */
+const HOUSE = Object.freeze({x0:3.5, z0:-1, sx:1.20, sz:1.18});
+const hx = x => HOUSE.x0 + (x - HOUSE.x0) * HOUSE.sx;
+const hz = z => HOUSE.z0 + (z - HOUSE.z0) * HOUSE.sz;
+const hr = r => ({x1:hx(r.x1), x2:hx(r.x2), z1:hz(r.z1), z2:hz(r.z2)});
+
 /* ---- utilitas murni (dipakai semua bagian; satu definisi saja) ---- */
 const clamp = (v, lo, hi) => v < lo ? lo : (v > hi ? hi : v);
 const clamp01 = v => clamp(v, 0, 1);
@@ -874,8 +889,8 @@ const T = {
   touch:{id:'SENTUH',en:'TOUCH'},
   lookHint:{id:'🕹️ Joystick = jalan · dorong penuh = lari · 👆 Geser = nengok · ✋ Periksa · 🤲 Ambil/lempar · 🫣 Sembunyi di lemari',
             en:'🕹️ Joystick = walk · 👆 Drag = look · ✋ Get close to any object, tap it / press hand = examine'},
-  chips:{id:['TAJAM HD ANTI-BLUR','GRAFIK RASA UNITY','LIGHTING SINEMATIK','PHYSICS BENDA HIDUP','3 GEMBOK + RUMAH LUAS','FPP · TANGAN + SENTER 🔦','HANTU MENGEJAR · SEMBUNYI DI LEMARI','AMBIL & LEMPAR BENDA','SAVE OTOMATIS','BISA DI-INSTALL'],
-         en:['SHARP HD ANTI-BLUR','UNITY-FEEL GRAPHICS','CINEMATIC LIGHTING','LIVING PROP PHYSICS','3 LOCKS + SPACIOUS HOUSE','FPP · HAND + FLASHLIGHT 🔦','AUTO-SAVE','INSTALLABLE']},
+  chips:{id:['TAJAM HD ANTI-BLUR','GRAFIK RASA UNITY','LIGHTING SINEMATIK','PHYSICS BENDA HIDUP','3 GEMBOK + MAP LUAS 14,9 M','FPP · TANGAN + SENTER 🔦','HANTU MENGEJAR · SEMBUNYI DI LEMARI','AMBIL & LEMPAR BENDA','SAVE OTOMATIS','13 FOTO LAMA · ENDING RAHASIA','BISA DI-INSTALL'],
+         en:['SHARP HD ANTI-BLUR','UNITY-FEEL GRAPHICS','CINEMATIC LIGHTING','LIVING PROP PHYSICS','3 LOCKS + WIDE 14.9 M MAP','FPP · HAND + FLASHLIGHT 🔦','AUTO-SAVE','13 OLD PHOTOS · SECRET ENDING','INSTALLABLE']},
   kicker:{id:'ESCAPE ROOM 3D · MODE LANDSCAPE · SATU MALAM HUJAN',
           en:'3D ESCAPE ROOM · LANDSCAPE MODE · ONE RAINY NIGHT'},
   start:{id:'▶ MULAI KABUR',en:'▶ START ESCAPE'}, how:{id:'CARA BERMAIN',en:'HOW TO PLAY'},
@@ -905,12 +920,13 @@ const T = {
     'Tidak ada penanda misi dan tidak ada urutan paksa: bebas kelilingi losmen dan periksa objek apa pun yang menarik. Dekati objeknya pakai joystick, lalu ketuk objeknya langsung atau arahkan pandangan ke objek itu dan tekan tombol ✋ kanan bawah — label di tengah layar menyebut objek yang sedang kamu arahkan.',
     'Barang temuan masuk INVENTARIS di bawah. Ketuk barang untuk memeriksanya lebih dekat.',
     'Tiga gembok menjaga pintu Kamar 13: keypad, gembok & rantai, dan brankas dial putar.',
-    'Pintu Kamar 13 terbuka bukan berarti tamat — di luar ada koridor luas dan ruangan-ruangan losmen: dapur, ruang tamu, Kamar 12, gudang, dan kantor pemilik. Kelilingi, cari kunci tiap ruangan, dan buka gerbang depan di ujung koridor.',
+    'Pintu Kamar 13 terbuka bukan berarti tamat — di luar ada koridor sangat luas (14,9 m, lebar 4,4 m) dan ruangan-ruangan losmen yang lega: dapur, ruang tamu, Kamar 12, gudang, dan kantor pemilik. Kelilingi, cari kunci tiap ruangan, dan buka gerbang depan di ujung koridor.',
     'Kamu melihat dari mata karakter (first-person): tangan kananmu memegang senter yang bergoyang mengikuti langkah dan menjangkau saat berinteraksi — membungkuk ke brankas, memukul bonang/kentongan, mendorong pintu. Geser layar untuk nengok mengikuti jarimu, joystick untuk jalan ke arah yang kamu hadapi.',
     '⏱ WAKTU berjalan naik (bukan mundur) untuk skor. 🔒 GEMBOK = tiga kunci pintu Kamar 13. ❤ NYAWA ada 3: salah kode lengkap keypad/brankas atau urutan Bonang 5 nada mengurangi 1 nyawa; kalau habis, hantu menyergap, nyawa pulih 3, waktu +1 menit, progres tidak hilang.',
     'Petunjuk di Kamar 13 saling berkaitan: lukisan, catatan, foto, cermin, jam, bonang, brankas, dan keypad masing-masing menyimpan sebagian rahasia. Periksa semuanya dengan urutanmu sendiri — kode yang benar selalu diterima, kapan pun kamu menemukannya.',
     'Buntu? Tekan PETUNJUK — tiga tingkat, dari bisikan sampai jawaban penuh. Petunjuk mengurangi skor.',
     'Kabur lewat gerbang depan untuk akhir terbaik… atau congkel jeruji jendela Kamar 13 dan menyelinap ke hujan.',
+    'Koleksi baru: 13 foto lama sepia (1951–1963) tersembunyi di seluruh losmen — Kamar 13, koridor, dapur, kamar mandi, ruang makan/tamu, tangga, Kamar 12, gudang, kantor, sampai teras gerbang. Ketuk foto yang kamu temukan untuk mengambilnya; panel kecil kiri atas menghitung 📷 Foto n/13. Kumpulkan ketigabelasnya lalu kabur lewat gerbang depan untuk ENDING RAHASIA: kisah asli pemilik losmen. Foto terakhir ada di teras — jangan buru-buru melangkah pergi.',
     'Progres tersimpan otomatis di browser ini setiap kamu maju — tutup gamenya, buka lagi, lalu tekan LANJUTKAN. Tombol SIMPAN dan ULANG ada di menu PAUSE (pojok kanan atas) biar tidak kepencet.',
     'Backsound horror pilihanmu terdengar jelas dan keras di menu awal saja (loop mulus sejak ketukan pertama, memudar saat mulai main). Di dalam game: drone dan angin yang keras, suara bisikan/teriakan pilihanmu yang lembut dan sangat jarang muncul (tidak pernah bertubi-tubi), berpindah kiri-kanan sesekali dan kadang saat jumpscare, bayangan lewat di jendela/koridor, lampu dan senter yang berkedip lalu mati sebentar, dan jumpscare halus yang jarang. Makin banyak gembok terbuka, makin berani losmennya. Tombol SUARA mematikannya. Kentongan di dinding timur berbunyi keras dan bergoyang kalau dipukul; pukul tiga kali kalau berani.',
     'Gameplay hidup: dorong joystick penuh atau tahan tombol LARI untuk sprint (stamina terbatas), baterai senter terkuras dan bisa diisi dari baterai hijau yang tersebar, ambil botol/kaleng/buku/guci lalu lempar untuk mengalihkan hantu, dan sembunyi di lemari/rak saat dia mengejar. Hantu sesekali berlari mengejarmu — lolos dengan lari, sembunyi, lemparan pengalih, sorot senter ke wajahnya, atau dentuman kentongan. Tiap progres memberi bonus skor; cari 7 koin rahasia dan rantai 3 lilin merah untuk perapian.',
@@ -923,12 +939,13 @@ const T = {
     'There is no mission marker and no forced order: roam the losmen freely and examine anything that catches your eye. Walk close with the joystick, then tap the object directly or aim your view at it and press the ✋ button bottom-right — the centre label names whatever you are aiming at.',
     'Found items go to the INVENTORY below. Tap an item to examine it closely.',
     'Three locks guard the Room 13 door: keypad, padlock & chain, and a rotary-dial safe.',
-    'Opening the Room 13 door is not the end — beyond it lies a wide corridor and the losmen rooms: kitchen, lounge, Room 12, storeroom and the owner’s office. Roam them, find each room’s key, and open the front gate at the corridor’s end.',
+    'Opening the Room 13 door is not the end — beyond it lies a very wide corridor (14.9 m long, 4.4 m wide) and spacious losmen rooms: kitchen, lounge, Room 12, storeroom and the owner’s office. Roam them, find each room’s key, and open the front gate at the corridor’s end.',
     'You see through the character’s eyes (first-person): your right hand holds a flashlight that sways with your steps and reaches out when you interact — crouching to the safe, striking the bonang/kentongan, pushing doors. Drag to look around following your finger; the joystick walks you the way you face.',
     '⏱ TIME counts up (not down) for score. 🔒 LOCKS = Room 13’s three door locks. ❤ LIVES: 3 — a wrong full keypad/safe code or wrong 5-note Bonang sequence costs 1 life; at zero the ghost lunges, lives refill to 3, time +1 minute, progress kept.',
     'The clues in Room 13 interlock: the painting, note, photo, mirror, clock, bonang, safe and keypad each hold part of the secret. Examine them in your own order — a correct code is always accepted, whenever you find it.',
     'Stuck? Press HINT — three levels, from a nudge to the full answer. Hints cost score.',
     'Escape through the front gate for the best ending… or pry the Room 13 window bars and slip into the rain.',
+    'New collection: 13 sepia old photos (1951–1963) hidden across the whole losmen — Room 13, corridor, kitchen, bathroom, dining/lounge, stairs, Room 12, storeroom, office, and the gate porch. Tap a photo to take it; the small top-left panel counts 📷 Photos n/13. Collect all thirteen, then escape through the front gate for the SECRET ENDING: the owner’s true story. The last photo waits on the porch — do not rush away.',
     'Progress auto-saves in this browser whenever you advance — close the game, reopen it, then press CONTINUE. SAVE and RESTART live in the PAUSE menu (top-right) so they are never tapped by accident.',
     'Your chosen horror soundtrack plays loud and clear in the menu only (seamless loop from the first tap, fading out when you start). In game: a loud drone and wind, your chosen whisper/scream sound — soft and very rare (never back-to-back), drifting left-to-right now and then and sometimes at jumpscares — a shadow crossing windows and the corridor, lamps and flashlight flickering and dying for a moment, and rare subtle jumpscares. The more locks you open, the bolder the losmen gets. The SOUND button silences it. The kentongan drum on the east wall rings loud and swings when struck; knock three times if you dare.',
     'Living gameplay: push the joystick fully or hold RUN to sprint (limited stamina), your flashlight battery drains and refills from green batteries scattered around, take bottles/cans/books/jars and throw them to distract the ghost, and hide in wardrobes/shelves when she hunts. She sometimes runs you down — escape by sprinting, hiding, a distracting throw, shining your light in her face, or a kentongan boom. Every progress pays score bonus; find 7 secret coins and the 3 red candles for the fireplace.',
@@ -1059,8 +1076,8 @@ const STEPS = [
    hints:{id:['Gerbang besi ada di ujung timur koridor.','Kunci Gerbang besar itu pas untuk gemboknya.','Ketuk gerbangnya untuk membukanya. Game belum tamat sampai kamu melangkah keluar.'],
           en:['The iron gate stands at the corridor’s east end.','That big Gate Key fits its padlock.','Tap the gate to open it. The game ends only when you step outside.']}},
   {obj:{id:'Gerbang terbuka. Ambil harta yang tertinggal kalau mau, lalu melangkah keluar.',en:'The gate is open. Grab any treasure you left behind, then step outside.'},
-   hints:{id:['Tidak ada lagi yang menahanmu di losmen ini.','Keris di brankas dan koin bonang menambah skor, kalau belum diambil.','Jalan melewati gerbang, atau ketuk gerbangnya sekali lagi untuk keluar.'],
-          en:['Nothing holds you in this losmen now.','The keris in the safe and the bonang coin add score, if you missed them.','Walk through the gate, or tap it once more to leave.']}},
+   hints:{id:['Tidak ada lagi yang menahanmu di losmen ini. Foto terakhir menunggu di teras gerbang.','13 foto lama (1951–1963) lengkap + keluar gerbang = ending rahasia. Panel kiri atas menghitungnya.','Ambil foto di teras kalau belum, lalu jalan melewati gerbang — atau ketuk gerbangnya sekali lagi untuk keluar.'],
+          en:['Nothing holds you in this losmen now. The last photo waits on the gate porch.','All 13 old photos (1951–1963) + leaving through the gate = the secret ending. The top-left panel counts them.','Take the porch photo if you have not, then walk through the gate — or tap it once more to leave.']}},
 ];
 
 const MSG = {
@@ -1108,8 +1125,8 @@ const MSG = {
          en:'The brass key turns with a deep clunk. The chain slithers to the floor. One lock remains: the keypad.'},
   chainOffFree:{id:'Kunci kuningan berputar dengan bunyi berat. Rantai meluncur ke lantai. Keypad sudah hijau — pintu Kamar 13 bebas dibuka.',
          en:'The brass key turns with a deep clunk. The chain slithers to the floor. The keypad is already green — the Room 13 door is free to open.'},
-  door13Open:{id:'Pintu Kamar 13 terbuka perlahan… bukan ke luar, tapi ke rumah losmen yang luas dan remang: ruang tamu + ruang makan, dapur, kamar mandi, Kamar 12, gudang, kantor — gerbang depan terkunci di ujung koridor. Di ruangan-ruangannya tersembunyi 5 halaman jurnal, kalau kamu mau mencarinya. Ini belum tamat.',
-         en:'The Room 13 door swings slowly open… not outside, but into the losmen’s wide, dim corridor. Kitchen, lounge, Room 12, storeroom, office — and at the corridor’s end, a locked front gate. This is not over. Roam the losmen and find the gate key.'},
+  door13Open:{id:'Pintu Kamar 13 terbuka perlahan… bukan ke luar, tapi ke rumah losmen yang luas dan remang: ruang tamu + ruang makan, dapur, kamar mandi, Kamar 12, gudang, kantor — gerbang depan terkunci di ujung koridor. Di ruangan-ruangannya tersembunyi 5 halaman jurnal dan 13 foto lama (1951–1963), kalau kamu mau mencarinya. Ini belum tamat.',
+         en:'The Room 13 door swings slowly open… not outside, but into the losmen’s wide, dim corridor. Kitchen, lounge, Room 12, storeroom, office — and at the corridor’s end, a locked front gate. Hidden in its rooms: 5 journal pages and 13 old photos (1951–1963). This is not over. Roam the losmen and find the gate key.'},
   door13Again:{id:'Ambang Kamar 13. Koridor losmen membentang ke timur, luas dan remang. Gerbang depan ada di ujungnya.',
          en:'The threshold of Room 13. The losmen corridor stretches east, wide and dim. The front gate waits at its end.'},
   gateLocked:{id:'Gerbang besi depan losmen, terkunci gembok besar. Di balik jerujinya: halaman basah dan jalan pulang. Kamu butuh Kunci Gerbang — pemilik losmen pasti menyimpannya di suatu ruangan.',
@@ -1231,6 +1248,9 @@ const MSG = {
          en:'You step through the losmen’s front gate. Dawn breaks over the wet courtyard, the rain eases, and the kentongan knocks once behind you — as if seeing you off. In Room 13, the thirteen-number clock stops, one minute before 13:00.'},
   endWindow:{id:'Jeruji terakhir bengkok dengan jeritan besi. Kamu menyelinap lewat jendela ke hujan, menuruni genteng basah, pergi ke jalan gelap. Kamar 13 menyimpan rahasianya — dan sebagian besarmu skor.',
          en:'The last bar bends with a scream of iron. You slip through the window into the rain, down the wet tiles, and away into the dark street. Room 13 keeps its secrets — and most of your score.'},
+  endSecretTitle:{id:'ENDING RAHASIA — FOTO KE-13',en:'SECRET ENDING — THE 13TH PHOTO'},
+  endSecret:{id:'Di teras, ketigabelas foto itu terasa hangat di tanganmu. Urutannya akhirnya terbaca: Bapak, pemilik losmen, tidak pernah mengurung Sari. Setiap tahun ia memotret anaknya di depan Kamar 13 — dan pada foto 1963 Sari sudah tidak ada; yang berdiri di gerbang hanya Bapak, memegang kentongan, menunggu Bimo yang terlambat. Malam itu Bapak mengunci Kamar 13 dari luar bukan untuk menahan Sari, melainkan menahan ketukan dari dalam dinding agar tidak mengikuti siapa pun keluar. Kamu meletakkan foto terakhir di ambang gerbang. Kentongan berbunyi tiga belas kali, pelan. Di belakangmu, untuk pertama kalinya sejak 1963, losmen itu diam — dan seseorang akhirnya pulang.',
+         en:'On the porch, all thirteen photos feel warm in your hands. Their order finally reads true: Father, the losmen owner, never locked Sari in. Every year he photographed his daughter before Room 13 — and in the 1963 photo Sari is gone; only Father stands at the gate, holding the kentongan, waiting for Bimo, who was late. That night Father locked Room 13 from outside not to hold Sari, but to hold the knocking inside the wall so it could follow no one out. You lay the last photo on the gate threshold. The kentongan knocks thirteen times, softly. Behind you, for the first time since 1963, the losmen is quiet — and someone finally comes home.'},
   saveLoaded:{id:'Save dimuat. Kamu kembali di Kamar 13, tepat seperti saat kamu pergi. Lanjutkan pelarianmu.',
          en:'Save loaded. You are back in Room 13, exactly as you left it. Continue your escape.'},
   horrorWhisper:{id:'Bisikan, sangat dekat — berpindah dari telinga kiri ke kanan. Tidak ada siapa-siapa di kamar ini. Seharusnya.',
@@ -1286,6 +1306,7 @@ const LABELS = {
   jurnal0:{id:'Halaman jurnal',en:'Journal page'}, jurnal1:{id:'Halaman jurnal',en:'Journal page'},
   jurnal2:{id:'Halaman jurnal',en:'Journal page'}, jurnal3:{id:'Halaman jurnal',en:'Journal page'},
   jurnal4:{id:'Halaman jurnal',en:'Journal page'},
+  fotoLama:{id:'Foto lama',en:'Old photo'},
   kamarMandi:{id:'Kamar mandi',en:'Bathroom'}, tangga:{id:'Tangga ke lantai atas',en:'Stairs upstairs'},
   perapian:{id:'Perapian ruang makan',en:'Dining-room fireplace'},
 };
@@ -1307,6 +1328,7 @@ function freshState() {
     narrationKey:'intro', narrationVars:null, narrationText:'', ending:null, score:0, freeze:false,
     battery:1, bonus:0, coins:[false,false,false,false,false,false,false],
     candles:[false,false,false], candleLit:false,
+    photos:[false,false,false,false,false,false,false,false,false,false,false,false,false],
   };
 }
 let S = freshState();
@@ -1400,23 +1422,77 @@ const JOURNAL=[
   {room:{id:'Kantor',en:'Office'},pos:[15.38,1.78,-4.9],ry:-Math.PI/2},
 ];
 const journalCount=()=>S.journal.filter(Boolean).length;
+/* Koleksi baru: 13 foto lama sepia, satu per tahun 1951-1963.
+   Tiap foto potongan kisah pemilik losmen (Bapak) & Sari; lengkap
+   13/13 lalu keluar gerbang depan = ending rahasia. Foto terakhir
+   (1963) di teras gerbang: harus diambil sebelum melangkah pergi.
+   Posisi menempel perabot/dinding, jalur jalan tetap lega, dan
+   semuanya dalam jangkauan ketuk (<=1,6 m) dari lantai yang bisa
+   diinjak pemain. */
+const PHOTOS=[
+  {year:1951,room:{id:'Kamar 13',en:'Room 13'},pos:[-2.35,0.68,1.72],ry:0.45,
+   cap:{id:'Bapak muda menggantung plat 13; Sari kecil memegang palunya. Di belakang foto: “Rumah ini untukmu.”',
+        en:'A young Father hangs the 13 plate; little Sari holds his hammer. On the back: “This house is for you.”'}},
+  {year:1952,room:{id:'Dapur',en:'Kitchen'},pos:[8.55,1.12,5.72],ry:Math.PI,
+   cap:{id:'Sari berdiri di kursi, mengaduk panci yang lebih besar dari dirinya. Bapak tertawa di belakangnya.',
+        en:'Sari stands on a chair, stirring a pot bigger than herself. Father laughs behind her.'}},
+  {year:1953,room:{id:'Kamar 12',en:'Room 12'},pos:[5.9,0.98,-7.02],ry:0.15,
+   cap:{id:'Sari tertidur; Bapak membetulkan selimutnya. Di belakang: “Kamar 12 untuk tamu. Kamar 13 untuk Sari.”',
+        en:'Sari asleep; Father straightens her blanket. On the back: “Room 12 for guests. Room 13 for Sari.”'}},
+  {year:1954,room:{id:'Koridor',en:'Corridor'},pos:[8.62,1.05,-2.14],ry:0.1,
+   cap:{id:'Sari remaja berlari di koridor. Bayangan panjang di dinding belakangnya tidak punya pemilik.',
+        en:'Teenage Sari runs down the corridor. The long shadow on the wall behind her has no owner.'}},
+  {year:1955,room:{id:'Gudang',en:'Storeroom'},pos:[9.58,1.05,-6.14],ry:0.35,
+   cap:{id:'Bapak menyimpan peti teh; Sari memegang koin-koin kuno. Di belakang: “Koin Sari jangan dibuang.”',
+        en:'Father stores a tea chest; Sari holds old coins. On the back: “Never throw Sari’s coins away.”'}},
+  {year:1956,room:{id:'Ruang Tamu',en:'Lounge'},pos:[11.25,0.98,5.58],ry:Math.PI,
+   cap:{id:'Sari bermain bonang. Di ambang pintu, Bimo muncul pertama kali — malu-malu, membawa bunga.',
+        en:'Sari plays the bonang. In the doorway Bimo appears for the first time — shy, carrying flowers.'}},
+  {year:1957,room:{id:'Kamar Mandi',en:'Bathroom'},pos:[8.0,0.92,2.16],ry:-0.5,
+   cap:{id:'Cermin berembun bertuliskan S + B. Sari tertawa, Bapak pura-pura tidak melihat.',
+        en:'A fogged mirror written S + B. Sari laughs; Father pretends not to see.'}},
+  {year:1958,room:{id:'Kantor',en:'Office'},pos:[12.55,1.78,-7.02],ry:0.1,
+   cap:{id:'Bapak menulis buku tamu. Sari menunjuk satu nama: Bimo, kamar sebelah, lagi.',
+        en:'Father writes the guest book. Sari points at one name: Bimo, the next room, again.'}},
+  {year:1959,room:{id:'Ruang Makan',en:'Dining Room'},pos:[13.08,1.02,3.02],ry:-Math.PI/2,
+   cap:{id:'Meja makan tertata untuk tiga orang. Kursi keempat menghadap dinding, kosong.',
+        en:'The dining table is set for three. A fourth chair faces the wall, empty.'}},
+  {year:1960,room:{id:'Koridor',en:'Corridor'},pos:[15.22,0.66,-1.98],ry:-0.35,
+   cap:{id:'Sari memegang kunci gerbang besar, Bapak di belakangnya. “Kunci selalu kembali ke meja Bapak.”',
+        en:'Sari holds the big gate key, Father behind her. “The key always returns to Father’s desk.”'}},
+  {year:1961,room:{id:'Kamar 13',en:'Room 13'},pos:[1.52,0.74,2.24],ry:Math.PI,
+   cap:{id:'Sari dewasa memilih kebaya di depan lemari jati. Jam berangka 13 di belakangnya menunjukkan 7:13.',
+        en:'Grown Sari chooses a kebaya before the teak wardrobe. The 13-number clock behind her reads 7:13.'}},
+  {year:1962,room:{id:'Tangga',en:'Stairs'},pos:[14.52,0.95,2.12],ry:-Math.PI/2,
+   cap:{id:'Bimo membawa koper di tangga; Sari menunggu di bawah. Bapak memegang kentongan, menatap dinding.',
+        en:'Bimo carries a suitcase on the stairs; Sari waits below. Father holds the kentongan, staring at the wall.'}},
+  {year:1963,room:{id:'Teras Gerbang',en:'Gate Porch'},pos:[17.25,1.12,-2.32],ry:0.5,
+   cap:{id:'Gerbang terbuka, Sari tidak ada. Bapak sendiri memegang kentongan, menatap jalan. Di belakang: “Aku terlambat mengantarnya pulang. Kalau kau menemukan ini, bawa kami keluar bersama.”',
+        en:'The gate stands open; Sari is gone. Father alone holds the kentongan, watching the road. On the back: “I was too late to bring her home. If you find this, take us out together.”'}},
+];
+const photoCount=()=>S.photos.filter(Boolean).length;
+JOURNAL.concat(PHOTOS).forEach(o=>{ if(o.pos[0]>3.5){ o.pos[0]=hx(o.pos[0]); o.pos[2]=hz(o.pos[2]); } });
 function playerRoomName(){
   const x=player.pos.x,z=player.pos.z;
   if(x<3.5) return LANG==='id'?'Kamar 13':'Room 13';
-  if(z>-2.85&&z<0.85) return LANG==='id'?'Koridor':'Corridor';
-  if(z<=-2.85) return x<8.5?'Kamar 12':(x<12.1?(LANG==='id'?'Gudang':'Storeroom'):(LANG==='id'?'Kantor':'Office'));
-  if(x>=7.5&&x<=9.4&&z<=3.2) return LANG==='id'?'Kamar Mandi':'Bathroom';
-  if(x<9.4) return LANG==='id'?'Dapur':'Kitchen';
+  if(z>hz(-2.85)&&z<hz(0.85)) return LANG==='id'?'Koridor':'Corridor';
+  if(z<=hz(-2.85)) return x<hx(8.5)?'Kamar 12':(x<hx(12.1)?(LANG==='id'?'Gudang':'Storeroom'):(LANG==='id'?'Kantor':'Office'));
+  if(x>=hx(7.5)&&x<=hx(9.4)&&z<=hz(3.2)) return LANG==='id'?'Kamar Mandi':'Bathroom';
+  if(x<hx(9.4)) return LANG==='id'?'Dapur':'Kitchen';
   return LANG==='id'?'Ruang Tamu + Makan':'Lounge + Dining';
 }
+/* Panel koleksi kecil: jurnal + foto lama. Netral, tanpa arahan
+   langkah berikutnya (perintah Bos soal panel tujuan). */
 function renderJournal(){
   const el=$('missionTracker'); if(!el) return;
-  const n=journalCount();
+  const n=journalCount(), pn=photoCount();
   const dots=S.journal.map(v=>v?'●':'○').join('');
-  const txt=(LANG==='id'?'📖 Jurnal ':'📖 Journal ')+n+'/5 '+dots+(n>=5?' ✓':'');
+  const txt=(LANG==='id'?'📖 Jurnal ':'📖 Journal ')+n+'/5 '+dots
+    +' · 📷 '+(LANG==='id'?'Foto ':'Photos ')+pn+'/13'+(pn>=13?' ✓':'');
   if(el.textContent!==txt) el.textContent=txt;
-  el.classList.toggle('done',n>=5);
+  el.classList.toggle('done',n>=5&&pn>=13);
   if(R.journalFigs) R.journalFigs.forEach((g,i)=>{ g.visible=!S.journal[i]; });
+  if(R.photoFigs) R.photoFigs.forEach((g,i)=>{ g.visible=!S.photos[i]; });
 }
 function renderLives(){
   for(let i=0;i<3;i++){ const el=$('life'+i); if(el) el.classList.toggle('lost',i>=S.lives); }
@@ -1515,6 +1591,7 @@ function normalizeSave(d){
     dialMsgVars:sanitizeVars(d.dialMsgVars),
     gamelanSeq:Array.isArray(d.gamelanSeq)?d.gamelanSeq.map(v=>Math.floor(Number(v))).filter(v=>v>=1&&v<=5).slice(0,5):[],
     journal:[0,1,2,3,4].map(i=>!!(Array.isArray(d.journal)&&d.journal[i])),
+    photos:[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>!!(Array.isArray(d.photos)&&d.photos[i])),
     knocks:Math.floor(clampNum(d.knocks,0,999,0)), lives:Math.floor(clampNum(d.lives,1,3,3)),
     battery:clampNum(d.battery,0,1,1), bonus:Math.floor(clampNum(d.bonus,0,99999,0)),
     coins:[0,1,2,3,4,5,6].map(i=>!!(Array.isArray(d.coins)&&d.coins[i])),
@@ -1524,8 +1601,8 @@ function normalizeSave(d){
     narrationVars:sanitizeVars(d.narrationVars),
     narrationText:String(d.narrationText||'').slice(0,600),
     player:{
-      x:clampNum(d.player&&d.player.x,-3.34,18.6,-0.95),
-      z:clampNum(d.player&&d.player.z,-7.99,6.59,2.2),
+      x:clampNum(d.player&&d.player.x,-3.34,hx(19.2),-0.95),
+      z:clampNum(d.player&&d.player.z,hz(-7.99),hz(6.59),2.2),
       yaw:clampNum(d.player&&d.player.yaw,-Math.PI*2,Math.PI*2,0.02),
       pitch:clampNum(d.player&&d.player.pitch,-1.15,1.15,-0.05),
     },
@@ -1541,7 +1618,7 @@ function serializeSave(){
     dialMsgKey:S.dialMsgKey, dialMsgVars:S.dialMsgVars,
     gamelanSeq:S.gamelanSeq.slice(), knocks:S.knocks, lives:S.lives, journal:S.journal.slice(),
     battery:S.battery, bonus:S.bonus, coins:S.coins.slice(),
-    candles:S.candles.slice(), candleLit:S.candleLit,
+    candles:S.candles.slice(), candleLit:S.candleLit, photos:S.photos.slice(),
     narrationKey:S.narrationKey, narrationVars:S.narrationVars,
     narrationText:S.narrationText,
     player:{x:player.pos.x, z:player.pos.z, yaw:player.yaw, pitch:player.pitch},
@@ -1606,7 +1683,8 @@ function refreshSaveUI(){
       {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     info.style.display='block';
     info.innerHTML = '<b>'+tr('saveFound')+'</b><br>'+when+' · '+fmtTime(data.elapsed)
-       +' · 📖 '+(Array.isArray(data.journal)?data.journal.filter(Boolean).length:0)+'/5';
+       +' · 📖 '+(Array.isArray(data.journal)?data.journal.filter(Boolean).length:0)+'/5'
+       +' · 📷 '+(Array.isArray(data.photos)?data.photos.filter(Boolean).length:0)+'/13';
     del.style.display='block';
     del.textContent = Date.now()<deleteConfirmUntil ? tr('confirmDelete') : tr('deleteSave');
     start.textContent = Date.now()<startConfirmUntil ? tr('confirmNew') : tr('newGame');
@@ -1632,7 +1710,7 @@ function restoreSave(){
   S.dialMsgKey=data.dialMsgKey; S.dialMsgVars=data.dialMsgVars;
   S.gamelanSeq=data.gamelanSeq.slice(); S.knocks=data.knocks; S.lives=data.lives||3; S.journal=data.journal.slice();
   S.battery=data.battery; S.bonus=data.bonus; S.coins=data.coins.slice();
-  S.candles=data.candles.slice(); S.candleLit=data.candleLit;
+  S.candles=data.candles.slice(); S.candleLit=data.candleLit; S.photos=data.photos.slice();
   player.pos.set(data.player.x,1.58,data.player.z);
   player.yaw=data.player.yaw; player.pitch=data.player.pitch; player.bob=0; player.vx=0; player.vz=0;
   const f=S.flags;
@@ -2193,8 +2271,15 @@ const AudioSys = {
 
 /* ================= CANVAS TEXTURES ================= */
 function makeTex(w,h,draw,repeat){
-  const c=document.createElement('canvas'); c.width=w; c.height=h;
-  draw(c.getContext('2d'),w,h);
+  /* HD: canvas tekstur digambar supersampled (1,5x untuk tekstur
+     kecil/sedang, 1,25x untuk yang besar) lalu di-downsample GPU
+     dengan mipmap+anisotropi: garis/tulisan/detail jauh lebih
+     tajam, anti-blur, tanpa biaya per frame. */
+  const SS=(w*h<=512*512)?1.5:1.25;
+  const c=document.createElement('canvas');
+  c.width=Math.round(w*SS); c.height=Math.round(h*SS);
+  const g=c.getContext('2d'); g.scale(SS,SS);
+  draw(g,w,h);
   const t=new THREE.CanvasTexture(c);
   t.colorSpace=THREE.SRGBColorSpace;
   t.anisotropy=16; // tajam miring; GL meng-clamp ke maksimum GPU
@@ -2541,7 +2626,7 @@ const GFX_KEY='kamar13-gfx-v1';
 const GFX_PROFILES={
   hemat:   {steps:[1.4,1.25,1.15,1.05,1.0,0.9],  start:1},
   seimbang:{steps:[1.7,1.55,1.4,1.3,1.2,1.15],   start:1},
-  hd:      {steps:[2.0,1.85,1.7,1.55,1.45,1.4],  start:1},
+  hd:      {steps:[2.0,1.9,1.8,1.65,1.5,1.4],    start:0},
 };
 const GFX={quality:'hd',bloom:false,grain:false,fog:true,res:'auto'};
 let gfxWasSaved=false;
@@ -2625,8 +2710,8 @@ function applyPerfLevel(){
   if(R.rain) R.rain.visible=!eco;
   if(R.beamDust) R.beamDust.visible=!mid;
   if(R.flashCone) R.flashCone.visible=!eco&&typeof S!=='undefined'&&S.mode==='play';
-  scene.fog.near=GFX.fog?17:60;   // fog mati = didorong jauh sekali
-  scene.fog.far=GFX.fog?(eco?34:46):90;
+  scene.fog.near=GFX.fog?21:60;   // fog jauh: map luas tetap jernih, tidak tercuci kabut
+  scene.fog.far=GFX.fog?(eco?38:54):90;
   document.body.classList.toggle('eco',eco);
   document.body.classList.toggle('mid',mid);
   if(typeof refreshGfxUI==='function'&&$('gfxInfo')) refreshGfxUI();
@@ -2650,8 +2735,8 @@ function perfTick(dt,workMs){
   if(PERF.evalT<0.7||PERF.coolT>0) return;
   PERF.evalT=0;
   // ambang longgar: jitter sesaat tidak boleh menurunkan resolusi
-  const struggling=PERF.fpsEma<24||PERF.workEma>38;
-  const strong=PERF.fpsEma>=50&&PERF.workEma<15;
+  const struggling=PERF.fpsEma<27||PERF.workEma>30;
+  const strong=PERF.fpsEma>=52&&PERF.workEma<14;
   if(struggling){
     setPerfLevel(PERF.level+1); // turun selangkah saja, lantai tetap HD
     return;
@@ -2669,7 +2754,7 @@ renderer.toneMappingExposure = 1.5; // TETAP, tanpa auto-exposure:
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050a07);
-scene.fog = new THREE.Fog(0x0a120c, 17, 46); // fog jauh saja:
+scene.fog = new THREE.Fog(0x0a120c, 21, 54); // fog jauh saja:
   // dulu mulai 7,5m sehingga ruangan seberang tercuci kabut/blur
 /* IBL prosedural (image-based lighting ala Unity): gradien ruangan
    hangat-kehijauan sebagai environment map, intensitas rendah per
@@ -2695,7 +2780,7 @@ scene.fog = new THREE.Fog(0x0a120c, 17, 46); // fog jauh saja:
     scene.environment=tex;
   }catch(e){/* IBL opsional */}
 })();
-const camera = new THREE.PerspectiveCamera(68, 1, 0.08, 27);
+const camera = new THREE.PerspectiveCamera(68, 1, 0.08, 36); // far cukup untuk koridor 14,9 m + teras
 scene.add(camera); // first-person hand + flashlight viewmodel hangs off the camera
 const player = { pos:new THREE.Vector3(-0.95,1.58,0.45), yaw:0.02, pitch:-0.05, bob:0, vx:0, vz:0 };
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2788,7 +2873,7 @@ addEventListener('orientationchange',()=>{ setTimeout(resize,60); setTimeout(res
 if(window.visualViewport) visualViewport.addEventListener('resize',resize);
 resize();
 
-const hemi = new THREE.HemisphereLight(0xaebfa4, 0x2e2c1e, 1.28); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xb8c8ac, 0x332e20, 1.36); scene.add(hemi);
 const moon = new THREE.DirectionalLight(0x9db8a8, 1.35);
 moon.position.set(-5.5,4.6,-6); moon.castShadow=false;
 moon.shadow.mapSize.set(512,512);
@@ -2811,7 +2896,7 @@ doorGlow.position.set(3.05,1.3,-1.05); doorGlow.visible=false; scene.add(doorGlo
    plester, serat kayu, dan beton basah seperti material Unity —
    sekali buat di awal, nol biaya per frame. */
 function makeSurfaceMaps(kind,repeat){
-  const N=384, hc=document.createElement('canvas'); hc.width=hc.height=N;
+  const N=448, hc=document.createElement('canvas'); // normal/roughness lebih rapat = detail HD hc.width=hc.height=N;
   const g=hc.getContext('2d');
   g.fillStyle='#808080'; g.fillRect(0,0,N,N);
   seed(kind==='wood'?41:kind==='floor'?42:kind==='concrete'?43:44);
@@ -2874,15 +2959,15 @@ const surfCeil=makeSurfaceMaps('plaster',[5,5]);
 const surfWood=makeSurfaceMaps('wood',[1,1]);
 /* material helpers */
 const M = {
-  wall:new THREE.MeshStandardMaterial({map:texWall,roughness:.96,
-    normalMap:surfWall.normalMap,normalScale:new THREE.Vector2(0.55,0.55),
-    roughnessMap:surfWall.roughnessMap,envMapIntensity:0.22}),
-  floor:new THREE.MeshStandardMaterial({map:texFloor,roughness:1,metalness:0,
-    normalMap:surfFloor.normalMap,normalScale:new THREE.Vector2(0.32,0.32),
-    roughnessMap:surfFloor.roughnessMap,envMapIntensity:0.16}),
-  concrete:new THREE.MeshStandardMaterial({map:texConcrete,roughness:.95,metalness:0,
-    normalMap:surfConcrete.normalMap,normalScale:new THREE.Vector2(0.45,0.45),
-    roughnessMap:surfConcrete.roughnessMap,envMapIntensity:0.28}),
+  wall:new THREE.MeshStandardMaterial({map:texWall,roughness:.94,
+    normalMap:surfWall.normalMap,normalScale:new THREE.Vector2(0.68,0.68),
+    roughnessMap:surfWall.roughnessMap,envMapIntensity:0.30}),
+  floor:new THREE.MeshStandardMaterial({map:texFloor,roughness:.96,metalness:0,
+    normalMap:surfFloor.normalMap,normalScale:new THREE.Vector2(0.42,0.42),
+    roughnessMap:surfFloor.roughnessMap,envMapIntensity:0.22}),
+  concrete:new THREE.MeshStandardMaterial({map:texConcrete,roughness:.92,metalness:0,
+    normalMap:surfConcrete.normalMap,normalScale:new THREE.Vector2(0.58,0.58),
+    roughnessMap:surfConcrete.roughnessMap,envMapIntensity:0.36}),
   ceil:new THREE.MeshStandardMaterial({map:texCeil,roughness:.97,
     normalMap:surfCeil.normalMap,normalScale:new THREE.Vector2(0.4,0.4),
     envMapIntensity:0.15}),
@@ -3663,6 +3748,7 @@ function buildBedChairProps(){
    HOUSE_COLLIDERS mencerminkan dinding untuk gerakan pemain. */
 const HOUSE_COLLIDERS = [];
 function buildHouse(){
+  const _houseStart=scene.children.length;
   R.houseDoors = [];
   const HH = 3.85, T = 0.14; // plafon rumah lebih tinggi dari Kamar 13
   const wallMat = M.wall;
@@ -3722,7 +3808,7 @@ function buildHouse(){
   [[6.2,-1.0,24],[12.4,-1.0,24],[6.4,3.8,22],[12.6,3.8,22],
    [6.0,-5.5,20],[10.3,-5.5,18],[14.0,-5.5,20]]
   .forEach(([x,z,i],li)=>{
-    const p=new THREE.PointLight(0xdcebc6,i,9.5,1.55); p.position.set(x,3.3,z); scene.add(p);
+    const p=new THREE.PointLight(0xdcebc6,i*1.12,10.5,1.5); p.position.set(x,3.3,z); scene.add(p);
     // fixture neon tabung di plafon panel, seperti foto referensi
     const fix=box(1.35,0.07,0.24,M.iron,x,HH-0.06,z); fix.castShadow=false;
     cyl(0.008,0.008,0.1,M.iron,x-0.5,HH-0.03,z,scene,8);
@@ -4668,6 +4754,77 @@ function buildHouse(){
     glow.scale.set(0.85,0.85,1); g.add(glow);
     return g;
   });
+  /* ---- koleksi baru: 13 foto lama sepia 1951-1963 ----
+     Kartu foto kecil miring menempel perabot/dinding, pendaran
+     sepia halus (bukan emas jurnal), tahun tercetak di kartunya.
+     Sosok Sari tumbuh tiap tahun; 1963 hanya Bapak di gerbang. */
+  const fotoCardTex=(year,i)=>makeTex(256,196,(g,w,h)=>{
+    g.fillStyle='#e8dcc0'; g.fillRect(0,0,w,h);
+    const gr=g.createLinearGradient(0,0,0,h);
+    gr.addColorStop(0,'#c9a86a'); gr.addColorStop(0.72,'#8a6a42'); gr.addColorStop(1,'#5d4630');
+    g.fillStyle=gr; g.fillRect(12,10,w-24,h-46);
+    // siluet losmen: atap + pintu Kamar 13 / gerbang
+    g.fillStyle='rgba(46,32,20,.88)';
+    g.beginPath(); g.moveTo(28,74); g.lineTo(128,34); g.lineTo(228,74); g.closePath(); g.fill();
+    g.fillRect(44,74,168,76);
+    g.fillStyle='rgba(232,220,192,.92)'; g.fillRect(112,96,32,54);
+    g.fillStyle='#3d2812'; g.font='bold 17px Georgia,serif'; g.textAlign='center';
+    g.fillText(i===12?'GERBANG':'13',128,88);
+    const fig=(x,hh,dress)=>{
+      g.fillStyle='rgba(30,20,14,.94)';
+      g.beginPath(); g.arc(x,150-hh,hh*0.16,0,7); g.fill();
+      g.beginPath(); g.moveTo(x-hh*0.20,150);
+      g.quadraticCurveTo(x,150-hh*0.92,x+hh*0.20,150); g.closePath(); g.fill();
+      if(dress){ g.fillStyle='rgba(122,42,48,.75)';
+        g.beginPath(); g.moveTo(x-hh*0.20,150);
+        g.quadraticCurveTo(x,150-hh*0.55,x+hh*0.20,150); g.closePath(); g.fill(); }
+    };
+    fig(88,86,false);                                   // Bapak
+    if(i<12) fig(150,34+i*4.2,true);                    // Sari tumbuh
+    if(i>=5&&i<12) fig(196,78,false);                   // Bimo sejak 1956
+    if(i===12){ g.strokeStyle='rgba(30,20,14,.94)'; g.lineWidth=7;
+      g.beginPath(); g.moveTo(108,104); g.lineTo(108,146); g.stroke(); } // kentongan
+    g.fillStyle='#4a341e'; g.font='bold 25px Georgia,serif';
+    g.fillText(String(year),w/2,h-12);
+    g.strokeStyle='rgba(90,64,32,.65)'; g.lineWidth=3; g.strokeRect(5,5,w-10,h-10);
+  });
+  R.photoFigs=PHOTOS.map((ph,i)=>{
+    const g=new THREE.Group(); g.position.set(ph.pos[0],ph.pos[1],ph.pos[2]);
+    g.rotation.y=ph.ry; g.rotation.z=(i%3-1)*0.07; scene.add(g);
+    const back=box(0.36,0.28,0.018,M.woodDark,0,0,-0.008,g); tag(back,'fotoLama'+i);
+    const card=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.26),
+      new THREE.MeshStandardMaterial({map:fotoCardTex(ph.year,i),side:THREE.DoubleSide,
+        emissive:0x8a6a3a,emissiveIntensity:0.32,roughness:.85}));
+    card.position.z=0.004; g.add(card); tag(card,'fotoLama'+i);
+    const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xe8c898,
+      transparent:true,opacity:0.38,depthWrite:false}));
+    glow.scale.set(0.62,0.62,1); g.add(glow);
+    return g;
+  });
+  /* ---- PERLUAS DENAH: transformasi sekali semua objek rumah ----
+     Posisi dipetakan hx()/hz(), skala lokal dikali faktor sumbu
+     yang sesuai orientasinya (objek berputar 90 derajat sumbunya
+     tertukar; bidang lantai rotation.x sumbu Y lokal = dunia Z).
+     Jurnal/foto dikecualikan: posisinya sudah hx()/hz() di data.
+     Collider ikut dipetakan persis, jadi jalur jalan selebar
+     visualnya — tidak ada tembok tak terlihat, tidak ada tembus. */
+  const _skip=new Set([].concat(R.journalFigs||[],R.photoFigs||[]));
+  scene.children.slice(_houseStart).forEach(o=>{
+    if(_skip.has(o)) return;
+    o.position.x=hx(o.position.x); o.position.z=hz(o.position.z);
+    if(Math.abs(Math.sin(o.rotation.y))>0.7){ o.scale.x*=HOUSE.sz; o.scale.z*=HOUSE.sx; }
+    else { o.scale.x*=HOUSE.sx; o.scale.z*=HOUSE.sz; }
+    if(Math.abs(Math.sin(o.rotation.x))>0.7) o.scale.y*=HOUSE.sz;
+    o.traverse(c=>{ if(c.isPointLight) c.distance*=1.18; });
+  });
+  HOUSE_COLLIDERS.forEach(c=>{ c.x1=hx(c.x1); c.x2=hx(c.x2); c.z1=hz(c.z1); c.z2=hz(c.z2); });
+  /* Celah pintu Kamar 13 di dinding timur ikut melebar oleh skala Z,
+     daun pintunya tidak: dua tiang kusen kayu menutup sisa celahnya
+     (rapat, tidak ada slit cahaya) dan menyisakan jalan 0,9 m. */
+  [-1.60,-0.50].forEach(z=>{
+    box(0.2,2.42,0.2,M.woodDark,3.5,1.21,z);
+    HOUSE_COLLIDERS.push({x1:3.38,x2:3.62,z1:z-0.1,z2:z+0.1});
+  });
   renderJournal();
 }
 
@@ -4929,6 +5086,8 @@ function updateIndicators(){
   if(playing){
     let best=STAND_D;
     for(const id in HOTSPOT_POS){
+      if(id.startsWith('jurnal')&&S.journal[Number(id.slice(6))]) continue;
+      if(id.startsWith('fotoLama')&&S.photos[Number(id.slice(8))]) continue;
       const p=HOTSPOT_POS[id];
       const d=Math.hypot(p.x-player.pos.x,p.z-player.pos.z);
       if(d<best){ best=d; nearestHotspot=id; nearestDist=d; }
@@ -5193,20 +5352,20 @@ function shadowPath(){
     // rata di kaca jendela (tidak billboard menembus dinding/gorden)
     return {x1:-2.92,x2:-1.92,z1:-ROOM.z+0.055,z2:-ROOM.z+0.055,y:1.72,scale:0.72,dir,flatRy:0};
   }
-  if(pz>-2.85&&pz<0.85){ // koridor lebar: menyeberang di depan/belakang pemain
+  if(pz>hz(-2.85)&&pz<hz(0.85)){ // koridor lebar: menyeberang di depan/belakang pemain
     const fwd=Math.sin(player.yaw);
     let cx=px+(Math.abs(fwd)>0.25?Math.sign(fwd):(Math.random()<0.5?1:-1))*(3.0+Math.random()*1.4);
-    cx=clamp(cx,4.3,15.0);
-    if(Math.abs(cx-px)<1.9) cx=clamp(px+(cx>=px?2.6:-2.6),4.3,15.0);
-    return {x1:cx,x2:cx,z1:-2.5,z2:0.5,y:1.02,scale:1,dir};
+    cx=clamp(cx,hx(4.3),hx(15.0));
+    if(Math.abs(cx-px)<1.9) cx=clamp(px+(cx>=px?2.6:-2.6),hx(4.3),hx(15.0));
+    return {x1:cx,x2:cx,z1:hz(-2.5),z2:hz(0.5),y:1.02,scale:1,dir};
   }
   // ruangan lain: lewat di luar ambang pintunya (sisi koridor)
   const rooms=[
-    {test:()=>pz>0.85&&px<9.4,door:[6.2,0.85],open:f.dapurOpen,win:[6.45,6.59,Math.PI]},
-    {test:()=>pz>0.85&&px>=9.4,door:[12.6,0.85],open:f.tamuOpen,win:[12.6,6.59,Math.PI]},
-    {test:()=>pz<-2.85&&px<8.5,door:[6.0,-2.85],open:f.kamar12Open,win:[6.3,-7.99,0]},
-    {test:()=>pz<-2.85&&px>=8.5&&px<12.1,door:[10.3,-2.85],open:f.gudangOpen,win:null},
-    {test:()=>pz<-2.85&&px>=12.1,door:[14.0,-2.85],open:f.kantorOpen,win:[14.0,-7.99,0]},
+    {test:()=>pz>hz(0.85)&&px<hx(9.4),door:[hx(6.2),hz(0.85)],open:f.dapurOpen,win:[hx(6.45),hz(6.59),Math.PI]},
+    {test:()=>pz>hz(0.85)&&px>=hx(9.4),door:[hx(12.6),hz(0.85)],open:f.tamuOpen,win:[hx(12.6),hz(6.59),Math.PI]},
+    {test:()=>pz<hz(-2.85)&&px<hx(8.5),door:[hx(6.0),hz(-2.85)],open:f.kamar12Open,win:[hx(6.3),hz(-7.99),0]},
+    {test:()=>pz<hz(-2.85)&&px>=hx(8.5)&&px<hx(12.1),door:[hx(10.3),hz(-2.85)],open:f.gudangOpen,win:null},
+    {test:()=>pz<hz(-2.85)&&px>=hx(12.1),door:[hx(14.0),hz(-2.85)],open:f.kantorOpen,win:[hx(14.0),hz(-7.99),0]},
   ];
   const room=rooms.find(r=>r.test())||rooms[0];
   if(room.open||!room.win){
@@ -5227,8 +5386,8 @@ function triggerHorrorShadow(){
 function triggerHorrorApparition(){
   if(Horror.apparition||Horror.shadow||Horror.scare||GP.hunt) return false;
   const px=player.pos.x, pz=player.pos.z;
-  if(!(pz>-2.85&&pz<0.85&&px>3.5)) return false; // hanya koridor: ujung jauhnya
-  const x=px<9.7?15.2:4.3;                        // ujung berlawanan dari pemain
+  if(!(pz>hz(-2.85)&&pz<hz(0.85)&&px>3.5)) return false; // hanya koridor: ujung jauhnya
+  const x=px<hx(9.7)?hx(15.2):hx(4.3);            // ujung berlawanan dari pemain
   Horror.apparition={t:0,dur:3.4,x,z:-1.0};
   if(Math.random()<0.15) AudioSys.whisper(0.45+horrorLevel()*0.2);
   setTimeout(()=>AudioSys.creak(),600);
@@ -5242,8 +5401,8 @@ function triggerHorrorScare(){
   let mode='doorway', x=px+Math.sin(player.yaw)*2.7, z=pz-Math.cos(player.yaw)*2.7;
   if(px<3.5&&f.lampLit&&facingNorth){ mode='mirror'; }
   else if(px<3.5){ x=3.05; z=-1.05; }                 // ambang pintu Kamar 13
-  else if(pz>-2.85&&pz<0.85){ x=clamp(x,4.1,15.3); z=-1.0; } // koridor
-  else { x=clamp(x,3.9,15.5); z=clamp(z,-7.6,6.2); }
+  else if(pz>hz(-2.85)&&pz<hz(0.85)){ x=clamp(x,hx(4.1),hx(15.3)); z=-1.0; } // koridor
+  else { x=clamp(x,hx(3.9),hx(15.5)); z=clamp(z,hz(-7.6),hz(6.2)); }
   // kalau titiknya di dalam collider perabot/dinding, tarik mendekat ke pemain
   const insideSolid=(sx,sz)=>COLLIDERS.concat(HOUSE_COLLIDERS).some(c=>
     sx>c.x1-0.25&&sx<c.x2+0.25&&sz>c.z1-0.25&&sz<c.z2+0.25);
@@ -5412,6 +5571,7 @@ const HIDE_SPOTS=[
   {x:9.12,z:5.15,sx:8.35,sz:5.15,id:{id:'rak dapur',en:'the kitchen shelves'}},
   {x:9.72,z:1.7,sx:10.5,sz:1.7,id:{id:'rak ruang tamu',en:'the lounge shelves'}},
 ];
+HIDE_SPOTS.forEach(sp=>{ if(sp.x>3.5){ sp.x=hx(sp.x); sp.z=hz(sp.z); sp.sx=hx(sp.sx); sp.sz=hz(sp.sz); } });
 const PROP_NAMES={bottle:{id:'botol',en:'bottle'},can:{id:'kaleng',en:'can'},
   book:{id:'buku',en:'book'},guci:{id:'guci',en:'jar'},crate:{id:'kotak',en:'crate'}};
 /* graf navigasi hantu: simpul pintu/ruangan, hantu menembus pintu
@@ -5419,6 +5579,7 @@ const PROP_NAMES={bottle:{id:'botol',en:'bottle'},can:{id:'kaleng',en:'can'},
 const NAV_NODES=[[0,-0.5],[3.5,-1.05],[4.6,-1],[7,-1],[10.3,-1],[13,-1],[15.2,-1],
   [6.2,0.85],[6.2,3.6],[12.6,0.85],[12.6,3.8],[6,-2.85],[6,-5.4],[10.3,-2.85],
   [10.3,-5.4],[14,-2.85],[14,-5],[8.5,1.8],[17.5,-1],[9.4,3.5]];
+NAV_NODES.forEach(n=>{ if(n[0]>=3.5){ n[0]=hx(n[0]); n[1]=hz(n[1]); } });
 const NAV_EDGES={0:[1],1:[0,2],2:[1,3],3:[2,4,7,11],4:[3,5,13],5:[4,6,9,15],
   6:[5,18],7:[3,8],8:[7,17,19],9:[5,10],10:[9,19],11:[3,12],12:[11],
   13:[4,14],14:[13],15:[5,16],16:[15],17:[8],18:[6],19:[8,10]};
@@ -5479,7 +5640,7 @@ function buildGameplayProps(){
     emissive:0x1a5a30,emissiveIntensity:.7});
   const battTop=new THREE.MeshStandardMaterial({color:0xd8b25e,roughness:.3,metalness:.8});
   [[-3.0,-2.2],[7.6,0.45],[4.0,6.2],[7.9,-7.6],[9.0,-7.6],[15.2,-3.4],[10.0,1.3]]
-  .forEach(([x,z])=>{
+  .forEach(([x,z])=>{ if(x>3.5){ x=hx(x); z=hz(z); }
     const g=new THREE.Group(); g.position.set(x,0.55,z); scene.add(g);
     cyl(0.045,0.045,0.16,battMat,0,0,0,g,12);
     cyl(0.02,0.02,0.03,battTop,0,0.095,0,g,10);
@@ -5492,7 +5653,7 @@ function buildGameplayProps(){
     metalness:.9,emissive:0x8a5a10,emissiveIntensity:.55});
   [[-2.85,1.95,0.7],[15.3,0.45,0.8],[8.9,2.85,0.9],[15.45,2.3,0.8],
    [12.55,-7.0,1.75],[11.1,-6.55,1.15],[4.05,-3.45,1.05]]
-  .forEach(([x,z,y])=>{
+  .forEach(([x,z,y])=>{ if(x>3.5){ x=hx(x); z=hz(z); }
     const g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
     const coin=cyl(0.09,0.09,0.025,coinMat,0,0,0,g,20);
     coin.rotation.x=Math.PI/2;
@@ -5503,7 +5664,7 @@ function buildGameplayProps(){
   });
   const waxMat=new THREE.MeshStandardMaterial({color:0xa52a2a,roughness:.55,
     emissive:0x5a0f0f,emissiveIntensity:.5});
-  [[4.35,5.95],[11.55,-4.55],[14.9,5.9]].forEach(([x,z])=>{
+  [[4.35,5.95],[11.55,-4.55],[14.9,5.9]].forEach(([x,z])=>{ x=hx(x); z=hz(z);
     const g=new THREE.Group(); g.position.set(x,0.62,z); scene.add(g);
     cyl(0.05,0.06,0.24,waxMat,0,0,0,g,14);
     const flame=sph(0.028,new THREE.MeshBasicMaterial({color:0xffc46a}),0,0.17,0,g);
@@ -5590,7 +5751,7 @@ function gpStartHunt(finale){
   if(GP.hunt||S.mode!=='play'||!R.farFig) return false;
   if(!S.flags.door13Open&&!finale) return false;
   Horror.apparition=null;
-  let sx=15.2,sz=-1,bd=-1;
+  let sx=hx(15.2),sz=-1,bd=-1;
   NAV_NODES.forEach(n=>{
     const d=Math.hypot(n[0]-player.pos.x,n[1]-player.pos.z);
     if(d>bd&&d>6.5){ bd=d; sx=n[0]; sz=n[1]; }
@@ -5745,7 +5906,7 @@ function gpEvent(kind){
           'SLAM! A door slams itself somewhere in this house.');
   }else if(kind==='radio'){
     const inK13=px<3.5;
-    AudioSys.radioOn(inK13?0.72:14.55,inK13?0.16:6.4);
+    AudioSys.radioOn(inK13?0.72:hx(14.55),inK13?0.16:hz(6.4));
     gpSay('Radio menyala sendiri: statis, gamelan pelan, lalu penyiar menyebut tanggal hari ini — tahun 1963.',
           'A radio switches itself on: static, soft gamelan, then an announcer giving today’s date — in 1963.');
   }else if(kind==='steps'){
@@ -5795,8 +5956,8 @@ function gpHotspotHook(id){
       AudioSys.radioOn(player.pos.x<3.5?0.72:14.55,player.pos.x<3.5?0.16:6.4);
       addBonus(100,'Siaran rahasia 1963','Secret 1963 broadcast');
       sayRaw(LANG==='id'
-        ?'Ketiga kalinya radio itu menyala, penyiarnya berbisik: “Sari masih menunggu di gerbang. Bawa jurnalnya. Bawa koin-koinnya.” (+100)'
-        :'The third time the radio wakes, the announcer whispers: “Sari still waits at the gate. Bring her journal. Bring the coins.” (+100)');
+        ?'Ketiga kalinya radio itu menyala, penyiarnya berbisik: “Sari masih menunggu di gerbang. Bawa jurnalnya. Bawa koin-koinnya. Bawa foto-fotonya.” (+100)'
+        :'The third time the radio wakes, the announcer whispers: “Sari still waits at the gate. Bring her journal. Bring the coins. Bring her photos.” (+100)');
       return true;
     }
   }
@@ -6006,6 +6167,7 @@ function buildPhysicsProps(){
     normalMap:surfWood.normalMap,normalScale:new THREE.Vector2(0.6,0.6)});
   const clayMat=new THREE.MeshStandardMaterial({color:0x8a4a2a,roughness:.92});
   function makeProp(kind,x,z,y){
+    if(x>3.5){ x=hx(x); z=hz(z); } // ikut denah diperluas
     const g=new THREE.Group(); g.position.set(x,y||0,z); scene.add(g);
     let r=0.14,restY=0,mass=1,sound='wood';
     if(kind==='bottle'){
@@ -6312,13 +6474,17 @@ function finishEnding(kind){
   const bonus=(has('keris')?150:0)+(has('coin')?100:0)+journalCount()*120+(S.bonus||0)
     +(journalCount()>=5?600:0);
   S.score=Math.max(100,base+bonus-Math.floor(S.elapsed/2)-S.hintsUsed*40);
-  S.ending={kind}; S.mode='ending'; resetHorror();
+  const secret=kind==='door'&&photoCount()>=13;
+  S.ending={kind:secret?'secret':kind}; S.mode='ending'; resetHorror();
   clearSave();
-  $('endTitle').textContent=MSG[kind==='door'?'endDoorTitle':'endWindowTitle'][LANG];
-  $('endStory').textContent=MSG[kind==='door'?'endDoor':'endWindow'][LANG]
+  $('endTitle').textContent=MSG[secret?'endSecretTitle':kind==='door'?'endDoorTitle':'endWindowTitle'][LANG];
+  $('endStory').textContent=MSG[secret?'endSecret':kind==='door'?'endDoor':'endWindow'][LANG]
     +((kind==='door'&&journalCount()>=5&&S.coins.every(Boolean))
-      ?(LANG==='id'?' Jurnal Sari lengkap, tujuh koin rahasianya di sakumu — di gerbang, untuk pertama kalinya sejak 1963, tidak ada yang mengetuk dari dalam dinding. Akhir rahasia.'
-                  :' Sari’s journal complete, her seven secret coins in your pocket — at the gate, for the first time since 1963, nothing knocks from inside the wall. Secret ending.'):'')
+      ?(secret
+        ?(LANG==='id'?' Jurnal dan tujuh koin Sari ikut pulang bersamamu.'
+                    :' Sari’s journal and her seven coins come home with you too.')
+        :(LANG==='id'?' Jurnal Sari lengkap, tujuh koin rahasianya di sakumu — di gerbang, untuk pertama kalinya sejak 1963, tidak ada yang mengetuk dari dalam dinding. Akhir tersembunyi.'
+                    :' Sari’s journal complete, her seven secret coins in your pocket — at the gate, for the first time since 1963, nothing knocks from inside the wall. Hidden ending.')):'')
     +((S.candleLit)?(LANG==='id'?' Tiga lilin merah masih menyala di perapian, menjaga rumah itu.':' Three red candles still burn in the fireplace, guarding the house.'):'');
   $('endTime').textContent=fmtTime(S.elapsed);
   $('endHints').textContent=String(S.hintsUsed);
@@ -6328,13 +6494,16 @@ function finishEnding(kind){
   if(journalCount()>0) trs.push((LANG==='id'?'Jurnal ':'Journal ')+journalCount()+'/5 ✓');
   const coinN=S.coins.filter(Boolean).length;
   if(coinN>0) trs.push((LANG==='id'?'Koin rahasia ':'Secret coins ')+coinN+'/7 ✓');
+  const fotoN=photoCount();
+  if(fotoN>0||kind==='door') trs.push((LANG==='id'?'📷 Foto lama ':'📷 Old photos ')+fotoN+'/13'+(fotoN>=13?' ✓':''));
   if(S.candleLit) trs.push(LANG==='id'?'Lilin merah ✓':'Red candles ✓');
   $('endTreasures').textContent=trs.length?trs.join('  '):'—';
   $('endScore').textContent=String(S.score);
-  say(kind==='door'?'endDoor':'endWindow');
+  say(secret?'endSecret':kind==='door'?'endDoor':'endWindow');
   openOverlay('ending');
   AudioSys.stopHorror();
   AudioSys.chime(); if(kind==='door') AudioSys.unlock();
+  if(secret) setTimeout(()=>{ if(S.mode==='ending') AudioSys.kentongan(0.5); },700);
 }
 function doHotspot(id){
   if(S.mode!=='play'||S.overlay||GP.hidden) return;
@@ -6349,7 +6518,7 @@ function doHotspot(id){
     faceYawUntil=S.t+1.6;
   }
   startHandReach(id==='kentongan'?1.7:1,
-    id==='ukiranLemari'||id==='mirror'||id==='koridorFoto'||id==='foto12'?'magnify' // use-item
+    id==='ukiranLemari'||id==='mirror'||id==='koridorFoto'||id==='foto12'||id.startsWith('fotoLama')?'magnify' // use-item
     :id.startsWith('pot')||id==='kentongan'?'strike'                              // mid
     :id==='door'||id==='gate'||id.startsWith('door')?'push'                       // mid
     :(HOTSPOT_POS[id]&&HOTSPOT_POS[id].y<0.75)||id==='safe'?'bend'                // low
@@ -6380,6 +6549,26 @@ function doHotspot(id){
     const n=journalCount();
     if(n>=5){ AudioSys.chime(); say('jurnalDone'); }
     else say('jurnalFound',{n,room:JOURNAL[i].room[LANG]});
+    renderJournal(); saveGame(false);
+    return;
+  }
+  if(id.startsWith('fotoLama')){
+    const i=Number(id.slice(8));
+    if(!(i>=0&&i<PHOTOS.length)||S.photos[i]) return;
+    S.photos[i]=true; AudioSys.pickup();
+    const n=photoCount(), ph=PHOTOS[i];
+    addBonus(60,'Foto lama '+ph.year+' ('+n+'/13)','Old photo '+ph.year+' ('+n+'/13)');
+    if(n>=13){
+      AudioSys.chime(); AudioSys.whisper(0.5);
+      addBonus(700,'13 foto lama lengkap!','All 13 old photos!');
+      sayRaw((LANG==='id'
+        ?'Foto lama lengkap 13/13 — '+ph.year+', '+ph.room.id+': '+ph.cap.id+' Sekarang bawa ketigabelasnya keluar lewat gerbang depan. Ending rahasia menunggumu di sana. (+700)'
+        :'Old photos complete 13/13 — '+ph.year+', '+ph.room.en+': '+ph.cap.en+' Now carry all thirteen out through the front gate. The secret ending waits there. (+700)'));
+    } else {
+      sayRaw((LANG==='id'
+        ?'Foto lama terkumpul ('+n+'/13) — '+ph.year+', '+ph.room.id+': '+ph.cap.id
+        :'Old photo collected ('+n+'/13) — '+ph.year+', '+ph.room.en+': '+ph.cap.en));
+    }
     renderJournal(); saveGame(false);
     return;
   }
@@ -6483,7 +6672,12 @@ function doHotspot(id){
       if(f.gateOpen) finishEnding('door');
       else if(has('gateKey')){
         // Opening the gate does not end it either: step through when ready.
-        f.gateOpen=true; AudioSys.unlock(); AudioSys.creak(); say('gateOpen');
+        f.gateOpen=true; AudioSys.unlock(); AudioSys.creak();
+        if(photoCount()>0&&photoCount()<13){
+          sayRaw(localized(MSG,'gateOpen')+(LANG==='id'
+            ?' Foto lama terkumpul '+photoCount()+'/13 — gerbang tidak akan menutup; ambil yang tertinggal dulu kalau mau ending rahasia. Satu foto menunggu di teras ini.'
+            :' Old photos collected '+photoCount()+'/13 — the gate will not close; fetch the rest first if you want the secret ending. One photo waits on this porch.'));
+        } else say('gateOpen');
       } else { AudioSys.knock(); say('gateLocked'); }
       break;
     case 'dapurLaci':
@@ -7018,6 +7212,10 @@ function pickAt(gx,gy,tolerant){
 function labelFor(id){
   if(!id||typeof id!=='string') return '';
   if(id.startsWith('pot')) return fmtVars(localized(LABELS,'pot'),{n:id.slice(3)});
+  if(id.startsWith('fotoLama')){
+    const ph=PHOTOS[Number(id.slice(8))];
+    return localized(LABELS,'fotoLama')+(ph?' '+ph.year:'');
+  }
   if(id==='door'&&S.flags.door13Open) return localized(LABELS,'doorOpen');
   if(id==='gate'&&S.flags.gateOpen) return localized(LABELS,'gateOpen');
   return localized(LABELS,id);
@@ -7179,31 +7377,31 @@ function navSets(f){
   // ambang pintu; collider dinding yang menahan penyeberangan di tempat lain.
   const walk=[
     {x1:-3.34,x2:3.40,z1:-2.59,z2:2.59},    // Kamar 13
-    {x1:3.35,x2:15.74,z1:-2.69,z2:0.69},    // koridor 3,7 m lebar
-    {x1:3.66,x2:8.34,z1:-7.99,z2:-2.6},     // Kamar 12 luas
-    {x1:8.66,x2:11.94,z1:-7.99,z2:-2.6},    // gudang luas
-    {x1:12.26,x2:15.74,z1:-7.99,z2:-2.6},   // kantor luas
-    {x1:3.66,x2:9.24,z1:0.6,z2:6.59},       // dapur luas
-    {x1:9.56,x2:15.74,z1:0.6,z2:6.59},      // ruang tamu + makan luas
-    {x1:9.2,x2:9.6,z1:2.65,z2:4.35},        // lengkung dapur ↔ ruang makan
+    hr({x1:3.35,x2:15.74,z1:-2.69,z2:0.69}),   // koridor 14,9 x 4,4 m
+    hr({x1:3.66,x2:8.34,z1:-7.99,z2:-2.6}),    // Kamar 12 sangat luas
+    hr({x1:8.66,x2:11.94,z1:-7.99,z2:-2.6}),   // gudang sangat luas
+    hr({x1:12.26,x2:15.74,z1:-7.99,z2:-2.6}),  // kantor sangat luas
+    hr({x1:3.66,x2:9.24,z1:0.6,z2:6.59}),      // dapur sangat luas
+    hr({x1:9.56,x2:15.74,z1:0.6,z2:6.59}),     // ruang tamu + makan sangat luas
+    hr({x1:9.2,x2:9.6,z1:2.65,z2:4.35}),       // lengkung dapur ↔ ruang makan
   ];
-  if(f.gateOpen) walk.push({x1:15.6,x2:19.35,z1:-2.45,z2:0.45}); // teras luas
+  if(f.gateOpen) walk.push(hr({x1:15.6,x2:19.35,z1:-2.45,z2:0.45})); // teras luas
   const blocked=BLOCKED_BASE.slice();
-  if(!f.door13Open) blocked.push({x1:3.32,x2:3.68,z1:-1.55,z2:-0.55});
-  if(!f.dapurOpen) blocked.push({x1:5.6,x2:6.8,z1:0.67,z2:1.03});
-  if(!f.tamuOpen) blocked.push({x1:12.0,x2:13.2,z1:0.67,z2:1.03});
-  if(!f.kamar12Open) blocked.push({x1:5.4,x2:6.6,z1:-3.03,z2:-2.67});
-  if(!f.gudangOpen) blocked.push({x1:9.7,x2:10.9,z1:-3.03,z2:-2.67});
-  if(!f.kantorOpen) blocked.push({x1:13.4,x2:14.6,z1:-3.03,z2:-2.67});
-  if(!f.gateOpen) blocked.push({x1:15.72,x2:16.08,z1:-1.7,z2:-0.3});
+  if(!f.door13Open) blocked.push({x1:3.32,x2:3.68,z1:hz(-1.55),z2:hz(-0.55)});
+  if(!f.dapurOpen) blocked.push(hr({x1:5.6,x2:6.8,z1:0.67,z2:1.03}));
+  if(!f.tamuOpen) blocked.push(hr({x1:12.0,x2:13.2,z1:0.67,z2:1.03}));
+  if(!f.kamar12Open) blocked.push(hr({x1:5.4,x2:6.6,z1:-3.03,z2:-2.67}));
+  if(!f.gudangOpen) blocked.push(hr({x1:9.7,x2:10.9,z1:-3.03,z2:-2.67}));
+  if(!f.kantorOpen) blocked.push(hr({x1:13.4,x2:14.6,z1:-3.03,z2:-2.67}));
+  if(!f.gateOpen) blocked.push(hr({x1:15.72,x2:16.08,z1:-1.7,z2:-0.3}));
   // daun pintu yang sudah terbuka tetap benda padat (tidak bisa ditembus)
   if(f.door13Open) blocked.push({x1:3.08,x2:3.5,z1:-2.58,z2:-1.48});
-  if(f.kamar12Open) blocked.push({x1:5.0,x2:5.47,z1:-4.07,z2:-2.78});
-  if(f.gudangOpen) blocked.push({x1:9.3,x2:9.77,z1:-4.07,z2:-2.78});
-  if(f.kantorOpen) blocked.push({x1:13.0,x2:13.47,z1:-4.07,z2:-2.78});
-  if(f.dapurOpen) blocked.push({x1:5.2,x2:5.67,z1:0.78,z2:2.07});
-  if(f.tamuOpen) blocked.push({x1:11.6,x2:12.07,z1:0.78,z2:2.07});
-  if(f.gateOpen) blocked.push({x1:14.45,x2:15.97,z1:-2.02,z2:-1.58});
+  if(f.kamar12Open) blocked.push(hr({x1:5.0,x2:5.47,z1:-4.07,z2:-2.78}));
+  if(f.gudangOpen) blocked.push(hr({x1:9.3,x2:9.77,z1:-4.07,z2:-2.78}));
+  if(f.kantorOpen) blocked.push(hr({x1:13.0,x2:13.47,z1:-4.07,z2:-2.78}));
+  if(f.dapurOpen) blocked.push(hr({x1:5.2,x2:5.67,z1:0.78,z2:2.07}));
+  if(f.tamuOpen) blocked.push(hr({x1:11.6,x2:12.07,z1:0.78,z2:2.07}));
+  if(f.gateOpen) blocked.push(hr({x1:14.45,x2:15.97,z1:-2.02,z2:-1.58}));
   return {walk,blocked};
 }
 const NAV_FLAG_KEYS=['door13Open','dapurOpen','tamuOpen','kamar12Open',
@@ -7325,7 +7523,7 @@ function frame(ts){
         frame._stepPhase=stepPhase;
         const px=player.pos.x, pz=player.pos.z;
         const surface=px<3.5?'wood'
-          :(pz>-2.85&&pz<0.85&&Math.abs(pz+1.0)<1.25?'rug':'concrete');
+          :(pz>hz(-2.85)&&pz<hz(0.85)&&Math.abs(pz+1.0)<1.45?'rug':'concrete');
         AudioSys.step(surface,stepPhase%2===0,
           Math.hypot(player.vx,player.vz)/2.15);
       }
@@ -7335,7 +7533,7 @@ function frame(ts){
       frame._rainTick=Math.floor(S.t*2);
       const dWin=Math.min(
         Math.hypot(player.pos.x+2.42,player.pos.z+2.75),
-        Math.hypot(player.pos.x-7.85,player.pos.z-0.79));
+        Math.hypot(player.pos.x-hx(7.85),player.pos.z-hz(0.79)));
       const rainVol=AudioSys.muted?0:
         (0.045+0.11/(1+dWin*0.45))*(0.6+0.4*Math.min(1,AudioSys.ambLevel));
       AudioSys.rainGain.gain.setTargetAtTime(rainVol,AudioSys.ctx.currentTime,0.6);
@@ -7370,6 +7568,13 @@ function frame(ts){
         glow.material.opacity=0.42+Math.sin(S.t*3.1+i*1.3)*0.16;
       }
     });
+    if(R.photoFigs) R.photoFigs.forEach((g,i)=>{
+      if(!g.visible) return;
+      g.position.y=PHOTOS[i].pos[1]+Math.sin(S.t*1.7+i*1.31)*0.022;
+      g.rotation.y=PHOTOS[i].ry+Math.sin(S.t*0.9+i*0.83)*0.13;
+      const glow=g.children[2];
+      if(glow&&glow.material) glow.material.opacity=0.32+Math.sin(S.t*2.4+i*1.7)*0.10;
+    });
     if(S.mode==='play'&&!S.overlay&&!lookDrag&&S.t<faceYawUntil){
       player.yaw=lerpAngle(player.yaw,faceYawAngle,dt*5.5,dt*4.5);
       player.pitch+=(facePitchAngle-player.pitch)*Math.min(1,dt*5.5);
@@ -7397,7 +7602,7 @@ function frame(ts){
       if(Math.abs(target-d.anim)<0.001&&Math.abs(d.vel)<0.01){ d.anim=target; d.vel=0; }
       d.pivot.rotation.y=d.gate?-d.anim*1.75:-d.dir*d.anim*1.85;
     });
-    if(S.mode==='play'&&f.gateOpen&&player.pos.x>18.55) finishEnding('door');
+    if(S.mode==='play'&&f.gateOpen&&player.pos.x>hx(18.55)) finishEnding('door');
     // painting slides + straightens
     R.painting.position.x=lerp(R.paintingHome.x,R.paintingMovedTo.x,anim.painting);
     R.painting.rotation.z=lerp(R.paintingHome.rot,R.paintingMovedTo.rot,anim.painting);
@@ -7589,7 +7794,7 @@ function stageShot(name){
     S.elapsed=512;
     anim.painting=anim.drawer=anim.lamp=anim.safe=anim.chain=anim.door=1;
     if(R.houseDoors) R.houseDoors.forEach(d=>{ d.anim=f[d.flag]?1:0; });
-    player.pos.set(4.55,1.58,-1.0); player.yaw=Math.PI/2-0.12; player.pitch=-0.04;
+    player.pos.set(hx(4.55),1.58,-1.0); player.yaw=Math.PI/2-0.12; player.pitch=-0.04;
     say('door13Open');
   }
   renderInventory(); refreshStatus(); updateClockHands();
@@ -7755,6 +7960,13 @@ function autotest(){
     $('missionTracker').textContent.includes('1/5'));
   check('journal in save',serializeSave().journal[0]===true);
   S.journal=[false,false,false,false,false]; renderJournal();
+  check('13 old photos built',R.photoFigs&&R.photoFigs.length===13&&PHOTOS.length===13&&
+    PHOTOS[0].year===1951&&PHOTOS[12].year===1963);
+  doHotspot('fotoLama0');
+  check('old photo collect + tracker',S.photos[0]&&photoCount()===1&&
+    $('missionTracker').textContent.includes('1/13')&&!R.photoFigs[0].visible);
+  check('old photo in save',serializeSave().photos[0]===true&&serializeSave().photos.length===13);
+  S.photos=S.photos.map(()=>false); S.bonus=Math.max(0,S.bonus-60); renderJournal();
   check('ghost scale proportional',(()=>{ setGhostScale(R.shadowFig,2.0);
     return R.shadowFig.scale.y>0&&R.shadowFig.scale.x>0; })());
   Horror.scare=null; R.shadowFig.visible=false; R.mirrorFig.visible=false;
@@ -7835,15 +8047,18 @@ function autotest(){
     Math.abs(camera.position.z-player.pos.z)<0.01&&camera.position.y>1.4&&camera.position.y<1.75);
   joy.x=0; joy.y=-1; walkSteps(120);
   check('walk corridor fast',player.pos.x>8.6);
-  player.pos.set(6.2,1.58,-0.1); player.yaw=Math.PI; player.vx=0; player.vz=0;
-  joy.x=0; joy.y=-1; walkSteps(70);
-  check('enter dapur through doorway',player.pos.z>1.9);
+  player.pos.set(hx(6.2),1.58,hz(-0.1)); player.yaw=Math.PI; player.vx=0; player.vz=0;
+  joy.x=0; joy.y=-1; walkSteps(80);
+  check('enter dapur through doorway',player.pos.z>hz(1.9));
+  check('map diperluas: koridor 14,9m + gerbang jauh',
+    HOTSPOT_POS.gate.x>17.5&&navSets(S.flags).walk[1].x2-navSets(S.flags).walk[1].x1>14.5&&
+    navSets(S.flags).walk[1].z2-navSets(S.flags).walk[1].z1>4.2);
   // menekan diagonal ke dinding koridor: tetap meluncur menyusurinya
-  player.pos.set(9.9,1.58,0.45); player.yaw=Math.PI/2; player.vx=0; player.vz=0;
+  player.pos.set(hx(9.9),1.58,hz(0.45)); player.yaw=Math.PI/2; player.vx=0; player.vz=0;
   joy.x=0.7; joy.y=-0.7; walkSteps(90);
-  check('slide along wall',player.pos.x>12.2&&player.pos.z<0.72);
+  check('slide along wall',player.pos.x>hx(12.2)&&player.pos.z<hz(0.72)+0.45);
   // mulai di dalam zona collider perabot: harus bisa keluar, tidak terkunci
-  player.pos.set(7.85,1.58,0.42); player.yaw=0; player.vx=0; player.vz=0;
+  player.pos.set(hx(7.85),1.58,hz(0.42)); player.yaw=0; player.vx=0; player.vz=0;
   joy.x=0; joy.y=-1; walkSteps(60);
   check('escape wedged spot',player.pos.z<-0.4);
   // glitch fix: keypad nempel dinding (bukan daun), gembok nempel rantai
@@ -7854,29 +8069,29 @@ function autotest(){
     Math.abs(R.padlock.position.x-R.chainMid.x)<0.02&&
     R.chainMid.y-(R.padlock.position.y+0.165)<0.05);
   // glitch fix: daun dapur terbuka + kursi dapur tidak bisa ditembus
-  player.pos.set(5.43,1.58,2.6); player.yaw=0; player.vx=0; player.vz=0;
+  player.pos.set(hx(5.43),1.58,hz(2.6)); player.yaw=0; player.vx=0; player.vz=0;
   joy.x=0; joy.y=-1; walkSteps(70);
-  check('open door leaf solid',player.pos.z>2.0);
-  player.pos.set(5.95,1.58,3.0); player.yaw=Math.PI; player.vx=0; player.vz=0;
-  joy.x=0; joy.y=-1; walkSteps(70);
-  check('chair solid',player.pos.z>3.2&&player.pos.z<3.55);
+  check('open door leaf solid',player.pos.z>hz(2.0));
+  player.pos.set(hx(5.95),1.58,hz(3.0)); player.yaw=Math.PI; player.vx=0; player.vz=0;
+  joy.x=0; joy.y=-1; walkSteps(80);
+  check('chair solid',player.pos.z>hz(3.2)&&player.pos.z<hz(3.55)+0.2);
   // lorong dapur: jalan manual lurus dari pintu ke laci meja panjang,
   // tidak terhalang meja/kursi (keluhan Bos langkah 12/17)
-  player.pos.set(6.2,1.58,0.2); player.yaw=Math.PI; player.vx=0; player.vz=0;
-  joy.x=0; joy.y=-1; walkSteps(260);
-  check('kitchen aisle clear to counter',player.pos.z>5.3&&player.pos.x>5.8&&player.pos.x<6.7);
+  player.pos.set(hx(6.2),1.58,hz(0.2)); player.yaw=Math.PI; player.vx=0; player.vz=0;
+  joy.x=0; joy.y=-1; walkSteps(320);
+  check('kitchen aisle clear to counter',player.pos.z>hz(5.3)&&player.pos.x>hx(5.8)&&player.pos.x<hx(6.7));
   // TANPA auto misi: klik dari jauh tidak menggerakkan karakter dan
   // tidak memicu objek; klik saat sudah dekat baru bekerja
-  player.pos.set(6.2,1.58,-1.0); player.vx=0; player.vz=0; joy.x=0; joy.y=0;
+  player.pos.set(hx(6.2),1.58,-1.0); player.vx=0; player.vz=0; joy.x=0; joy.y=0;
   S.inventory=S.inventory.filter(i=>i!=='gudangKey'); S.flags.gudangKeyTaken=false;
   requestInteract('dapurLaci');
   walkSteps(60);
   check('no auto mission: far click does nothing',
-    !has('gudangKey')&&Math.abs(player.pos.x-6.2)<0.01&&Math.abs(player.pos.z+1.0)<0.01);
+    !has('gudangKey')&&Math.abs(player.pos.x-hx(6.2))<0.01&&Math.abs(player.pos.z+1.0)<0.01);
   updateIndicators();
   check('far button never directs to a mission object',
     !/DEKATI|WALK TO/.test($('interactBtn').textContent));
-  player.pos.set(6.9,1.58,5.2); player.vx=0; player.vz=0;
+  player.pos.set(hx(6.9),1.58,hz(5.2)); player.vx=0; player.vz=0;
   requestInteract('dapurLaci');
   check('near click works manually',has('gudangKey'));
   // panel status netral kecil: hanya waktu/gembok/nyawa/jurnal
@@ -7887,7 +8102,7 @@ function autotest(){
   // Rute berurutan semua langkah misi + jurnal + ruangan samping:
   // tiap tujuan harus bisa dicapai jalan kaki sampai jarak klik.
   (function routeAudit(){
-    const X0=-3.4,X1=19.4,Z0=-8.1,Z1=6.7,STEP=0.1;
+    const X0=-3.4,X1=hx(19.4),Z0=hz(-8.1),Z1=hz(6.7),STEP=0.1;
     const NX=Math.round((X1-X0)/STEP)+1, NZ=Math.round((Z1-Z0)/STEP)+1;
     const grids={};
     const gridFor=f=>{
@@ -7960,8 +8175,10 @@ function autotest(){
     goHot('doorKantor'); flags.kantorOpen=true;
     goHot('kantorLaci');
     goHot('gate'); flags.gateOpen=true; flags.tamuOpen=true;
-    goTo('porch exit',18.6,-1.0);
+    goTo('porch exit',hx(18.6),-1.0);
     ['jurnal0','jurnal1','jurnal2','jurnal3','jurnal4',
+     'fotoLama0','fotoLama1','fotoLama2','fotoLama3','fotoLama4','fotoLama5',
+     'fotoLama6','fotoLama7','fotoLama8','fotoLama9','fotoLama10','fotoLama11','fotoLama12',
      'kamarMandi','tamuSofa','perapian','tangga','dapurKulkas','bukuTamu']
       .forEach(goHot);
   })();
@@ -7984,8 +8201,8 @@ function autotest(){
   GFX.quality='hd'; GFX.bloom=false; GFX.grain=false; GFX.fog=true; GFX.res='auto';
   PERF.level=GFX_PROFILES.hd.start; applyGfx();
   const gfxDefaultSharp=getComputedStyle($('bloom')).display==='none'&&
-    getComputedStyle($('grain')).display==='none'&&scene.fog.near>=15&&
-    perfPixelRatio()>=Math.min(PERF.dpr,1.4);
+    getComputedStyle($('grain')).display==='none'&&scene.fog.near>=20&&
+    GFX_PROFILES.hd.start===0&&perfPixelRatio()>=Math.min(PERF.dpr,1.9);
   GFX.bloom=true; GFX.grain=true; GFX.fog=false; applyGfx();
   const gfxFxOn=getComputedStyle($('bloom')).display==='block'&&
     getComputedStyle($('grain')).display==='block'&&scene.fog.near>=60;
@@ -8079,7 +8296,11 @@ function autotest(){
   check('say unknown key does not crash',S.narrationText==='kunciTidakAda');
   const dial0=S.dial; dialTurn(0); keypadPress('x');
   check('dial/keypad reject invalid input',S.dial===dial0&&S.keypadEntry==='');
+  S.photos=S.photos.map(()=>true);
   finishEnding('door');
+  check('secret ending from 13 photos',S.ending&&S.ending.kind==='secret'&&
+    $('endTitle').textContent.includes('RAHASIA')&&
+    $('endTreasures').textContent.includes('13/13'));
   const score0=S.score;
   finishEnding('door'); openOverlay(null); openOverlay('bogus');
   check('ending idempotent + overlay locked',
@@ -8173,6 +8394,146 @@ if(params.get('lang')==='en'){ LANG='en'; applyLang(); }
 if(params.get('shot')) stageShot(params.get('shot'));
 if(params.get('autotest')) autotest();
 requestAnimationFrame(frame);
+</script>
+<script>
+/* KAMAR 13 — PATCH 1: tempel tepat sebelum </body> */
+(function(){
+'use strict';
+if(IS_STAGED) return;
+const L=(id,en)=>LANG==='id'?id:en;
+addEventListener('keydown',e=>{
+  if(S.mode==='title'&&(e.key==='Enter'||e.key===' ')){
+    e.stopImmediatePropagation();
+    if(e.target&&e.target.closest&&e.target.closest('button')) return;
+    e.preventDefault();
+    if(e.repeat||S.overlay) return;
+    $(loadSaveData()?'continueBtn':'startBtn').click();
+  }else if(e.key==='Escape'&&S.mode==='play'&&!S.overlay){
+    e.stopImmediatePropagation();
+    if(!e.repeat) openOverlay('pause');
+  }
+},true);
+const openOverlay0=openOverlay;
+openOverlay=function(name){
+  openOverlay0(name);
+  S.freeze=S.mode==='play'&&['pause','help','grafik','install'].includes(S.overlay);
+};
+document.addEventListener('visibilitychange',()=>{
+  const ctx=AudioSys.ctx;
+  if(document.hidden){
+    if(S.mode==='play'&&!S.overlay) openOverlay('pause');
+    if(ctx&&ctx.state==='running') ctx.suspend().catch(()=>{});
+  }else if(ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});
+});
+const resetGameplay0=resetGameplay;
+resetGameplay=function(){
+  faceYawUntil=-1; flashT=0; nextLightning=S.t+6+Math.random()*7;
+  GP.radioHits=0; GP.mirrorEgg=false;
+  GP.batteries.forEach(b=>{ b.readyAt=0; });
+  resetGameplay0();
+};
+const normalizeSave0=normalizeSave;
+normalizeSave=function(d){
+  const out=normalizeSave0(d);
+  if(out){
+    const g=d.eggs||{};
+    out.eggs={radio:Math.floor(clampNum(g.radio,0,999,0)),mirror:!!g.mirror};
+  }
+  return out;
+};
+const serializeSave0=serializeSave;
+serializeSave=function(){
+  const out=serializeSave0();
+  out.eggs={radio:GP.radioHits,mirror:GP.mirrorEgg};
+  return out;
+};
+const restoreSave0=restoreSave;
+restoreSave=function(){
+  const d=loadSaveData();
+  if(!d||!restoreSave0()) return false;
+  GP.radioHits=d.eggs?d.eggs.radio:0;
+  GP.mirrorEgg=!!(d.eggs&&d.eggs.mirror);
+  resetPhysicsProps();
+  return true;
+};
+const updateHunt0=updateHunt;
+updateHunt=function(dt){
+  const h=GP.hunt;
+  if(h&&h.state==='leave'){
+    if(h.leaveT===undefined){
+      let far=NAV_NODES[0],best=-1;
+      NAV_NODES.forEach(n=>{
+        const d=Math.hypot(n[0]-player.pos.x,n[1]-player.pos.z);
+        if(d>best){ best=d; far=n; }
+      });
+      h.leaveT=0; h.repath=0;
+      h.lastKnown={get x(){return far[0];},set x(v){},get z(){return far[1];},set z(v){}};
+    }
+    h.leaveT+=dt;
+    if(h.leaveT>5){ gpEndHunt(GP.hidden?'hide':'escape'); return; }
+  }
+  updateHunt0(dt);
+};
+let hintFull=false;
+addEventListener('click',()=>{ hintFull=S.hintLevel>=3; },true);
+$('hintBtn').addEventListener('click',()=>{
+  if(hintFull&&S.mode==='play'){ S.hintsUsed=Math.max(0,S.hintsUsed-1); saveGame(false); }
+});
+const perfTick0=perfTick;
+let calm=0,wait=8,sinceUp=999;
+perfTick=function(dt,workMs){
+  const before=PERF.level;
+  perfTick0(dt,workMs);
+  sinceUp+=dt;
+  if(PERF.level>before&&sinceUp<20) wait=Math.min(120,wait*2);
+  const capped=PERF.level>=4||GFX.quality==='hemat';
+  calm=capped&&PERF.fpsEma>28&&PERF.workEma<14?calm+dt:0;
+  if(calm>wait){ calm=0; if(setPerfLevel(PERF.level-1)) sinceUp=0; }
+};
+const radioOn0=AudioSys.radioOn;
+AudioSys.radioOn=function(x,z){
+  return x===14.55&&z===6.4?radioOn0.call(this,hx(x),hz(z)):radioOn0.call(this,x,z);
+};
+const gpCatch0=gpCatch;
+gpCatch=function(){
+  gpCatch0();
+  if(navigator.vibrate) navigator.vibrate([120,60,220]);
+};
+const BEST_KEY='kamar13-best-v1';
+function readBest(){
+  try{
+    const b=JSON.parse(storageGet(BEST_KEY));
+    if(b&&Number.isFinite(b.score)&&Number.isFinite(b.time)) return b;
+  }catch(e){}
+  return null;
+}
+function line(anchor){
+  const el=document.createElement('div');
+  el.style.cssText='margin:8px 0;font-size:13px;color:#e8c878;text-align:center';
+  anchor.insertAdjacentElement('beforebegin',el);
+  return el;
+}
+const menuBest=line($('startBtn')), endBest=line($('againBtn'));
+function showBest(isNew){
+  const b=readBest();
+  const txt=b?'🏆 '+L('Rekor: ','Best: ')+b.score+' · ⏱ '+fmtTime(b.time):'';
+  menuBest.textContent=txt;
+  endBest.textContent=(isNew?L('REKOR BARU! ','NEW RECORD! '):'')+txt;
+}
+const finishEnding0=finishEnding;
+finishEnding=function(kind){
+  if(S.mode==='ending') return;
+  finishEnding0(kind);
+  const b=readBest(), isNew=!b||S.score>b.score||S.elapsed<b.time;
+  storageSet(BEST_KEY,JSON.stringify({
+    score:Math.max(b?b.score:0,S.score),
+    time:Math.min(b?b.time:Infinity,S.elapsed)}));
+  showBest(isNew);
+};
+const applyLang0=applyLang;
+applyLang=function(){ applyLang0(); showBest(false); };
+showBest(false);
+})();
 </script>
 </body>
 </html>
