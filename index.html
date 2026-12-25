@@ -107,10 +107,20 @@
   #reticle::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;
     background:rgba(255,233,184,.85);transform:translate(-50%,-50%);}
   #reticle.hot{border-color:var(--gold);transform:translate(-50%,-50%) scale(1.25);}
+  /* Label kontekstual kecil HANYA saat dekat/aim objek: baris 1 =
+     aksi yang terjadi kalau diklik, baris 2 = nama objek + hasil
+     atau syaratnya. Bukan panel tujuan, bukan penanda misi. */
   #targetLabel{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);
     background:rgba(58,38,8,.94);border:1.6px solid #ffd76a;color:#fff3d6;
-    border-radius:999px;padding:4px 13px;font-size:13px;font-weight:bold;white-space:nowrap;display:none;
+    border-radius:14px;padding:5px 14px 6px;font-size:13.5px;font-weight:bold;display:none;
+    text-align:center;max-width:min(86vw,430px);pointer-events:none;
     box-shadow:0 3px 12px rgba(0,0,0,.55);}
+  #targetLabel .tlMain{display:block;line-height:1.25;}
+  #targetLabel .tlSub{display:block;font-size:11.5px;font-weight:normal;line-height:1.3;
+    color:rgba(255,233,184,.88);margin-top:1px;}
+  #targetLabel.locked{background:rgba(52,24,10,.94);border-color:#e08a5a;}
+  #targetLabel.locked .tlSub{color:#f2c49b;}
+  #targetLabel.done{opacity:.82;border-color:rgba(216,178,94,.65);}
   #tutorial{position:absolute;left:50%;top:calc(104px + env(safe-area-inset-top,0px));
     transform:translateX(-50%);z-index:12;display:none;flex-direction:column;align-items:center;gap:7px;
     background:rgba(24,14,5,.96);border:2.5px solid #ffd76a;border-radius:16px;
@@ -149,6 +159,11 @@
     font:inherit;padding:4px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;}
   .slot.filled{background:rgba(255,226,170,.10);}
   .slot.sel{border-color:#ffd76a;border-width:2.6px;background:rgba(255,215,106,.16);}
+  /* barang yang baru didapat berkedip sekali di inventaris */
+  .slot.new{animation:slotNew 1.5s ease-out;border-color:#ffd76a;}
+  @keyframes slotNew{0%{background:rgba(255,215,106,.75);transform:translateY(-5px) scale(1.14);}
+    55%{background:rgba(255,215,106,.30);}100%{background:rgba(255,226,170,.10);transform:none;}}
+  @media (prefers-reduced-motion:reduce){.slot.new{animation:none;}}
   .slot svg{width:21px;height:21px;flex:0 0 auto;}
   .slot .nm{font-size:8px;font-weight:bold;line-height:1.08;text-align:center;margin-top:1px;max-width:100%;}
 
@@ -168,6 +183,8 @@
     line-height:1.22;white-space:pre-line;padding:8px;overflow-wrap:anywhere;
     display:none;box-shadow:0 6px 22px rgba(0,0,0,.55);}
   #interactBtn.dim{opacity:.68;filter:saturate(.55);}
+  #interactBtn.locked{border-color:#e08a5a;background:radial-gradient(circle at 35% 30%,#7a4520,#3d2410);}
+  #interactBtn.long{font-size:11.5px;line-height:1.18;}
   #interactBtn::before{content:"";position:absolute;inset:-20px;border-radius:50%;}
   #interactBtn.on{display:block;}
   #interactBtn:active{transform:scale(.95);}
@@ -548,9 +565,9 @@
   </div>
   <div id="reticle"></div>
   <div id="targetLabel"></div>
-  <div id="lookHint">🕹️ Joystick = jalan · 👆 Geser layar = nengok · ✋ Dekati objek, ketuk objeknya / tekan tangan = periksa</div>
+  <div id="lookHint">🕹️ Joystick = jalan · 👆 Geser layar = nengok · ✋ Dekati objek — label di tengah layar bilang aksi + hasilnya, lalu ketuk</div>
   <div id="tutorial"><div id="tutTitle">CARA MAIN — 3 HAL SAJA</div>
-    <div id="tutBody">🕹️ Joystick kiri bawah = JALAN<br>👆 Geser layar = NENGOK<br>✋ Dekati objek apa pun, ketuk objeknya / tekan tombol tangan = periksa</div>
+    <div id="tutBody">🕹️ Joystick kiri bawah = JALAN<br>👆 Geser layar = NENGOK<br>✋ Dekati objek: label di tengah layar bilang mau klik apa &amp; dapat apa — ketuk objeknya / tombol ✋</div>
     <button id="tutBtn" type="button">PAHAM, MULAI</button></div>
   <div id="joy"><div id="joyKnob"></div></div>
   <button id="interactBtn" type="button">SENTUH</button>
@@ -887,8 +904,8 @@ const T = {
   hint:{id:'PETUNJUK',en:'HINT'}, soundOn:{id:'SUARA: NYALA',en:'SOUND: ON'},
   soundOff:{id:'SUARA: MATI',en:'SOUND: OFF'}, restart:{id:'ULANG',en:'RESTART'},
   touch:{id:'SENTUH',en:'TOUCH'},
-  lookHint:{id:'🕹️ Joystick = jalan · dorong penuh = lari · 👆 Geser = nengok · ✋ Periksa · 🤲 Ambil/lempar · 🫣 Sembunyi di lemari',
-            en:'🕹️ Joystick = walk · 👆 Drag = look · ✋ Get close to any object, tap it / press hand = examine'},
+  lookHint:{id:'🕹️ Joystick = jalan · dorong penuh = lari · 👆 Geser = nengok · ✋ Dekati objek, label tengah layar bilang aksi + hasilnya · 🤲 Ambil/lempar · 🫣 Sembunyi',
+            en:'🕹️ Joystick = walk · 👆 Drag = look · ✋ Get close — the center label says the action + what you get'},
   chips:{id:['TAJAM HD ANTI-BLUR','GRAFIK RASA UNITY','LIGHTING SINEMATIK','PHYSICS BENDA HIDUP','3 GEMBOK + MAP LUAS 14,9 M','FPP · TANGAN + SENTER 🔦','HANTU MENGEJAR · SEMBUNYI DI LEMARI','AMBIL & LEMPAR BENDA','SAVE OTOMATIS','13 FOTO LAMA · ENDING RAHASIA','BISA DI-INSTALL'],
          en:['SHARP HD ANTI-BLUR','UNITY-FEEL GRAPHICS','CINEMATIC LIGHTING','LIVING PROP PHYSICS','3 LOCKS + WIDE 14.9 M MAP','FPP · HAND + FLASHLIGHT 🔦','AUTO-SAVE','13 OLD PHOTOS · SECRET ENDING','INSTALLABLE']},
   kicker:{id:'ESCAPE ROOM 3D · MODE LANDSCAPE · SATU MALAM HUJAN',
@@ -917,7 +934,7 @@ const T = {
     'Mainkan dalam landscape: putar HP-mu miring. Kalau HP-mu tidak mau berotasi, game-nya otomatis miring sendiri memenuhi layar — tinggal putar HP-nya. Joystick di pojok kiri bawah, tombol ✋ PERIKSA di pojok kanan bawah, inventaris di tengah bawah.',
     'Geser layar untuk melihat sekeliling kamar.',
     'Joystick kiri (atau tombol WASD / panah) untuk berjalan mendekat.',
-    'Tidak ada penanda misi dan tidak ada urutan paksa: bebas kelilingi losmen dan periksa objek apa pun yang menarik. Dekati objeknya pakai joystick, lalu ketuk objeknya langsung atau arahkan pandangan ke objek itu dan tekan tombol ✋ kanan bawah — label di tengah layar menyebut objek yang sedang kamu arahkan.',
+    'Tidak ada penanda misi dan tidak ada urutan paksa: bebas kelilingi losmen dan periksa objek apa pun yang menarik. Dekati objeknya pakai joystick — label kecil di tengah layar langsung bilang mau klik apa dan dapat apa (mis. “Ketuk: Ambil Kunci Berkarat”), atau syaratnya kalau masih terkunci (mis. “Butuh Kunci Kuningan”). Lalu ketuk objeknya langsung atau tekan tombol ✋ kanan bawah yang juga menyebut aksi targetmu. Sesudah klik, toast kecil + slot inventaris berkedip menunjukkan apa yang baru kamu dapat atau buka.',
     'Barang temuan masuk INVENTARIS di bawah. Ketuk barang untuk memeriksanya lebih dekat.',
     'Tiga gembok menjaga pintu Kamar 13: keypad, gembok & rantai, dan brankas dial putar.',
     'Pintu Kamar 13 terbuka bukan berarti tamat — di luar ada koridor sangat luas (14,9 m, lebar 4,4 m) dan ruangan-ruangan losmen yang lega: dapur, ruang tamu, Kamar 12, gudang, dan kantor pemilik. Kelilingi, cari kunci tiap ruangan, dan buka gerbang depan di ujung koridor.',
@@ -936,7 +953,7 @@ const T = {
     'Play in landscape: turn your phone sideways. If your phone will not rotate, the game rotates itself to fill the screen — just turn the phone. Joystick bottom-left, TOUCH button bottom-right, inventory bottom-centre.',
     'Drag the screen to look around the room.',
     'Left joystick (or WASD / arrow keys) to walk closer.',
-    'There is no mission marker and no forced order: roam the losmen freely and examine anything that catches your eye. Walk close with the joystick, then tap the object directly or aim your view at it and press the ✋ button bottom-right — the centre label names whatever you are aiming at.',
+    'There is no mission marker and no forced order: roam the losmen freely and examine anything that catches your eye. Walk close with the joystick — the small centre label says exactly what a tap does and what you get (e.g. “Tap: Take the Rusty Key”), or what it needs while locked (e.g. “Needs the Brass Key”). Then tap the object directly or press the ✋ button bottom-right, which also names your current target action. After a tap, a small toast and a flashing inventory slot show what you just got or opened.',
     'Found items go to the INVENTORY below. Tap an item to examine it closely.',
     'Three locks guard the Room 13 door: keypad, padlock & chain, and a rotary-dial safe.',
     'Opening the Room 13 door is not the end — beyond it lies a very wide corridor (14.9 m long, 4.4 m wide) and spacious losmen rooms: kitchen, lounge, Room 12, storeroom and the owner’s office. Roam them, find each room’s key, and open the front gate at the corridor’s end.',
@@ -1346,7 +1363,32 @@ function syncFlagSnapshot(holder, key, flags){
   holder[key]=Object.assign({},flags);
   return true;
 }
-function give(item){ if(!has(item)){ S.inventory.push(item); renderInventory(); } }
+/* Umpan balik hasil klik: toast kecil di atas + slot inventaris
+   berkedip, supaya pemain langsung tahu dapat apa. Barang yang
+   didapat bersamaan (mis. foto + korek dari laci) digabung satu toast. */
+let feedbackToastTimer=null;
+function feedbackToast(id,en){
+  const el=$('toast'); if(!el) return;
+  el.textContent=LANG==='id'?id:en; el.classList.add('show');
+  if(typeof GP!=='undefined') GP.toastUntil=performance.now()+2800;
+  clearTimeout(feedbackToastTimer);
+  feedbackToastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+let pendingGive=[], pendingGiveTimer=null;
+function give(item){
+  if(has(item)||!ITEMS[item]) return;
+  S.inventory.push(item); renderInventory();
+  const slot=$('invSlots').children[S.inventory.indexOf(item)];
+  if(slot){ slot.classList.add('new'); setTimeout(()=>slot.classList.remove('new'),1600); }
+  pendingGive.push(item);
+  clearTimeout(pendingGiveTimer);
+  pendingGiveTimer=setTimeout(()=>{
+    const names=pendingGive.map(i=>ITEMS[i].name[LANG]).join(' + ');
+    pendingGive=[];
+    feedbackToast('🎒 + '+names+' — masuk inventaris',
+                  '🎒 + '+names+' — added to inventory');
+  },60);
+}
 function fmtVars(str, vars){
   if(!vars || typeof vars!=='object') return String(str);
   // hanya properti milik sendiri: {constructor}/{__proto__} dari save
@@ -5066,8 +5108,8 @@ function requestInteract(id){
   tooFarAt=S.t;
   AudioSys.init(); AudioSys.click();
   sayRaw(LANG==='id'
-    ?'Terlalu jauh dari '+labelFor(id)+'. Jalan mendekat pakai joystick, lalu klik lagi.'
-    :'Too far from '+labelFor(id)+'. Walk closer with the joystick, then click again.');
+    ?'Terlalu jauh dari '+labelFor(id)+'. Jalan mendekat pakai joystick, lalu ketuk untuk: '+actionFor(id).act+'.'
+    :'Too far from '+labelFor(id)+'. Walk closer with the joystick, then tap to: '+actionFor(id).act+'.');
 }
 function buildIndicators(){
   const tmp=new THREE.Box3(), c=new THREE.Vector3();
@@ -5110,23 +5152,48 @@ function updateIndicators(){
   const retDisplay=playing?'block':'none';
   if(ret.style.display!==retDisplay) ret.style.display=retDisplay;
   ret.classList.toggle('hot',!!actionTarget);
-  if(playing&&aimHotspot){
-    const lt=aimNear
-      ?('✋ '+(LANG==='id'?'KLIK: ':'CLICK: ')+labelFor(aimHotspot))
-      :(labelFor(aimHotspot)+' · '+(LANG==='id'?'dekati dulu':'walk closer'));
-    if(tl.textContent!==lt) tl.textContent=lt;
+  /* Label kecil kontekstual: HANYA objek yang sedang diarahkan/
+     terdekat. Dekat = "Ketuk: <aksi>" + nama objek · hasil/syarat.
+     Jauh (sedang diarahkan) = nama + dekati dulu, tanpa arahan misi. */
+  let tlHtml='', tlClass='';
+  const nearTarget=aimNear?aimHotspot:actionTarget;
+  if(nearTarget){
+    const a=actionFor(nearTarget);
+    tlClass=a.state==='locked'?'locked':a.state==='done'?'done':'';
+    tlHtml='<span class="tlMain">'+(a.state==='locked'?'🔒 ':'✋ ')
+      +(LANG==='id'?'Ketuk: ':'Tap: ')+escHtml(a.act)+'</span>'
+      +'<span class="tlSub">'+escHtml(labelFor(nearTarget))
+      +(a.sub?' · '+escHtml(a.sub):'')+'</span>';
+  } else if(playing&&aimHotspot){
+    const a=actionFor(aimHotspot);
+    tlHtml='<span class="tlMain">'+(a.state==='locked'?'🔒 ':'')
+      +escHtml(labelFor(aimHotspot))+' · '
+      +(LANG==='id'?'dekati dulu':'walk closer')+'</span>';
+  }
+  if(tlHtml){
+    if(tl.dataset.html!==tlHtml){ tl.dataset.html=tlHtml; tl.innerHTML=tlHtml; }
+    if(tl.className!==tlClass) tl.className=tlClass;
     if(tl.style.display!=='block') tl.style.display='block';
-  } else if(actionTarget){
-    const lt='✋ '+(LANG==='id'?'KLIK: ':'CLICK: ')+labelFor(actionTarget);
-    if(tl.textContent!==lt) tl.textContent=lt;
-    if(tl.style.display!=='block') tl.style.display='block';
-  } else if(tl.style.display!=='none') tl.style.display='none';
+  } else {
+    if(tl.dataset.html) tl.dataset.html='';
+    if(tl.style.display!=='none') tl.style.display='none';
+  }
+  /* Tombol ✋ selalu menyebut aksi target saat ini (atau syaratnya),
+     jadi pemain tahu tombol itu akan melakukan apa sebelum menekan. */
   const btn=$('interactBtn');
   btn.classList.toggle('on',S.mode==='play');
   btn.classList.toggle('dim',!actionTarget);
-  const txt=actionTarget
-    ?('✋ '+(LANG==='id'?'KLIK':'CLICK')+'\n'+labelFor(actionTarget))
+  const act=actionTarget?actionFor(actionTarget):null;
+  btn.classList.toggle('locked',!!act&&act.state==='locked');
+  /* tombol selalu memuat aksi + target: label generik PERIKSA
+     dilengkapi nama objeknya, mis. "✋ PERIKSA\nKARPET TENUN" */
+  let btnTxt=act?act.btn:'';
+  if(act&&(btnTxt==='PERIKSA'||btnTxt==='EXAMINE'))
+    btnTxt+='\n'+labelFor(actionTarget).toUpperCase();
+  const txt=act
+    ?((act.state==='locked'?'':'✋ ')+btnTxt)
     :('✋\n'+(LANG==='id'?'PERIKSA':'EXAMINE'));
+  btn.classList.toggle('long',txt.length>24);
   if(btn.textContent!==txt) btn.textContent=txt;
 }
 
@@ -6549,6 +6616,7 @@ function doHotspot(id){
     const n=journalCount();
     if(n>=5){ AudioSys.chime(); say('jurnalDone'); }
     else say('jurnalFound',{n,room:JOURNAL[i].room[LANG]});
+    feedbackToast('📖 Halaman jurnal terkumpul '+n+'/5','📖 Journal pages collected '+n+'/5');
     renderJournal(); saveGame(false);
     return;
   }
@@ -6574,7 +6642,8 @@ function doHotspot(id){
   }
   switch(id){
     case 'painting':
-      if(!f.paintingMoved){ f.paintingMoved=true; AudioSys.creak(); say('paintingMove'); }
+      if(!f.paintingMoved){ f.paintingMoved=true; AudioSys.creak(); say('paintingMove');
+        feedbackToast('🖼️ Lukisan bergeser — ada ceruk di baliknya!','🖼️ The painting slides — a niche behind it!'); }
       else say('paintingAgain');
       break;
     case 'niche':
@@ -6586,7 +6655,8 @@ function doHotspot(id){
       if(f.drawerOpen) say('drawerAgain');
       else if(has('rustyKey')){
         f.drawerOpen=true; give('photo'); give('matchbox'); AudioSys.unlock(); say('drawerOpen');
-      } else { AudioSys.click(); say('drawerLocked'); }
+      } else { AudioSys.click(); say('drawerLocked');
+        feedbackToast('🔒 Laci terkunci — butuh Kunci Berkarat','🔒 Drawer locked — needs the Rusty Key'); }
       break;
     case 'lamp':
       if(f.lampLit) say('lampAgain');
@@ -6594,11 +6664,14 @@ function doHotspot(id){
         f.lampLit=true; AudioSys.click();
         setTimeout(()=>AudioSys.tone(520,0.3,'sine',0.05),120);
         say('lampLit');
-      } else say('lampNoMatch');
+        feedbackToast('🔥 Lampu menyala — catatan & cermin kini terbaca','🔥 Lamp lit — the note & mirror are readable now');
+      } else { say('lampNoMatch');
+        feedbackToast('🔒 Butuh Korek Api untuk menyalakan lampu','🔒 Needs the Matchbox to light the lamp'); }
       break;
     case 'note':
       if(f.noteTaken) break;
-      if(!f.lampLit) say('noteDark');
+      if(!f.lampLit){ say('noteDark');
+        feedbackToast('🔒 Terlalu gelap — nyalakan lampu minyak dulu','🔒 Too dark — light the kerosene lamp first'); }
       else { f.noteTaken=true; give('note'); AudioSys.pickup(); say('noteTake'); openOverlay('note'); }
       break;
     case 'clock':
@@ -6618,14 +6691,21 @@ function doHotspot(id){
         if(has('handle')){
           f.handleAttached=true; S.dialSlots=[]; S.dialMsgKey=null;
           AudioSys.unlock(); say('safeAttach'); openOverlay('safe');
-        } else { AudioSys.click(); say('safeNoHandle'); }
+          feedbackToast('🔧 Gagang dial terpasang — putar kombinasi 3 angkanya','🔧 Dial handle fitted — turn the 3-number combination');
+        } else { AudioSys.click(); say('safeNoHandle');
+          feedbackToast('🔒 Brankas butuh Gagang Dial','🔒 The safe needs its Dial Handle'); }
       } else { AudioSys.click(); openOverlay('safe'); }
       break;
     case 'padlock':
       if(f.chainOff) break;
       if(has('brassKey')){ f.chainOff=true; AudioSys.unlock();
-        say(f.keypadDone?'chainOffFree':'chainOff'); }
-      else { AudioSys.click(); say('padlockLocked'); }
+        say(f.keypadDone?'chainOffFree':'chainOff');
+        feedbackToast(f.keypadDone?'🔓 Rantai lepas — pintu Kamar 13 bisa dibuka!'
+                                   :'🔓 Rantai lepas — tinggal keypad pintu',
+                      f.keypadDone?'🔓 Chain off — the Room 13 door can open!'
+                                   :'🔓 Chain off — only the door keypad remains'); }
+      else { AudioSys.click(); say('padlockLocked');
+        feedbackToast('🔒 Gembok butuh Kunci Kuningan dari brankas','🔒 Padlock needs the Brass Key from the safe'); }
       break;
     case 'keypad':
       AudioSys.click(); openOverlay('keypad');
@@ -6636,37 +6716,47 @@ function doHotspot(id){
       else if(f.keypadDone&&f.chainOff){
         // Opening Room 13 does NOT end the game: the losmen lies beyond.
         f.door13Open=true; AudioSys.creak(); AudioSys.unlock(); say('door13Open');
+        feedbackToast('🚪 Pintu Kamar 13 terbuka — koridor di depan!','🚪 Room 13 door open — the corridor lies ahead!');
       } else {
         AudioSys.knock();
         const left=[];
         if(!f.chainOff) left.push(MSG.leftChain[LANG]);
         if(!f.keypadDone) left.push(MSG.leftKeypad[LANG]);
         say('doorLocked',{left:left.join(LANG==='id'?' dan ':' and ')});
+        feedbackToast('🔒 Pintu terkunci oleh '+left.join(' + '),'🔒 Door held by '+left.join(' + '));
       }
       break;
     case 'kamarMandi': say('kamarMandi'); break;
     case 'tangga': AudioSys.creak(); say('tangga'); break;
     case 'perapian': if(!gpHotspotHook('perapian')) say('perapian'); break;
     case 'doorDapur':
-      if(!f.dapurOpen){ f.dapurOpen=true; AudioSys.creak(); say('doorDapurOpen'); }
+      if(!f.dapurOpen){ f.dapurOpen=true; AudioSys.creak(); say('doorDapurOpen');
+        feedbackToast('🚪 Pintu dapur terbuka','🚪 Kitchen door open'); }
       break;
     case 'doorTamu':
-      if(!f.tamuOpen){ f.tamuOpen=true; AudioSys.creak(); say('doorTamuOpen'); }
+      if(!f.tamuOpen){ f.tamuOpen=true; AudioSys.creak(); say('doorTamuOpen');
+        feedbackToast('🚪 Pintu ruang tamu terbuka','🚪 Lounge door open'); }
       break;
     case 'doorGudang':
       if(f.gudangOpen) break;
-      if(has('gudangKey')){ f.gudangOpen=true; AudioSys.unlock(); AudioSys.creak(); say('doorGudangOpen'); }
-      else { AudioSys.knock(); say('doorGudangLocked'); }
+      if(has('gudangKey')){ f.gudangOpen=true; AudioSys.unlock(); AudioSys.creak(); say('doorGudangOpen');
+        feedbackToast('🔓 Pintu gudang terbuka','🔓 Storeroom door open'); }
+      else { AudioSys.knock(); say('doorGudangLocked');
+        feedbackToast('🔒 Butuh Kunci Gudang — cari di dapur','🔒 Needs the Storeroom Key — look in the kitchen'); }
       break;
     case 'door12':
       if(f.kamar12Open) break;
-      if(has('room12Key')){ f.kamar12Open=true; AudioSys.unlock(); AudioSys.creak(); say('door12Open'); }
-      else { AudioSys.knock(); say('door12Locked'); }
+      if(has('room12Key')){ f.kamar12Open=true; AudioSys.unlock(); AudioSys.creak(); say('door12Open');
+        feedbackToast('🔓 Pintu Kamar 12 terbuka','🔓 Room 12 door open'); }
+      else { AudioSys.knock(); say('door12Locked');
+        feedbackToast('🔒 Butuh Kunci Kamar 12','🔒 Needs the Room 12 Key'); }
       break;
     case 'doorKantor':
       if(f.kantorOpen) break;
-      if(has('officeKey')){ f.kantorOpen=true; AudioSys.unlock(); AudioSys.creak(); say('doorKantorOpen'); }
-      else { AudioSys.knock(); say('doorKantorLocked'); }
+      if(has('officeKey')){ f.kantorOpen=true; AudioSys.unlock(); AudioSys.creak(); say('doorKantorOpen');
+        feedbackToast('🔓 Pintu kantor terbuka','🔓 Office door open'); }
+      else { AudioSys.knock(); say('doorKantorLocked');
+        feedbackToast('🔒 Butuh Kunci Kantor','🔒 Needs the Office Key'); }
       break;
     case 'gate':
       if(f.gateOpen) finishEnding('door');
@@ -6678,7 +6768,9 @@ function doHotspot(id){
             ?' Foto lama terkumpul '+photoCount()+'/13 — gerbang tidak akan menutup; ambil yang tertinggal dulu kalau mau ending rahasia. Satu foto menunggu di teras ini.'
             :' Old photos collected '+photoCount()+'/13 — the gate will not close; fetch the rest first if you want the secret ending. One photo waits on this porch.'));
         } else say('gateOpen');
-      } else { AudioSys.knock(); say('gateLocked'); }
+        feedbackToast('🔓 Gerbang terbuka — melangkah keluar untuk tamat','🔓 Gate open — step outside to finish');
+      } else { AudioSys.knock(); say('gateLocked');
+        feedbackToast('🔒 Butuh Kunci Gerbang milik pemilik losmen','🔒 Needs the owner’s Gate Key'); }
       break;
     case 'dapurLaci':
       if(!f.gudangKeyTaken){ f.gudangKeyTaken=true; give('gudangKey'); AudioSys.pickup(); say('dapurLaci'); }
@@ -6723,7 +6815,12 @@ function doHotspot(id){
       else if(has('crowbar')){
         f.barsPried++; AudioSys.creak(); AudioSys.noiseBurst(0.3,500,0.16);
         say(f.barsPried===1?'windowBar1':'windowBar2');
-      } else { AudioSys.click(); say('windowLocked'); }
+        feedbackToast(f.barsPried===1?'Jeruji congkel 1/2 — sekali lagi!'
+                                      :'Jeruji lepas — ketuk jendela untuk panjat keluar',
+                      f.barsPried===1?'Bars pried 1/2 — once more!'
+                                      :'Bars off — tap the window to climb out');
+      } else { AudioSys.click(); say('windowLocked');
+        feedbackToast('🔒 Butuh Linggis untuk congkel jeruji','🔒 Needs the Crowbar to pry the bars'); }
       break;
     case 'underbed':
       if(!f.crowbarTaken){ f.crowbarTaken=true; give('crowbar'); AudioSys.pickup(); say('crowbarTake'); }
@@ -6739,7 +6836,8 @@ function doHotspot(id){
       if(f.wardrobeOpen) say('wardrobeAgain');
       else if(has('brassKey')){ f.wardrobeOpen=true; AudioSys.unlock();
         if(!has('coin')) give('coin'); say('wardrobeOpen'); }
-      else { AudioSys.click(); say('wardrobe'); }
+      else { AudioSys.click(); say('wardrobe');
+        feedbackToast('🔒 Lemari butuh Kunci Kuningan','🔒 Wardrobe needs the Brass Key'); }
       break;
     case 'suitcase': say('suitcase'); break;
   }
@@ -6780,8 +6878,8 @@ function showTutorial(){
   const el=$('tutorial'); if(!el) return;
   $('tutTitle').textContent=LANG==='id'?'CARA MAIN — 3 HAL SAJA':'HOW TO PLAY — JUST 3 THINGS';
   $('tutBody').innerHTML=LANG==='id'
-    ?'🕹️ Joystick = JALAN (dorong penuh / tahan 🏃 = LARI)<br>👆 Geser layar = NENGOK · ✋ Dekati objek, ketuk = PERIKSA<br>🤲 AMBIL benda lalu LEMPAR · 🫣 SEMBUNYI di lemari kalau hantu mengejar!'
-    :'🕹️ Joystick = WALK (push fully / hold 🏃 = RUN)<br>👆 Drag = LOOK · ✋ Get close, tap objects = EXAMINE<br>🤲 TAKE objects then THROW · 🫣 HIDE in wardrobes when she hunts!';
+    ?'🕹️ Joystick = JALAN (dorong penuh / tahan 🏃 = LARI)<br>👆 Geser layar = NENGOK · ✋ Dekati objek: label di tengah layar bilang mau klik apa &amp; dapat apa, lalu ketuk<br>🤲 AMBIL benda lalu LEMPAR · 🫣 SEMBUNYI di lemari kalau hantu mengejar!'
+    :'🕹️ Joystick = WALK (push fully / hold 🏃 = RUN)<br>👆 Drag = LOOK · ✋ Get close: the center label says what a tap does &amp; what you get, then tap<br>🤲 TAKE objects then THROW · 🫣 HIDE in wardrobes when she hunts!';
   $('tutBtn').textContent=LANG==='id'?'PAHAM, MULAI':'GOT IT, START';
   el.classList.add('on');
   clearTimeout(tutTimer);
@@ -6928,6 +7026,10 @@ $('kpEnter').addEventListener('click',()=>{
     S.flags.keypadDone=true; AudioSys.beep(true); AudioSys.unlock();
     renderKeypad(); refreshStatus();
     say(S.flags.chainOff?'keypadWinFree':'keypadWinChain'); saveGame(false);
+    feedbackToast(S.flags.chainOff?'🔓 Kode benar — pintu Kamar 13 bisa dibuka!'
+                                   :'🔓 Kode benar — tinggal gembok & rantai',
+                  S.flags.chainOff?'🔓 Code accepted — the Room 13 door can open!'
+                                   :'🔓 Code accepted — only the padlock & chain remain');
     after(650,()=>{ if(S.overlay==='keypad') openOverlay(null); });
   } else {
     S.keypadEntry=''; AudioSys.beep(false); renderKeypad();
@@ -7034,6 +7136,7 @@ $('dialOpen').addEventListener('click',()=>{
     S.flags.safeOpen=true; S.dialSlots=[]; S.dialMsgKey=null; S.dialMsgVars=null;
     AudioSys.unlock(); AudioSys.chime();
     say('safeWin'); openOverlay(null); refreshStatus(); saveGame(false);
+    feedbackToast('🔓 Brankas terbuka — ketuk brankas untuk ambil isinya','🔓 Safe open — tap the safe to take what’s inside');
   } else {
     const entered=S.dialSlots.join(' · ');
     S.dialSlots=[]; S.dialMsgKey='dialWrong'; S.dialMsgVars={slots:entered};
@@ -7076,6 +7179,7 @@ $('clockWind').addEventListener('click',()=>{
   if(S.clockH===7&&S.clockM===13){
     S.flags.clockSolved=true; AudioSys.chime(); AudioSys.unlock();
     say('clockWin'); openOverlay(null); refreshStatus(); saveGame(false);
+    feedbackToast('🕰️ Kotak jam terbuka — ketuk jam untuk ambil Gagang Dial','🕰️ Clock box open — tap the clock to take the Dial Handle');
   } else {
     AudioSys.knock();
     sayRaw((LANG==='id'
@@ -7219,6 +7323,281 @@ function labelFor(id){
   if(id==='door'&&S.flags.door13Open) return localized(LABELS,'doorOpen');
   if(id==='gate'&&S.flags.gateOpen) return localized(LABELS,'gateOpen');
   return localized(LABELS,id);
+}
+/* Kejelasan interaksi: untuk objek yang sedang dekat/diarahkan,
+   sebutkan AKSI yang terjadi kalau diklik + HASIL yang didapat,
+   atau SYARAT singkat kalau belum bisa dipakai. Murni membaca
+   keadaan game saat ini — tidak mengarahkan misi, tidak menandai
+   objek dari jauh. state: ready | locked | done | info. */
+function actionFor(id){
+  const f=S.flags, t=(a,b)=>LANG==='id'?a:b;
+  const R=(actId,actEn,subId,subEn,btnId,btnEn,state)=>({
+    act:t(actId,actEn), sub:t(subId,subEn), btn:t(btnId,btnEn), state:state||'ready'});
+  const locked=(needId,needEn,whereId,whereEn,btnId,btnEn)=>
+    R('Butuh '+needId,'Needs the '+needEn,
+      'terkunci · '+whereId,'locked · '+whereEn,btnId,btnEn,'locked');
+  const info=(actId,actEn,btnId,btnEn)=>
+    R(actId,actEn,'lihat detail & ceritanya','see its detail & story',
+      btnId||'PERIKSA',btnEn||'EXAMINE','info');
+  if(!id||typeof id!=='string') return info('Periksa','Examine');
+  if(id.startsWith('pot')){
+    const n=id.slice(3);
+    if(f.gamelanDone) return R('Lagu hujan selesai','Rain song complete',
+      'koin bonang sudah diambil','the bonang coin is yours',
+      'BONANG '+n,'BONANG '+n,'done');
+    const seqSub=S.gamelanSeq.length
+      ?t('urutanmu: ','your sequence: ')+S.gamelanSeq.join('-')+' …'
+      :t('mainkan lagu hujan dari catatan','play the rain song from the note');
+    return R('Pukul Bonang '+n,'Strike Bonang '+n,seqSub,seqSub,
+      'PUKUL\nBONANG '+n,'STRIKE\nBONANG '+n);
+  }
+  if(id.startsWith('jurnal'))
+    return R('Ambil Halaman Jurnal','Take the Journal Page',
+      'terkumpul '+journalCount()+'/5 → jadi '+(journalCount()+1)+'/5',
+      'collected '+journalCount()+'/5 → '+(journalCount()+1)+'/5',
+      'AMBIL\nJURNAL','TAKE\nJOURNAL');
+  if(id.startsWith('fotoLama')){
+    const ph=PHOTOS[Number(id.slice(8))];
+    return R('Ambil Foto Lama'+(ph?' '+ph.year:''),'Take the Old Photo'+(ph?' '+ph.year:''),
+      'koleksi foto '+photoCount()+'/13 → jadi '+(photoCount()+1)+'/13',
+      'photo collection '+photoCount()+'/13 → '+(photoCount()+1)+'/13',
+      'AMBIL\nFOTO LAMA','TAKE\nOLD PHOTO');
+  }
+  switch(id){
+    case 'painting':
+      return f.paintingMoved
+        ?info('Periksa lukisan','Examine the painting')
+        :R('Geser lukisan miring','Slide the crooked painting',
+           'membuka ceruk tersembunyi di baliknya','reveals a hidden niche behind it',
+           'GESER\nLUKISAN','SLIDE\nPAINTING');
+    case 'niche':
+      if(!f.paintingMoved) return R('Geser lukisan miring','Slide the crooked painting',
+        'membuka ceruk tersembunyi di baliknya','reveals a hidden niche behind it',
+        'GESER\nLUKISAN','SLIDE\nPAINTING');
+      return f.rustyKeyTaken
+        ?R('Ceruk kosong','Empty niche','kunci berkarat sudah diambil','the rusty key is yours',
+           'PERIKSA','EXAMINE','done')
+        :R('Ambil Kunci Berkarat','Take the Rusty Key','masuk inventaris','goes to your inventory',
+           'AMBIL\nKUNCI BERKARAT','TAKE\nRUSTY KEY');
+    case 'drawer':
+      if(f.drawerOpen) return R('Laci sudah terbuka','Drawer already open',
+        'isinya sudah diambil','you took everything inside','PERIKSA','EXAMINE','done');
+      return has('rustyKey')
+        ?R('Buka laci dengan Kunci Berkarat','Unlock the drawer with the Rusty Key',
+           'dapat Foto Lama + Korek Api','get the Old Photo + Matchbox',
+           'BUKA\nLACI','OPEN\nDRAWER')
+        :locked('Kunci Berkarat','Rusty Key','kunci kecil tersembunyi di kamar ini',
+           'a small key is hidden in this room','🔒 BUTUH\nKUNCI BERKARAT','🔒 NEEDS\nRUSTY KEY');
+    case 'lamp':
+      if(f.lampLit) return R('Lampu menyala','Lamp is lit',
+        'catatan & cermin kini terbaca','the note & mirror are readable now',
+        'PERIKSA','EXAMINE','done');
+      return has('matchbox')
+        ?R('Nyalakan lampu minyak','Light the kerosene lamp',
+           'ruangan terang → catatan & cermin terbaca','lights the room → note & mirror readable',
+           'NYALAKAN\nLAMPU','LIGHT\nLAMP')
+        :locked('Korek Api','Matchbox','api untuk menyalakan lampu',
+           'fire to light the lamp','🔒 BUTUH\nKOREK API','🔒 NEEDS\nMATCHBOX');
+    case 'note':
+      if(f.noteTaken) return info('Periksa catatan','Examine the note');
+      return f.lampLit
+        ?R('Ambil & baca Catatan Terbakar','Take & read the Burnt Note',
+           'masuk inventaris, isinya petunjuk lagu','to inventory — it holds a song clue',
+           'AMBIL\nCATATAN','TAKE\nNOTE')
+        :locked('cahaya lampu','lamplight','terlalu gelap untuk dibaca — nyalakan lampu minyak dulu',
+           'too dark to read — light the kerosene lamp first','🔒 BUTUH\nCAHAYA','🔒 NEEDS\nLIGHT');
+    case 'clock':
+      if(f.clockSolved&&!f.handleTaken)
+        return R('Ambil Gagang Dial','Take the Dial Handle',
+          'dari kotak jam → masuk inventaris','from the clock box → to your inventory',
+          'AMBIL\nGAGANG DIAL','TAKE\nDIAL HANDLE');
+      if(f.clockSolved) return R('Jam sudah benar','Clock is set right',
+        'kotak jam sudah kosong','the clock box is empty','PERIKSA','EXAMINE','done');
+      return R('Atur jam berangka 13','Set the 13-number clock',
+        'waktu yang benar membuka kotak jam','the right time opens the clock box',
+        'ATUR\nJAM','SET\nCLOCK');
+    case 'safe':
+      if(f.safeOpen){
+        const left=[];
+        if(!has('brassKey')) left.push(t('Kunci Kuningan','Brass Key'));
+        if(!has('keris')) left.push(t('Keris Pusaka','Keris Pusaka'));
+        return left.length
+          ?R('Ambil '+left.join(' + '),'Take the '+left.join(' + '),
+             'dari dalam brankas → masuk inventaris','from inside the safe → to your inventory',
+             'AMBIL\nISI BRANKAS','TAKE\nSAFE LOOT')
+          :R('Brankas kosong','Safe is empty','isinya sudah diambil','you took everything inside',
+             'PERIKSA','EXAMINE','done');
+      }
+      if(!f.handleAttached) return has('handle')
+        ?R('Pasang Gagang Dial ke brankas','Fit the Dial Handle to the safe',
+           'lalu putar kombinasi dialnya','then dial the combination',
+           'PASANG\nGAGANG','FIT\nHANDLE')
+        :locked('Gagang Dial','Dial Handle','gagang dialnya hilang — sesuatu di kamar ini menyimpannya',
+           'its dial handle is missing — something in this room keeps it',
+           '🔒 BUTUH\nGAGANG DIAL','🔒 NEEDS\nDIAL HANDLE');
+      return R('Putar dial brankas','Turn the safe dial',
+        'kombinasi 3 angka membuka brankas','the 3-number combination opens the safe',
+        'PUTAR\nDIAL','TURN\nDIAL');
+    case 'padlock':
+      if(f.chainOff) return R('Rantai sudah lepas','Chain is off',
+        'gembok tidak menahan pintu lagi','the padlock no longer holds the door',
+        'PERIKSA','EXAMINE','done');
+      return has('brassKey')
+        ?R('Buka gembok rantai','Unlock the chain padlock',
+           'rantai pintu Kamar 13 lepas','the Room 13 door chain comes off',
+           'BUKA\nGEMBOK','UNLOCK\nPADLOCK')
+        :locked('Kunci Kuningan','Brass Key','kunci kuningan berat dari brankas hijau',
+           'the heavy brass key from the green safe','🔒 BUTUH\nKUNCI KUNINGAN','🔒 NEEDS\nBRASS KEY');
+    case 'keypad':
+      return f.keypadDone
+        ?R('Kode keypad sudah benar','Keypad code accepted',
+           'kunci elektronik pintu lepas','the door’s electronic lock is off',
+           'PERIKSA','EXAMINE','done')
+        :R('Masukkan kode 4 angka','Enter the 4-digit code',
+           'kode benar melepas kunci elektronik pintu','the right code releases the door lock',
+           'ISI\nKEYPAD','USE\nKEYPAD');
+    case 'door':{
+      if(f.door13Open) return R('Ambang Kamar 13','Room 13 threshold',
+        'jalan ke koridor losmen','walk out into the losmen corridor',
+        'PERIKSA','EXAMINE','info');
+      const left=[];
+      if(!f.chainOff) left.push(t('gembok & rantai','padlock & chain'));
+      if(!f.keypadDone) left.push('keypad');
+      return left.length
+        ?R('Pintu masih terkunci','Door still locked',
+           'sisa pengunci: '+left.join(' + '),'still holding it: '+left.join(' + '),
+           '🔒 TERKUNCI','🔒 LOCKED','locked')
+        :R('Buka Pintu Kamar 13','Open the Room 13 door',
+           'keluar ke koridor — game belum tamat','out to the corridor — not the end yet',
+           'BUKA\nPINTU 13','OPEN\nDOOR 13');
+    }
+    case 'window':
+      if(f.barsPried>=2) return R('Panjat keluar jendela','Climb out the window',
+        'kabur lewat atap — game tamat','escape over the roofs — game ends',
+        'PANJAT\nKELUAR','CLIMB\nOUT');
+      return has('crowbar')
+        ?R('Congkel jeruji jendela','Pry the window bars',
+           'jeruji lepas '+((f.barsPried||0)+1)+'/2'+(f.barsPried?' → jalan keluar terbuka':''),
+           'bars pried '+((f.barsPried||0)+1)+'/2'+(f.barsPried?' → the way out opens':''),
+           'CONGKEL\nJERUJI','PRY\nBARS')
+        :locked('Linggis','Crowbar','alat congkel untuk jeruji besi',
+           'a prying tool for the iron bars','🔒 BUTUH\nLINGGIS','🔒 NEEDS\nCROWBAR');
+    case 'underbed':
+      return f.crowbarTaken
+        ?R('Bawah ranjang kosong','Nothing under the bed','linggis sudah diambil','the crowbar is yours',
+           'PERIKSA','EXAMINE','done')
+        :R('Ambil Linggis','Take the Crowbar','dari bawah ranjang → masuk inventaris',
+           'from under the bed → to your inventory','AMBIL\nLINGGIS','TAKE\nCROWBAR');
+    case 'wardrobe':
+      if(f.wardrobeOpen) return R('Lemari sudah terbuka','Wardrobe already open',
+        'isinya sudah diambil','you took what was inside','PERIKSA','EXAMINE','done');
+      return has('brassKey')
+        ?R('Buka lemari jati','Unlock the teak wardrobe',
+           'dapat Koin Kuno di dalamnya','get the Old Coin inside',
+           'BUKA\nLEMARI','OPEN\nWARDROBE')
+        :locked('Kunci Kuningan','Brass Key','lubang kuncinya kuningan — kunci dari brankas hijau',
+           'a brass keyhole — the key from the green safe','🔒 BUTUH\nKUNCI KUNINGAN','🔒 NEEDS\nBRASS KEY');
+    case 'mirror':
+      return f.lampLit
+        ?R('Lihat cermin dengan cahaya lampu','Look in the mirror by lamplight',
+           'tulisan di kaca jadi terbaca','the writing on the glass becomes readable',
+           'LIHAT\nCERMIN','LOOK IN\nMIRROR')
+        :locked('cahaya lampu','lamplight','ada tulisan di kaca — butuh cahaya untuk membacanya',
+           'writing on the glass — needs light to read','🔒 BUTUH\nCAHAYA','🔒 NEEDS\nLIGHT');
+    case 'kentongan':
+      return R('Pukul kentongan','Strike the kentongan',
+        'bunyi keras bergema ke seluruh losmen','a loud knock echoes through the losmen',
+        'PUKUL\nKENTONGAN','STRIKE\nKENTONGAN');
+    case 'doorDapur':
+      return f.dapurOpen
+        ?R('Pintu dapur terbuka','Kitchen door is open','jalan masuk ke dapur','walk into the kitchen',
+           'PERIKSA','EXAMINE','info')
+        :R('Buka pintu dapur','Open the kitchen door','masuk dapur losmen','into the losmen kitchen',
+           'BUKA\nPINTU DAPUR','OPEN\nKITCHEN');
+    case 'doorTamu':
+      return f.tamuOpen
+        ?R('Pintu ruang tamu terbuka','Lounge door is open','jalan masuk ke ruang tamu','walk into the lounge',
+           'PERIKSA','EXAMINE','info')
+        :R('Buka pintu ruang tamu','Open the lounge door','masuk ruang tamu losmen','into the losmen lounge',
+           'BUKA\nPINTU TAMU','OPEN\nLOUNGE');
+    case 'doorGudang':
+      if(f.gudangOpen) return R('Pintu gudang terbuka','Storeroom door is open',
+        'jalan masuk ke gudang','walk into the storeroom','PERIKSA','EXAMINE','info');
+      return has('gudangKey')
+        ?R('Buka pintu gudang','Unlock the storeroom door','masuk gudang losmen','into the storeroom',
+           'BUKA\nGUDANG','OPEN\nSTOREROOM')
+        :locked('Kunci Gudang','Storeroom Key','kunci berlabel GUDANG — mungkin disimpan di dapur',
+           'the key tagged GUDANG — likely kept in the kitchen','🔒 BUTUH\nKUNCI GUDANG','🔒 NEEDS\nSTOREROOM KEY');
+    case 'door12':
+      if(f.kamar12Open) return R('Pintu Kamar 12 terbuka','Room 12 door is open',
+        'jalan masuk ke Kamar 12','walk into Room 12','PERIKSA','EXAMINE','info');
+      return has('room12Key')
+        ?R('Buka Pintu Kamar 12','Unlock the Room 12 door','masuk kamar sebelah','into the next room',
+           'BUKA\nKAMAR 12','OPEN\nROOM 12')
+        :locked('Kunci Kamar 12','Room 12 Key','kunci berlabel 12 — tersimpan di suatu tempat',
+           'the key tagged 12 — kept somewhere in the losmen','🔒 BUTUH\nKUNCI 12','🔒 NEEDS\nROOM 12 KEY');
+    case 'doorKantor':
+      if(f.kantorOpen) return R('Pintu kantor terbuka','Office door is open',
+        'jalan masuk ke kantor pemilik','walk into the owner’s office','PERIKSA','EXAMINE','info');
+      return has('officeKey')
+        ?R('Buka pintu kantor','Unlock the office door','masuk kantor pemilik losmen','into the owner’s office',
+           'BUKA\nKANTOR','OPEN\nOFFICE')
+        :locked('Kunci Kantor','Office Key','kunci berlabel KANTOR — tersimpan di suatu kamar',
+           'the key tagged KANTOR — kept in some room','🔒 BUTUH\nKUNCI KANTOR','🔒 NEEDS\nOFFICE KEY');
+    case 'gate':{
+      if(f.gateOpen){
+        const n=photoCount();
+        const gateSub=n>=13
+          ?t('13/13 foto lengkap → ENDING RAHASIA','all 13 photos → SECRET ENDING')
+          :t('game tamat · foto lama '+n+'/13','game ends · old photos '+n+'/13');
+        return R('Melangkah keluar gerbang','Step out through the gate',
+          gateSub,gateSub,'KELUAR\nGERBANG','STEP\nOUTSIDE');
+      }
+      return has('gateKey')
+        ?R('Buka gerbang depan','Unlock the front gate',
+           'ke teras — belum tamat sampai melangkah keluar','to the porch — not over until you step out',
+           'BUKA\nGERBANG','OPEN\nGATE')
+        :locked('Kunci Gerbang','Gate Key','kunci besar milik pemilik losmen',
+           'the owner’s big gate key','🔒 BUTUH\nKUNCI GERBANG','🔒 NEEDS\nGATE KEY');
+    }
+    case 'dapurLaci':
+      return f.gudangKeyTaken
+        ?R('Laci dapur kosong','Kitchen drawer is empty','kunci gudang sudah diambil','the storeroom key is yours',
+           'PERIKSA','EXAMINE','done')
+        :R('Ambil Kunci Gudang','Take the Storeroom Key','dari laci dapur → masuk inventaris',
+           'from the kitchen drawer → to your inventory','AMBIL\nKUNCI GUDANG','TAKE\nSTOREROOM KEY');
+    case 'kotakGudang':
+      return f.room12KeyTaken
+        ?R('Kotak perkakas kosong','Toolbox is empty','kunci Kamar 12 sudah diambil','the Room 12 key is yours',
+           'PERIKSA','EXAMINE','done')
+        :R('Ambil Kunci Kamar 12','Take the Room 12 Key','dari kotak perkakas → masuk inventaris',
+           'from the toolbox → to your inventory','AMBIL\nKUNCI 12','TAKE\nROOM 12 KEY');
+    case 'nakas12':
+      return f.officeKeyTaken
+        ?R('Laci nakas kosong','Nightstand drawer is empty','kunci kantor sudah diambil','the office key is yours',
+           'PERIKSA','EXAMINE','done')
+        :R('Ambil Kunci Kantor','Take the Office Key','dari laci nakas → masuk inventaris',
+           'from the nightstand → to your inventory','AMBIL\nKUNCI KANTOR','TAKE\nOFFICE KEY');
+    case 'kantorLaci':
+      return f.gateKeyTaken
+        ?R('Laci meja kantor kosong','Office desk drawer is empty','kunci gerbang sudah diambil','the gate key is yours',
+           'PERIKSA','EXAMINE','done')
+        :R('Ambil Kunci Gerbang','Take the Gate Key','dari laci meja kantor → masuk inventaris',
+           'from the office desk → to your inventory','AMBIL\nKUNCI GERBANG','TAKE\nGATE KEY');
+    case 'ukiranLemari':
+      return R('Sorot ukiran atas lemari','Shine your light on the carving',
+        'baca ukiran kecilnya dari dekat','read the small carving up close',
+        'SOROT\nUKIRAN','SHINE ON\nCARVING','info');
+    case 'perapian': return info('Periksa perapian','Examine the fireplace');
+    case 'kamarMandi': return info('Periksa kamar mandi','Examine the bathroom');
+    case 'tangga': return info('Periksa tangga','Examine the stairs');
+    default: return info(
+      t('Periksa ','Examine ')+labelFor(id).toLowerCase(),
+      t('Periksa ','Examine ')+labelFor(id).toLowerCase());
+  }
+}
+function escHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 let lookDrag=null;
 canvas.addEventListener('pointerdown',e=>{
