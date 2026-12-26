@@ -290,7 +290,7 @@
      di belakang menu selama canvas 3D belum siap; kelasnya dicopot
      JS begitu game siap, latar sinematik 3D tampil lagi. */
   body.booting #title{background:radial-gradient(ellipse at 50% 38%,#3a2410 0%,#1d1106 55%,#0d0703 100%);}
-  #bootStatus{flex:0 0 100%;order:11;margin-top:16px;width:min(430px,92vw);
+  #bootStatus{flex:0 1 min(430px,92%);order:11;margin-top:16px;width:min(430px,92vw);
     background:rgba(20,12,4,.88);border:1.6px solid rgba(255,215,106,.85);
     border-radius:14px;padding:12px 16px 14px;text-align:center;
     box-shadow:0 10px 28px rgba(0,0,0,.55);}
@@ -307,7 +307,7 @@
   /* Layar pendek (HP portrait terotasi): panel memuat harus ringkas,
      kalau tidak judul menu terdorong keluar layar. Catatan install
      + kredit disembunyikan selama memuat, tampil lagi saat siap. */
-  body.land.short #bootStatus{margin-top:8px;padding:7px 12px 9px;width:min(400px,88dvh);}
+  body.land.short #bootStatus{margin-top:8px;padding:7px 12px 9px;flex-basis:min(400px,88%);width:min(400px,88dvh);}
   body.land.short #bootLabel{font-size:12.5px;}
   body.land.short #bootBar{height:7px;margin-top:6px;}
   body.land.short #bootStatus .bootNote{display:none;}
@@ -432,10 +432,13 @@
     #lookHint{display:none;}
   }
 
-  /* ---------- Landscape (mode utama) ----------
-     body.land  = layout landscape (HP landscape beneran ATAU portrait terotasi)
-     body.rotated = layar portrait: seluruh game diputar 90deg via CSS mengisi
-     layar penuh landscape, jadi tidak tergantung orientation lock / rotasi HP.
+  /* ---------- Landscape (SEMUA layar, tanpa kecuali) ----------
+     body.land  = layout landscape, selalu aktif di semua ukuran layar.
+     body.rotated = layar portrait (HP/tablet/desktop, ukuran berapa pun):
+     seluruh game — menu, HUD, panel puzzle, ending — diputar 90deg via CSS
+     mengisi layar penuh landscape, jadi tidak ada satu pun layar portrait
+     dan tidak tergantung orientation lock / rotasi HP. Pas mulai main di
+     layar sentuh, JS juga minta fullscreen + kunci orientasi landscape.
      body.short = tinggi game <= 430px (layar pendek). Kelas diatur JS. */
   #app{position:fixed;inset:0;overflow:hidden;}
   body.rotated #app{inset:auto;left:0;top:0;
@@ -556,6 +559,11 @@
   body.rotated #topbtns{max-width:54dvh;}
   body.rotated #inventory{width:min(540px,calc(100dvh - 300px));}
   body.rotated #narration{width:min(620px,calc(100dvh - 320px));}
+  body.rotated #targetLabel{max-width:min(86dvh,430px);}
+  body.rotated #tutorial{max-width:min(560px,86dvh);}
+  body.rotated #toast{max-width:92dvh;}
+  body.rotated #hideLab{max-width:90dvh;}
+  body.rotated #bootStatus{width:min(430px,92dvh);}
   body.rotated #title h1{font-size:clamp(44px,13dvw,78px);}
   body.rotated #title h2{font-size:clamp(15px,4.6dvw,25px);}
   body.rotated .panel{width:min(560px,94dvh);max-height:96dvw;}
@@ -577,7 +585,7 @@
 </style>
 </head>
 <body class="booting">
-<script>(function(){var r=innerHeight>innerWidth&&innerWidth<=900;var b=document.body.classList;b.toggle('rotated',r);b.toggle('land',r||innerWidth>=innerHeight);b.toggle('short',(r?innerWidth:innerHeight)<=430);})();</script>
+<script>(function(){var r=innerHeight>innerWidth;var b=document.body.classList;b.toggle('rotated',r);b.toggle('land',true);b.toggle('short',(r?innerWidth:innerHeight)<=430);})();</script>
 <div id="app">
 <canvas id="scene" aria-label="KAMAR 13 Losmen Terakhir 3D: escape room first-person di losmen tua Indonesia. Mulai di Kamar 13, lalu kelilingi koridor, dapur, Kamar 12, gudang, kantor dan ruang tamu yang luas mencari kunci gerbang. Tangan kananmu memegang senter, geser layar untuk nengok, joystick untuk jalan, inventaris, save otomatis, dan ending rahasia dari 13 foto lama."></canvas>
 <div id="vignette"></div>
@@ -2594,8 +2602,7 @@ function startGame(continueSave){
   $('lookHint').style.display='block';
   setTimeout(()=>{$('lookHint').style.display='none';},9000);
   document.body.classList.remove('booting');
-  try{const el=document.documentElement;
-    if(el.requestFullscreen&&innerWidth<1024)el.requestFullscreen().catch(()=>{});}catch(e){}
+  goLandscape();
   refreshHUD();saveGame(false);
 }
 $('startBtn').addEventListener('click',()=>startGame(false));
@@ -2605,7 +2612,7 @@ $('deleteSaveBtn').addEventListener('click',()=>{
   toast(L('Save dihapus.','Save deleted.'));
 });
 $('pauseBtn').addEventListener('click',()=>{if(S.mode==='play')openOverlay('ovPause');});
-$('resumeBtn').addEventListener('click',closeOverlay);
+$('resumeBtn').addEventListener('click',()=>{closeOverlay();goLandscape();});
 $('saveBtn').addEventListener('click',()=>{saveGame(true);closeOverlay();});
 $('restartBtn').addEventListener('click',()=>{closeOverlay();startGame(false);});
 $('soundBtn').addEventListener('click',()=>{
@@ -2613,16 +2620,36 @@ $('soundBtn').addEventListener('click',()=>{
 });
 $('narrBtn').addEventListener('click',()=>$('narration').classList.toggle('show'));
 
-/* ---------- orientasi / resize ---------- */
+/* ---------- orientasi / resize: SEMUA landscape ---------- */
+/* Di layar sentuh, mulai/lanjut main = fullscreen + kunci orientasi
+   landscape beneran. Kalau browser/iframe menolak, CSS rotated tetap
+   memutar seluruh game jadi landscape, jadi tidak pernah portrait. */
+function goLandscape(){
+  try{
+    if(!matchMedia('(pointer:coarse)').matches)return;
+    const lock=()=>{try{
+      const p=screen.orientation&&screen.orientation.lock&&
+        screen.orientation.lock('landscape');
+      if(p&&p.catch)p.catch(()=>{});
+    }catch(e){}};
+    const el=document.documentElement;
+    if(document.fullscreenElement)lock();
+    else if(el.requestFullscreen){
+      const p=el.requestFullscreen();
+      if(p&&p.then)p.then(lock).catch(()=>{});else lock();
+    }else lock();
+  }catch(e){}
+}
 function onResize(){
-  const r=innerHeight>innerWidth&&innerWidth<=900;
+  const r=innerHeight>innerWidth;
   document.body.classList.toggle('rotated',r);
-  document.body.classList.toggle('land',r||innerWidth>=innerHeight);
+  document.body.classList.add('land');
   document.body.classList.toggle('short',(r?innerWidth:innerHeight)<=430);
   engine.resize();
 }
 addEventListener('resize',onResize);
 addEventListener('orientationchange',()=>setTimeout(onResize,120));
+document.addEventListener('fullscreenchange',()=>setTimeout(onResize,60));
 
 /* ---------- frame loop ---------- */
 let lastT=performance.now(),menuOrbit=0;
